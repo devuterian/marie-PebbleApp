@@ -67,31 +67,15 @@ class GitHubAppUpdate(
             val installed = context.packageManager.getPackageInfo(context.packageName, 0)
             val revision = marieAppRevision(installed.versionName.orEmpty()) ?: 0
             val asset = withContext(Dispatchers.IO) {
-                val connection = URL("https://api.github.com/repos/devuterian/PebbleOAO/releases?per_page=100").openConnection() as HttpURLConnection
-                connection.connectTimeout = 15000
-                connection.readTimeout = 30000
-                connection.setRequestProperty("Accept", "application/vnd.github+json")
-                connection.setRequestProperty("User-Agent", "PebbleOAO-Android")
-                try {
-                    check(connection.responseCode == 200)
-                    val releases = JSONArray(connection.inputStream.bufferedReader().use { it.readText() })
-                    buildList {
-                        for (i in 0 until releases.length()) {
-                            val release = releases.getJSONObject(i)
-                            if (release.optBoolean("draft") || (release.optBoolean("prerelease") && !includePrereleases)) continue
-                            val assets = release.getJSONArray("assets")
-                            for (j in 0 until assets.length()) {
-                                val item = assets.getJSONObject(j)
-                                val name = item.getString("name")
-                                if (!name.startsWith("Pebble-") || !name.endsWith(".apk")) continue
-                                val version = marieAppRevision(name) ?: continue
-                                val url = item.getString("browser_download_url")
-                                val digest = item.optString("digest")
-                                if (version > revision && validAppAsset(url, digest)) add(GitHubAppAsset(name, url, digest, version))
-                            }
-                        }
-                    }.maxByOrNull { it.revision }
-                } finally { connection.disconnect() }
+                APP_RELEASE_REPOSITORIES.flatMap { repository ->
+                    try {
+                        latestAssets(repository, includePrereleases, revision)
+                    } catch (e: CancellationException) { throw e
+                    } catch (e: Exception) {
+                        Logger.w(e) { "Could not read app releases of $repository" }
+                        null
+                    } ?: emptyList()
+                }.maxByOrNull { it.revision }
             }
             lastChecks[channel] = now
             state.value = asset?.let { AppUpdateState.UpdateAvailable(AppUpdatePlatformContent(githubAsset = it)) }
@@ -107,6 +91,34 @@ class GitHubAppUpdate(
             Logger.w(e) { "Could not check GitHub app updates" }
             if (force) withContext(Dispatchers.Main) { toast("Couldn't check for updates. Try again later.", "업데이트를 확인하지 못했습니다. 잠시 후 다시 시도하십시오.") }
         }
+    }
+
+    private fun latestAssets(repository: String, includePrereleases: Boolean, revision: Int): List<GitHubAppAsset>? {
+        val connection = URL("https://api.github.com/repos/$repository/releases?per_page=100").openConnection() as HttpURLConnection
+        connection.connectTimeout = 15000
+        connection.readTimeout = 30000
+        connection.setRequestProperty("Accept", "application/vnd.github+json")
+        connection.setRequestProperty("User-Agent", "PebbleOAO-Android")
+        try {
+            check(connection.responseCode == 200)
+            val releases = JSONArray(connection.inputStream.bufferedReader().use { it.readText() })
+            return buildList {
+                for (i in 0 until releases.length()) {
+                    val release = releases.getJSONObject(i)
+                    if (release.optBoolean("draft") || (release.optBoolean("prerelease") && !includePrereleases)) continue
+                    val assets = release.getJSONArray("assets")
+                    for (j in 0 until assets.length()) {
+                        val item = assets.getJSONObject(j)
+                        val name = item.getString("name")
+                        if (!name.startsWith("Pebble-") || !name.endsWith(".apk")) continue
+                        val version = marieAppRevision(name) ?: continue
+                        val url = item.getString("browser_download_url")
+                        val digest = item.optString("digest")
+                        if (version > revision && validAppAsset(url, digest)) add(GitHubAppAsset(name, url, digest, version))
+                    }
+                }
+            }
+        } finally { connection.disconnect() }
     }
 
     override fun startUpdateFlow(uiContext: PlatformUiContext, update: AppUpdatePlatformContent) {

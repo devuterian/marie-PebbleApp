@@ -25,4 +25,9 @@ class MarieAppVersionTest {
         assertFalse(validAppAsset(url, ""))
         assertFalse(validAppAsset(url, "sha256:1234"))
     }
+    @Test fun acceptsTheAppRepositoryReleases() {
+        val digest = "sha256:" + "b".repeat(64)
+        assertTrue(validAppAsset("https://github.com/devuterian/marie-PebbleApp/releases/download/2.1.0-marie-ver023/Pebble-2.1.0-marie-ver023.apk", digest))
+        assertFalse(validAppAsset("https://github.com/devuterian/marie-PebbleApp-evil/releases/download/v1/Pebble-1-marie-ver023.apk", digest))
+    }
 }
