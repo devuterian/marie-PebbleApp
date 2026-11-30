@@ -54,6 +54,10 @@ kotlin {
         withDeviceTestBuilder {}.configure {
             instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         }
+
+        optimization {
+            consumerKeepRules.file("consumer-rules.pro")
+        }
     }
 
 // Target declarations - add or remove as needed below. These define
@@ -218,7 +222,6 @@ kotlin {
                 implementation(project(":libindex"))
                 implementation(project(":libpebble3"))
                 implementation(libs.settings)
-                implementation(libs.kable)
                 implementation(libs.uri)
                 implementation(libs.kmpnotifier)
             }

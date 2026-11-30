@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -57,7 +58,7 @@ import kotlin.uuid.Uuid
  * re-run when anything they subscribed to changes; actions are one-shot. Sessions are
  * cold-started per request and torn down immediately.
  */
-class JsPlugin(
+internal class JsPlugin(
     override val pluginUuid: Uuid,
     override val name: String,
     private val manifest: PluginManifest,
@@ -130,12 +131,14 @@ class JsPlugin(
         val id = nextObserverId.getAndIncrement()
         observers.update { it + (id to Observer(category, item, properties, iconPixelSize, limit, prompt) { update -> trySend(update) }) }
         val job = launch {
+            var firstRequest = true
             while (true) {
                 if (retired) {
                     close(IllegalStateException("$name was updated or removed; subscribe again"))
                     break
                 }
-                val raw = request(sourceRequestJson(category, item, properties, iconPixelSize, limit, null), prompt, setOf(id))
+                val raw = request(sourceRequestJson(category, item, properties, iconPixelSize, limit, null, firstRequest), prompt, setOf(id))
+                firstRequest = false
                 send(answerOf(raw))
                 withTimeoutOrNull(declaration.suggestedRefreshIntervalSec.coerceAtLeast(1).seconds) {
                     refreshRequests.first { it == key }
@@ -156,6 +159,7 @@ class JsPlugin(
         iconPixelSize: IconPixelSize?,
         limit: Int?,
         trigger: SourceRequest?,
+        first: Boolean = false,
     ): String {
         val size = iconPixelSize?.let { ""","iconPixelSize":{"w":${it.w},"h":${it.h}}""" }.orEmpty()
         val wanted = properties?.joinToString(",") { quote(it) }?.let { ""","properties":[$it]""" }.orEmpty()
@@ -163,7 +167,8 @@ class JsPlugin(
         val triggered = trigger
             ?.let { ""","trigger":{"category":${quote(it.category)},"item":${quote(it.item)}}""" }
             .orEmpty()
-        return """{"kind":"source","category":${quote(category)},"item":${quote(item)}$wanted$size$max$triggered}"""
+        val isFirst = if (first) ""","first":true""" else ""
+        return """{"kind":"source","category":${quote(category)},"item":${quote(item)}$wanted$size$max$triggered$isFirst}"""
     }
 
     private fun answerOf(raw: String?): SourceUpdate =
@@ -344,7 +349,6 @@ class JsPlugin(
         suspend fun stop() {
             logger.d { "Stopping session for: $pluginUuid $name" }
             evals.close()
-            pump.cancel()
             xhr.close()
             webSockets.close()
             geolocation.close()
@@ -353,6 +357,7 @@ class JsPlugin(
             fileSystemBridge.close()
             sourcesBridge.close()
             permissionsBridge.close()
+            pump.cancelAndJoin()
             engine.stop()
         }
     }
@@ -364,17 +369,17 @@ class JsPlugin(
     private val configLock = Mutex()
     private var configSession: Session? = null
 
-    override suspend fun openConfigSession() = configLock.withLock {
+    override suspend fun openConfigSession(): Unit = configLock.withLock {
         closeConfigSessionLocked()
         openConfigSessionLocked()
         Unit
     }
 
-    override suspend fun closeConfigSession() = configLock.withLock { closeConfigSessionLocked() }
+    override suspend fun closeConfigSession(): Unit = configLock.withLock { closeConfigSessionLocked() }
 
     @Volatile private var retired = false
 
-    suspend fun retire() = configLock.withLock {
+    suspend fun retire(): Unit = configLock.withLock {
         retired = true
         upstreams.close()
         closeConfigSessionLocked()

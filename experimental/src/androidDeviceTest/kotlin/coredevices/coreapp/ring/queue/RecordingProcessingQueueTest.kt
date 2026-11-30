@@ -115,6 +115,7 @@ class FakePreferences : Preferences {
     override val beeperMessageAnyone: StateFlow<Boolean> = MutableStateFlow(false)
     override val secondaryMode: StateFlow<SecondaryMode> = MutableStateFlow(SecondaryMode.Disabled)
     override val reminderProviderId: StateFlow<String> = MutableStateFlow(BuiltInIntegrationProviders.Index.id)
+    override val listProviderId: StateFlow<String> = MutableStateFlow(BuiltInIntegrationProviders.Index.id)
     override val noteProviderId: StateFlow<String> = MutableStateFlow(BuiltInIntegrationProviders.Index.id)
     override val noteShortcut: StateFlow<NoteShortcutType> = MutableStateFlow(NoteShortcutType.SendToMe)
     override val autoDismissActionNotifications: StateFlow<Boolean> = MutableStateFlow(true)
@@ -141,6 +142,7 @@ class FakePreferences : Preferences {
     override fun setBeeperMessageAnyone(enabled: Boolean) {}
     override fun setSecondaryMode(mode: SecondaryMode) {}
     override fun setReminderProviderId(id: String) {}
+    override fun setListProviderId(id: String) {}
     override fun setNoteProviderId(id: String) {}
     override fun setNoteShortcut(shortcut: NoteShortcutType) {}
     override fun setAutoDismissActionNotifications(enabled: Boolean) {}
@@ -303,7 +305,7 @@ class RecordingProcessingQueueTest {
                     recordedAt: Instant,
                     gesture: coredevices.ring.service.button.RingGesture,
                 ): IndexWebhookRunResult? = null
-                override fun sendButtonEventIfEnabled(gesture: RingGesture, pressedAt: Instant) = Unit
+                override suspend fun sendButtonEvent(gesture: RingGesture, pressedAt: Instant, deliveryId: String): IndexWebhookRunResult? = null
 
                 override suspend fun sendTestEvent(
                     gesture: coredevices.ring.service.button.RingGesture,
@@ -583,31 +585,26 @@ class RecordingProcessingQueueTest {
     }
 
     @Test
-    fun localAudioProcessing_agentFatalError_completesSuccessfully() = runBlocking {
-        // Tests that a fatal agent error (HTTP 500 in tool loop) is swallowed by
-        // RecordingProcessor.processText, resulting in a "completed" entry and successful task.
-        // This documents the current production behavior.
+    fun localAudioProcessing_agentFatalError_marksEntryFailed() = runBlocking {
         val fileId = "test-audio-agent-fatal"
         createFakeAudioFile(fileId)
 
         fakeTranscription.enqueue(FakeTranscriptionService.Behavior.Success("Fatal error test"))
         fakeNenya.enqueue(
             FakeNenyaClient.NenyaResponse.SuccessWithToolCalls, // 1st call → tool_calls
-            FakeNenyaClient.NenyaResponse.ServerError500        // 2nd call → 500, agent throws Exception, processText swallows
+            FakeNenyaClient.NenyaResponse.ServerError500        // 2nd call → 500, agent throws Exception
         )
 
         queue.queueLocalAudioProcessing(fileId)
         awaitTaskDone(taskId = 1)
 
         val task = taskDao.getTaskById(1)!!
-        // Error is swallowed by processText's catch(Throwable) — task succeeds
-        assertEquals(TaskStatus.Success, task.status)
+        assertEquals(TaskStatus.Failed, task.status)
         assertEquals(1, task.attempts)
 
         val entries = entryDao.getEntriesForRecording(1).first()
         assertEquals(1, entries.size)
-        // Entry is marked completed because processText returned normally
-        assertEquals(RecordingEntryStatus.completed, entries[0].status)
+        assertEquals(RecordingEntryStatus.agent_error, entries[0].status)
     }
 
     // ---- Restart / Resume Test Cases ----

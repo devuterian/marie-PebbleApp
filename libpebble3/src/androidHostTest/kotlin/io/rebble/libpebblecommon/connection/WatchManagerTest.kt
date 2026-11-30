@@ -54,7 +54,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
-class WatchManagerTest {
+internal class WatchManagerTest {
     // Watches present in the DB at WatchManager construction. Set before create().
     private var seededKnownWatches: List<KnownWatchItem> = emptyList()
     private val removedKnownWatches = mutableListOf<String>()
@@ -379,6 +379,14 @@ class WatchManagerTest {
         watchManager.init()
         watchManager.watches.first { totalConnections >= 1 && it.any { it is ConnectingPebbleDevice } }
         assertEquals(true, lastPreviouslyConnected)
+    }
+
+    @Test
+    fun knownWatchesPresentOnceLoaded() = runTest(timeout = 5.seconds) {
+        seededKnownWatches = listOf(seededWatch(lastConnected = null))
+        val watchManager = create(backgroundScope)
+        watchManager.init()
+        assertEquals(listOf(identifier), watchManager.watches.first().map { it.identifier })
     }
 
     @Test

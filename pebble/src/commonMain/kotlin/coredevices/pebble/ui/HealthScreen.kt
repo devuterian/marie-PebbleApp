@@ -50,6 +50,51 @@ import io.rebble.libpebblecommon.health.HealthTimeRange
 import kotlinx.datetime.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.roundToInt
+import coreapp.pebble.generated.resources.Res
+import coreapp.pebble.generated.resources.health_settings
+import coreapp.pebble.generated.resources.health_range_day
+import coreapp.pebble.generated.resources.health_range_week
+import coreapp.pebble.generated.resources.health_range_month
+import coreapp.pebble.generated.resources.health_previous
+import coreapp.pebble.generated.resources.health_typical
+import coreapp.pebble.generated.resources.health_today
+import coreapp.pebble.generated.resources.health_average
+import coreapp.pebble.generated.resources.health_total
+import coreapp.pebble.generated.resources.health_at_time
+import coreapp.pebble.generated.resources.health_daily_avg_at
+import coreapp.pebble.generated.resources.health_steps
+import coreapp.pebble.generated.resources.health_loading
+import coreapp.pebble.generated.resources.health_no_activity
+import coreapp.pebble.generated.resources.health_no_activity_hint
+import coreapp.pebble.generated.resources.health_distance
+import coreapp.pebble.generated.resources.health_calories
+import coreapp.pebble.generated.resources.health_active
+import coreapp.pebble.generated.resources.health_avg_distance
+import coreapp.pebble.generated.resources.health_avg_calories
+import coreapp.pebble.generated.resources.health_avg_active
+import coreapp.pebble.generated.resources.health_sleep
+import coreapp.pebble.generated.resources.health_deep_sleep
+import coreapp.pebble.generated.resources.health_no_sleep
+import coreapp.pebble.generated.resources.health_no_sleep_hint
+import coreapp.pebble.generated.resources.health_avg_deep
+import coreapp.pebble.generated.resources.health_avg_fall_asleep
+import coreapp.pebble.generated.resources.health_avg_wake_up
+import coreapp.pebble.generated.resources.health_minutes_short
+import coreapp.pebble.generated.resources.health_bpm_at
+import coreapp.pebble.generated.resources.health_no_data_at
+import coreapp.pebble.generated.resources.health_latest_bpm
+import coreapp.pebble.generated.resources.health_avg_bpm
+import coreapp.pebble.generated.resources.health_resting_at
+import coreapp.pebble.generated.resources.health_resting
+import coreapp.pebble.generated.resources.health_heart_rate
+import coreapp.pebble.generated.resources.health_no_heart_rate
+import coreapp.pebble.generated.resources.health_no_heart_rate_hint
+import coreapp.pebble.generated.resources.health_no_data_hint
+import coreapp.util.generated.resources.Res as UtilRes
+import coreapp.util.generated.resources.next
+import coreapp.pebble.generated.resources.health
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.getString
 
 @Composable
 fun HealthScreen(topBarParams: TopBarParams, nav: NavBarNav) {
@@ -62,7 +107,7 @@ fun HealthScreen(topBarParams: TopBarParams, nav: NavBarNav) {
     val hasHrmWatch by vm.hasHrmWatch.collectAsState()
 
     LaunchedEffect(Unit) {
-        topBarParams.title(localized("Health"))
+        topBarParams.title(getString(Res.string.health))
         topBarParams.actions {}
         topBarParams.searchAvailable(null)
     }
@@ -92,7 +137,7 @@ fun HealthScreen(topBarParams: TopBarParams, nav: NavBarNav) {
             ) {
                 Icon(Icons.Default.Settings, null, Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(localized("Health Settings"))
+                Text(stringResource(Res.string.health_settings))
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -104,7 +149,7 @@ private fun TimeRangeSelector(sel: HealthTimeRange, onSel: (HealthTimeRange) -> 
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         HealthTimeRange.entries.forEachIndexed { i, r ->
             SegmentedButton(sel == r, { onSel(r) }, SegmentedButtonDefaults.itemShape(i, HealthTimeRange.entries.size),
-                label = { Text(when (r) { HealthTimeRange.Daily -> localized("Day"); HealthTimeRange.Weekly -> localized("Week"); HealthTimeRange.Monthly -> localized("Month") }) })
+                label = { Text(when (r) { HealthTimeRange.Daily -> stringResource(Res.string.health_range_day); HealthTimeRange.Weekly -> stringResource(Res.string.health_range_week); HealthTimeRange.Monthly -> stringResource(Res.string.health_range_month) }) })
         }
     }
 }
@@ -112,10 +157,10 @@ private fun TimeRangeSelector(sel: HealthTimeRange, onSel: (HealthTimeRange) -> 
 @Composable
 private fun DateNavigator(label: String, offset: Int, onBack: () -> Unit, onFwd: () -> Unit) {
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, localized("Previous")) }
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(Res.string.health_previous)) }
         Text(label, style = MaterialTheme.typography.titleSmall)
         IconButton(onClick = onFwd, enabled = offset < 0) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, localized("Next"),
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(UtilRes.string.next),
                 tint = if (offset < 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f))
         }
     }
@@ -140,7 +185,7 @@ private fun CardHeader(color: Color, cardName: String, label: String, subtitle: 
                 if (typicalValue != null) {
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        "${localized("Typical").uppercase()} $typicalValue",
+                        stringResource(Res.string.health_typical, typicalValue),
                         color = TypicalBadgeColor,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
@@ -167,9 +212,9 @@ private fun ActivityCard(st: ActivityUiState, range: HealthTimeRange, imperial: 
     val sl = if (idx != null && idx < st.barLabels.size) st.barLabels[idx] else null
 
     val headerLabel = when (range) {
-        HealthTimeRange.Daily -> localized("Today")
-        HealthTimeRange.Weekly -> localized("Average")
-        HealthTimeRange.Monthly -> localized("Average")
+        HealthTimeRange.Daily -> stringResource(Res.string.health_today)
+        HealthTimeRange.Weekly -> stringResource(Res.string.health_average)
+        HealthTimeRange.Monthly -> stringResource(Res.string.health_average)
     }
     val headerVal = when {
         sv != null && range == HealthTimeRange.Monthly -> "${sv / 7}"
@@ -179,8 +224,8 @@ private fun ActivityCard(st: ActivityUiState, range: HealthTimeRange, imperial: 
         else -> "${st.averageSteps}"
     }
     val headerSub = when {
-        sl != null && range == HealthTimeRange.Daily -> localized("at $sl:00", "$sl:00 기준")
-        sl != null && range == HealthTimeRange.Monthly -> localized("daily avg · $sl", "일평균 · $sl")
+        sl != null && range == HealthTimeRange.Daily -> stringResource(Res.string.health_at_time, sl)
+        sl != null && range == HealthTimeRange.Monthly -> stringResource(Res.string.health_daily_avg_at, sl)
         sl != null -> sl
         else -> ""
     }
@@ -196,14 +241,14 @@ private fun ActivityCard(st: ActivityUiState, range: HealthTimeRange, imperial: 
     HealthCard(ActivityBgColor) {
         CardHeader(
             color = ActivityHeaderColor,
-            cardName = localized("Steps"),
+            cardName = stringResource(Res.string.health_steps),
             label = headerLabel,
             subtitle = headerSub,
             mainValue = if (sessionInfo != null) sessionInfo.label else headerVal,
             typicalValue = typicalStr,
         )
-        if (st.isLoading) { ChartPlaceholder(localized("Loading..."), "") }
-        else if (st.barValues.all { it == 0L }) { ChartPlaceholder(localized("No activity data"), localized("Wear your watch to start tracking steps")) }
+        if (st.isLoading) { ChartPlaceholder(stringResource(Res.string.health_loading), "") }
+        else if (st.barValues.all { it == 0L }) { ChartPlaceholder(stringResource(Res.string.health_no_activity), stringResource(Res.string.health_no_activity_hint)) }
         else {
             val tm = rememberTextMeasurer()
             if (range == HealthTimeRange.Daily) {
@@ -219,10 +264,11 @@ private fun ActivityCard(st: ActivityUiState, range: HealthTimeRange, imperial: 
                 }
                 BarChart(st.barValues, st.barLabels, ActivityBarColor, scrub, tm, averageLine = avgLine)
             }
+            val daily = range == HealthTimeRange.Daily
             StatsRow(ActivityBgColor,
-                localized(if (range == HealthTimeRange.Daily) "Distance" else "Average distance") to formatDistance(st.totalDistanceM, imperial),
-                localized(if (range == HealthTimeRange.Daily) "Calories" else "Average calories") to "${st.totalCaloriesKcal}",
-                localized(if (range == HealthTimeRange.Daily) "Active time" else "Average active time") to "${st.totalActiveMinutes / 60}:${(st.totalActiveMinutes % 60).toString().padStart(2, '0')}",
+                stringResource(if (daily) Res.string.health_distance else Res.string.health_avg_distance) to formatDistance(st.totalDistanceM, imperial),
+                stringResource(if (daily) Res.string.health_calories else Res.string.health_avg_calories) to "${st.totalCaloriesKcal}",
+                stringResource(if (daily) Res.string.health_active else Res.string.health_avg_active) to "${st.totalActiveMinutes / 60}:${(st.totalActiveMinutes % 60).toString().padStart(2, '0')}",
             )
         }
     }
@@ -237,8 +283,8 @@ private fun SleepCard(st: SleepUiState, range: HealthTimeRange) {
     val dd = scrubEntry?.deepHours ?: st.deepSleepHours
 
     val sleepLabel = when (range) {
-        HealthTimeRange.Daily -> localized("Total")
-        else -> localized("Average")
+        HealthTimeRange.Daily -> stringResource(Res.string.health_total)
+        else -> stringResource(Res.string.health_average)
     }
     val sub = scrubEntry?.label ?: ""
     val typicalStr = if (st.typicalSleepHours > 0f) formatHours(st.typicalSleepHours) else null
@@ -246,16 +292,16 @@ private fun SleepCard(st: SleepUiState, range: HealthTimeRange) {
     HealthCard(SleepBgColor) {
         CardHeader(
             color = SleepHeaderColor,
-            cardName = localized("Sleep"),
+            cardName = stringResource(Res.string.health_sleep),
             label = sleepLabel,
             subtitle = sub,
             mainValue = formatHours(dh),
-            secondLabel = localized("Deep sleep"),
+            secondLabel = stringResource(Res.string.health_deep_sleep),
             secondValue = formatHours(dd),
             typicalValue = typicalStr,
         )
-        if (st.isLoading) { ChartPlaceholder(localized("Loading..."), "") }
-        else if (st.totalSleepHours == 0f) { ChartPlaceholder(localized("No sleep data"), localized("Wear your watch to bed to track sleep")) }
+        if (st.isLoading) { ChartPlaceholder(stringResource(Res.string.health_loading), "") }
+        else if (st.totalSleepHours == 0f) { ChartPlaceholder(stringResource(Res.string.health_no_sleep), stringResource(Res.string.health_no_sleep_hint)) }
         else {
             when (range) {
                 HealthTimeRange.Daily -> DailySleepTimeline(st.segments, st.totalSleepHours, st.deepSleepHours)
@@ -269,9 +315,9 @@ private fun SleepCard(st: SleepUiState, range: HealthTimeRange) {
 @Composable
 private fun SleepStatsRow(st: SleepUiState) {
     Row(Modifier.fillMaxWidth().background(SleepBgColor).padding(horizontal = 16.dp, vertical = 8.dp), Arrangement.SpaceEvenly) {
-        StatItem(localized("Avg Deep"), formatMinutes(st.avgDeepSleepMins))
-        if (st.avgFallAsleep.isNotEmpty()) StatItem(localized("Avg Fall Asleep"), st.avgFallAsleep)
-        if (st.avgWakeUp.isNotEmpty()) StatItem(localized("Avg Wake Up"), st.avgWakeUp)
+        StatItem(stringResource(Res.string.health_avg_deep), stringResource(Res.string.health_minutes_short, st.avgDeepSleepMins))
+        if (st.avgFallAsleep.isNotEmpty()) StatItem(stringResource(Res.string.health_avg_fall_asleep), st.avgFallAsleep)
+        if (st.avgWakeUp.isNotEmpty()) StatItem(stringResource(Res.string.health_avg_wake_up), st.avgWakeUp)
     }
 }
 
@@ -297,18 +343,18 @@ private fun HeartRateCard(st: HeartRateUiState, range: HealthTimeRange) {
 
     val hv = when { sv != null -> "$sv"; st.latestHR != null -> "${st.latestHR}"; st.averageHR != null -> "${st.averageHR}"; else -> "--" }
     val hs = when {
-        sv != null && idx != null -> localized("bpm at $tStr", "$tStr 기준 bpm")
-        idx != null -> localized("no data at $tStr", "$tStr 기록 없음")
-        st.latestHR != null -> localized("latest bpm")
-        else -> localized("avg bpm")
+        sv != null && idx != null -> stringResource(Res.string.health_bpm_at, tStr)
+        idx != null -> stringResource(Res.string.health_no_data_at, tStr)
+        st.latestHR != null -> stringResource(Res.string.health_latest_bpm)
+        else -> stringResource(Res.string.health_avg_bpm)
     }
 
     val rhrIdx = rhrScrub.scrubIndex
         ?.takeIf { range == HealthTimeRange.Weekly && it < st.restingHRSeries.size }
     val rhrValue = if (rhrIdx != null) st.restingHRSeries[rhrIdx] else st.restingHR
     val rhrLabel = when {
-        rhrIdx != null && rhrIdx < st.restingHRLabels.size -> "${localized("Resting")} · ${st.restingHRLabels[rhrIdx]}"
-        rhrValue != null -> localized("Resting")
+        rhrIdx != null && rhrIdx < st.restingHRLabels.size -> stringResource(Res.string.health_resting_at, st.restingHRLabels[rhrIdx])
+        rhrValue != null -> stringResource(Res.string.health_resting)
         else -> null
     }
     val rhrDisplayValue = when {
@@ -320,15 +366,15 @@ private fun HeartRateCard(st: HeartRateUiState, range: HealthTimeRange) {
     HealthCard(HRBgColor) {
         CardHeader(
             color = HRHeaderColor,
-            cardName = localized("Heart Rate"),
+            cardName = stringResource(Res.string.health_heart_rate),
             label = "",
             subtitle = hs,
             mainValue = hv,
             secondLabel = rhrLabel,
             secondValue = rhrDisplayValue,
         )
-        if (st.isLoading) { ChartPlaceholder(localized("Loading..."), "") }
-        else if (st.averageHR == null) { ChartPlaceholder(localized("No heart rate data"), localized("Heart rate is measured automatically by your watch")) }
+        if (st.isLoading) { ChartPlaceholder(stringResource(Res.string.health_loading), "") }
+        else if (st.averageHR == null) { ChartPlaceholder(stringResource(Res.string.health_no_heart_rate), stringResource(Res.string.health_no_heart_rate_hint)) }
         else {
             if (range == HealthTimeRange.Daily && st.hrSamples.any { it != null }) {
                 val tm = rememberTextMeasurer(); HRLineChart(st.hrSamples, scrub, tm)
@@ -343,7 +389,7 @@ private fun HeartRateCard(st: HeartRateUiState, range: HealthTimeRange) {
 }
 
 @Composable
-private fun ChartPlaceholder(title: String, subtitle: String = localized("Wear your watch to start tracking")) {
+private fun ChartPlaceholder(title: String, subtitle: String = stringResource(Res.string.health_no_data_hint)) {
     Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(title, color = Color.White, style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(4.dp))

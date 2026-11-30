@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DoNotDisturb
@@ -65,6 +66,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.outlined.Info
@@ -123,8 +125,265 @@ import com.cactus.isCactusSupported
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.set
 import coreapp.pebble.generated.resources.Res
+import coreapp.pebble.generated.resources.apps
+import coreapp.pebble.generated.resources.health
+import coreapp.pebble.generated.resources.notifications
+import coreapp.pebble.generated.resources.settings
+import coreapp.pebble.generated.resources.settings_about_item
+import coreapp.pebble.generated.resources.settings_always_send_notifications
+import coreapp.pebble.generated.resources.settings_always_send_notifications_desc
+import coreapp.pebble.generated.resources.settings_answer_calls_on_speaker
+import coreapp.pebble.generated.resources.settings_answer_calls_on_speaker_desc
+import coreapp.pebble.generated.resources.settings_app_activity
+import coreapp.pebble.generated.resources.settings_app_activity_desc
+import coreapp.pebble.generated.resources.settings_app_theme
+import coreapp.pebble.generated.resources.settings_app_update_available
+import coreapp.pebble.generated.resources.settings_app_update_available_desc
+import coreapp.pebble.generated.resources.settings_app_version
+import coreapp.pebble.generated.resources.settings_app_version_value
+import coreapp.pebble.generated.resources.settings_ask_legacy_apps
+import coreapp.pebble.generated.resources.settings_ask_legacy_apps_desc
+import coreapp.pebble.generated.resources.settings_auto_update_pebbleos
+import coreapp.pebble.generated.resources.settings_auto_update_pebbleos_desc
+import coreapp.pebble.generated.resources.settings_background_refresh
+import coreapp.pebble.generated.resources.settings_background_refresh_desc
+import coreapp.pebble.generated.resources.settings_bottom_bar
+import coreapp.pebble.generated.resources.settings_bottom_bar_desc
+import coreapp.pebble.generated.resources.settings_calendar_reminders
+import coreapp.pebble.generated.resources.settings_calendar_reminders_desc
+import coreapp.pebble.generated.resources.settings_calendars
+import coreapp.pebble.generated.resources.settings_calendars_desc
+import coreapp.pebble.generated.resources.settings_cloud_recognition_provider
+import coreapp.pebble.generated.resources.settings_complications
+import coreapp.pebble.generated.resources.settings_complications_desc
+import coreapp.pebble.generated.resources.settings_configure_appstore_sources
+import coreapp.pebble.generated.resources.settings_data_usage
+import coreapp.pebble.generated.resources.settings_data_usage_desc
+import coreapp.pebble.generated.resources.settings_declined_events
+import coreapp.pebble.generated.resources.settings_declined_events_desc
+import coreapp.pebble.generated.resources.settings_decrease
+import coreapp.pebble.generated.resources.settings_default_value
+import coreapp.pebble.generated.resources.settings_disable_cdm
+import coreapp.pebble.generated.resources.settings_disable_cdm_desc
+import coreapp.pebble.generated.resources.settings_download_in_background
+import coreapp.pebble.generated.resources.settings_download_in_background_desc
+import coreapp.pebble.generated.resources.settings_emulate_timeline
+import coreapp.pebble.generated.resources.settings_emulate_timeline_desc
+import coreapp.pebble.generated.resources.settings_enable_calendar
+import coreapp.pebble.generated.resources.settings_enable_calendar_desc
+import coreapp.pebble.generated.resources.settings_enable_health_tracking
+import coreapp.pebble.generated.resources.settings_enable_index_feed
+import coreapp.pebble.generated.resources.settings_enable_weather
+import coreapp.pebble.generated.resources.settings_enable_weather_desc
+import coreapp.pebble.generated.resources.settings_error_starting_download
+import coreapp.pebble.generated.resources.settings_error_try_again
+import coreapp.pebble.generated.resources.settings_foreground_service
+import coreapp.pebble.generated.resources.settings_foreground_service_desc
+import coreapp.pebble.generated.resources.settings_gender
+import coreapp.pebble.generated.resources.settings_health_platform_sync_desc
+import coreapp.pebble.generated.resources.settings_gender_female
+import coreapp.pebble.generated.resources.settings_gender_male
+import coreapp.pebble.generated.resources.settings_gender_other
+import coreapp.pebble.generated.resources.settings_getting_started
+import coreapp.pebble.generated.resources.settings_group_advanced
+import coreapp.pebble.generated.resources.settings_group_ambient_light
+import coreapp.pebble.generated.resources.settings_group_app_updates
+import coreapp.pebble.generated.resources.settings_group_app_usage
+import coreapp.pebble.generated.resources.settings_group_automatic_updates
+import coreapp.pebble.generated.resources.settings_group_backlight
+import coreapp.pebble.generated.resources.settings_group_backlight_color
+import coreapp.pebble.generated.resources.settings_group_backlight_motion
+import coreapp.pebble.generated.resources.settings_group_custom_vibration
+import coreapp.pebble.generated.resources.settings_group_heart_rate
+import coreapp.pebble.generated.resources.settings_group_insights
+import coreapp.pebble.generated.resources.settings_group_menu_scrolling
+import coreapp.pebble.generated.resources.settings_group_permissions
+import coreapp.pebble.generated.resources.settings_group_phone_effects
+import coreapp.pebble.generated.resources.settings_group_quick_view
+import coreapp.pebble.generated.resources.settings_group_touch
+import coreapp.pebble.generated.resources.settings_group_vibration
+import coreapp.pebble.generated.resources.settings_group_your_details
+import coreapp.pebble.generated.resources.settings_health_sync_now
+import coreapp.pebble.generated.resources.settings_health_sync_now_desc
+import coreapp.pebble.generated.resources.settings_health_syncing
+import coreapp.pebble.generated.resources.settings_heart_rate_monitor
+import coreapp.pebble.generated.resources.settings_heart_rate_monitor_desc
+import coreapp.pebble.generated.resources.settings_height
+import coreapp.pebble.generated.resources.settings_height_desc
+import coreapp.pebble.generated.resources.settings_hr_background_sampling
+import coreapp.pebble.generated.resources.settings_hr_background_sampling_desc
+import coreapp.pebble.generated.resources.settings_hr_during_activities
+import coreapp.pebble.generated.resources.settings_hr_during_activities_desc
+import coreapp.pebble.generated.resources.settings_hr_every_10_min
+import coreapp.pebble.generated.resources.settings_hr_every_30_min
+import coreapp.pebble.generated.resources.settings_hr_every_5_min
+import coreapp.pebble.generated.resources.settings_hr_every_hour
+import coreapp.pebble.generated.resources.settings_hr_off
+import coreapp.pebble.generated.resources.settings_ignore_other_pebble_apps
+import coreapp.pebble.generated.resources.settings_ignore_other_pebble_apps_desc
+import coreapp.pebble.generated.resources.settings_imperial_units
+import coreapp.pebble.generated.resources.settings_imperial_units_desc
+import coreapp.pebble.generated.resources.settings_increase
+import coreapp.pebble.generated.resources.settings_insights_activity
+import coreapp.pebble.generated.resources.settings_insights_activity_desc
+import coreapp.pebble.generated.resources.settings_insights_sleep
+import coreapp.pebble.generated.resources.settings_insights_sleep_desc
+import coreapp.pebble.generated.resources.settings_intercept_pkjs_weather
+import coreapp.pebble.generated.resources.settings_intercept_pkjs_weather_desc
+import coreapp.pebble.generated.resources.settings_interval_12_hours
+import coreapp.pebble.generated.resources.settings_interval_15_minutes
+import coreapp.pebble.generated.resources.settings_interval_1_hour
+import coreapp.pebble.generated.resources.settings_interval_24_hours
+import coreapp.pebble.generated.resources.settings_interval_30_minutes
+import coreapp.pebble.generated.resources.settings_interval_6_hours
+import coreapp.pebble.generated.resources.settings_lan_dev_connection
+import coreapp.pebble.generated.resources.settings_lan_dev_connection_desc
+import coreapp.pebble.generated.resources.settings_legacy_pebblekit
+import coreapp.pebble.generated.resources.settings_legacy_pebblekit_desc
+import coreapp.pebble.generated.resources.settings_log_notifications
+import coreapp.pebble.generated.resources.settings_log_notifications_desc
+import coreapp.pebble.generated.resources.settings_log_sensitive
+import coreapp.pebble.generated.resources.settings_log_sensitive_desc
+import coreapp.pebble.generated.resources.settings_manage_offline_models
+import coreapp.pebble.generated.resources.settings_model_download_failed
+import coreapp.pebble.generated.resources.settings_music_seek
+import coreapp.pebble.generated.resources.settings_music_seek_desc
+import coreapp.pebble.generated.resources.settings_mute_call_effects
+import coreapp.pebble.generated.resources.settings_mute_call_effects_desc
+import coreapp.pebble.generated.resources.settings_mute_notification_effects
+import coreapp.pebble.generated.resources.settings_mute_notification_effects_desc
+import coreapp.pebble.generated.resources.settings_new_bug_report
+import coreapp.pebble.generated.resources.settings_new_bug_report_desc
+import coreapp.pebble.generated.resources.settings_notify_fully_charged
+import coreapp.pebble.generated.resources.settings_notify_fully_charged_desc
+import coreapp.pebble.generated.resources.settings_offline_models_note
+import coreapp.pebble.generated.resources.settings_offline_stt
+import coreapp.pebble.generated.resources.settings_open_google_fit
+import coreapp.pebble.generated.resources.settings_open_google_fit_desc
+import coreapp.pebble.generated.resources.settings_passive_reconnection
+import coreapp.pebble.generated.resources.settings_passive_reconnection_desc
+import coreapp.pebble.generated.resources.settings_permission_missing
+import coreapp.pebble.generated.resources.settings_permission_policy
+import coreapp.pebble.generated.resources.settings_permissions_all_granted
+import coreapp.pebble.generated.resources.settings_permissions_in_use
+import coreapp.pebble.generated.resources.settings_permissions_in_use_desc
+import coreapp.pebble.generated.resources.settings_permissions_missing
+import coreapp.pebble.generated.resources.settings_post_test_notification
+import coreapp.pebble.generated.resources.settings_post_test_notification_desc
+import coreapp.pebble.generated.resources.settings_preferred_sources
+import coreapp.pebble.generated.resources.settings_preferred_sources_desc
+import coreapp.pebble.generated.resources.settings_quick_replies
+import coreapp.pebble.generated.resources.settings_quick_replies_desc
+import coreapp.pebble.generated.resources.settings_reminder_vibe_pattern
+import coreapp.pebble.generated.resources.settings_republish_gatt
+import coreapp.pebble.generated.resources.settings_respect_dnd_legacy
+import coreapp.pebble.generated.resources.settings_respect_dnd_legacy_desc
+import coreapp.pebble.generated.resources.settings_restore_system_app_positions
+import coreapp.pebble.generated.resources.settings_restore_system_app_positions_desc
+import coreapp.pebble.generated.resources.settings_search_languages
+import coreapp.pebble.generated.resources.settings_section_about
+import coreapp.pebble.generated.resources.settings_section_appearance
+import coreapp.pebble.generated.resources.settings_section_battery
+import coreapp.pebble.generated.resources.settings_section_calendar
+import coreapp.pebble.generated.resources.settings_section_connectivity
+import coreapp.pebble.generated.resources.settings_section_debug
+import coreapp.pebble.generated.resources.settings_section_defaults
+import coreapp.pebble.generated.resources.settings_section_diagnostics
+import coreapp.pebble.generated.resources.settings_section_display
+import coreapp.pebble.generated.resources.settings_section_vibrations
+import coreapp.pebble.generated.resources.settings_section_themes
+import coreapp.pebble.generated.resources.settings_section_general
+import coreapp.pebble.generated.resources.settings_section_music
+import coreapp.pebble.generated.resources.settings_section_other
+import coreapp.pebble.generated.resources.settings_section_plugins
+import coreapp.pebble.generated.resources.settings_section_quick_launch
+import coreapp.pebble.generated.resources.settings_section_quiet_time
+import coreapp.pebble.generated.resources.settings_section_speech
+import coreapp.pebble.generated.resources.settings_section_support
+import coreapp.pebble.generated.resources.settings_section_time
+import coreapp.pebble.generated.resources.settings_section_timeline
+import coreapp.pebble.generated.resources.settings_section_weather
+import coreapp.pebble.generated.resources.settings_select_language
+import coreapp.pebble.generated.resources.settings_send_app_analytics
+import coreapp.pebble.generated.resources.settings_send_app_analytics_desc
+import coreapp.pebble.generated.resources.settings_send_app_crashes
+import coreapp.pebble.generated.resources.settings_send_app_crashes_desc
+import coreapp.pebble.generated.resources.settings_send_local_only
+import coreapp.pebble.generated.resources.settings_send_local_only_desc
+import coreapp.pebble.generated.resources.settings_send_notification_images
+import coreapp.pebble.generated.resources.settings_send_notification_images_desc
+import coreapp.pebble.generated.resources.settings_send_watch_analytics
+import coreapp.pebble.generated.resources.settings_send_watch_analytics_desc
+import coreapp.pebble.generated.resources.settings_show_debug_options
+import coreapp.pebble.generated.resources.settings_show_debug_options_desc
+import coreapp.pebble.generated.resources.settings_show_update_badge
+import coreapp.pebble.generated.resources.settings_shows_ui_actions
+import coreapp.pebble.generated.resources.settings_shows_ui_actions_desc
+import coreapp.pebble.generated.resources.settings_sign_in_pebble
+import coreapp.pebble.generated.resources.settings_sign_in_pebble_desc
+import coreapp.pebble.generated.resources.settings_sign_out_pebble
+import coreapp.pebble.generated.resources.settings_sign_out_pebble_desc
+import coreapp.pebble.generated.resources.settings_sign_out_rebble
+import coreapp.pebble.generated.resources.settings_sign_out_rebble_desc
+import coreapp.pebble.generated.resources.settings_spoken_language
+import coreapp.pebble.generated.resources.settings_spoken_language_note
+import coreapp.pebble.generated.resources.settings_store_disabled
+import coreapp.pebble.generated.resources.settings_store_disabled_desc
+import coreapp.pebble.generated.resources.settings_store_notifications
+import coreapp.pebble.generated.resources.settings_store_notifications_desc
+import coreapp.pebble.generated.resources.settings_stt_cloud_local_fallback
+import coreapp.pebble.generated.resources.settings_stt_cloud_only
+import coreapp.pebble.generated.resources.settings_stt_cloud_requires_sign_in
+import coreapp.pebble.generated.resources.settings_stt_downloading_background
+import coreapp.pebble.generated.resources.settings_stt_local_cloud_fallback
+import coreapp.pebble.generated.resources.settings_stt_local_only
+import coreapp.pebble.generated.resources.settings_stt_local_rebble_fallback
+import coreapp.pebble.generated.resources.settings_stt_no_local_support
+import coreapp.pebble.generated.resources.settings_stt_no_system_support
+import coreapp.pebble.generated.resources.settings_stt_rebble_local_fallback
+import coreapp.pebble.generated.resources.settings_stt_rebble_only
+import coreapp.pebble.generated.resources.settings_stt_rebble_requires_subscription
+import coreapp.pebble.generated.resources.settings_stt_system
+import coreapp.pebble.generated.resources.settings_sync_apple_health
+import coreapp.pebble.generated.resources.settings_sync_health_connect
+import coreapp.pebble.generated.resources.settings_system_speech_model
+import coreapp.pebble.generated.resources.settings_tab_all
+import coreapp.pebble.generated.resources.settings_tab_phone
+import coreapp.pebble.generated.resources.settings_tab_watch
+import coreapp.pebble.generated.resources.settings_time_window
+import coreapp.pebble.generated.resources.settings_time_window_only
+import coreapp.pebble.generated.resources.settings_unit_cm
+import coreapp.pebble.generated.resources.settings_unit_days
+import coreapp.pebble.generated.resources.settings_unit_in
+import coreapp.pebble.generated.resources.settings_unit_kg
+import coreapp.pebble.generated.resources.settings_unit_lb
+import coreapp.pebble.generated.resources.settings_use_os_vibe_patterns
+import coreapp.pebble.generated.resources.settings_use_os_vibe_patterns_desc
+import coreapp.pebble.generated.resources.settings_vibe_override_default
+import coreapp.pebble.generated.resources.settings_vibe_pattern_title
+import coreapp.pebble.generated.resources.settings_view_bug_reports
+import coreapp.pebble.generated.resources.settings_weather_locations
+import coreapp.pebble.generated.resources.settings_weather_locations_desc
+import coreapp.pebble.generated.resources.settings_weather_pins
+import coreapp.pebble.generated.resources.settings_weather_pins_desc
+import coreapp.pebble.generated.resources.settings_weather_provider
+import coreapp.pebble.generated.resources.settings_weather_provider_desc
+import coreapp.pebble.generated.resources.settings_weather_provider_plugin
+import coreapp.pebble.generated.resources.settings_weather_refresh
+import coreapp.pebble.generated.resources.settings_weight
+import coreapp.pebble.generated.resources.settings_weight_desc
+import coreapp.pebble.generated.resources.settings_whats_new_app
+import coreapp.pebble.generated.resources.settings_whats_new_pebbleos
+import coreapp.pebble.generated.resources.settings_wifi_only
+import coreapp.pebble.generated.resources.settings_wifi_only_desc
+import coreapp.pebble.generated.resources.settings_year_of_birth
+import coreapp.pebble.generated.resources.settings_year_of_birth_desc
 import coreapp.pebble.generated.resources.wispr_flow_logo_black
 import coreapp.pebble.generated.resources.wispr_flow_logo_white
+import coreapp.util.generated.resources.Res as UtilRes
+import coreapp.util.generated.resources.automatic
+import coreapp.util.generated.resources.cancel
+import coreapp.util.generated.resources.ok
 import coredevices.CoreBackgroundSync
 import coredevices.EnableExperimentalDevices
 import coredevices.analytics.AnalyticsBackend
@@ -194,10 +453,15 @@ import io.rebble.libpebblecommon.services.FirmwareVersion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.PluralStringResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -211,11 +475,11 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import theme.coreOrange
 
-enum class TopLevelType(val displayName: String) {
-    Phone(localized("Phone")),
-    Watch(localized("Watch")),
-    All(localized("All")),
-    Notifications(localized("Notifications")),
+enum class TopLevelType(val displayName: StringResource) {
+    Phone(Res.string.settings_tab_phone),
+    Watch(Res.string.settings_tab_watch),
+    All(Res.string.settings_tab_all),
+    Notifications(Res.string.notifications),
     ;
 
     fun icon(platform: Platform) = when (this) {
@@ -234,31 +498,33 @@ enum class TopLevelType(val displayName: String) {
     }
 }
 
-enum class Section(val title: String, val icon: ImageVector) {
-    About(localized("About"), Icons.Default.Info),
-    Support(localized("Get Help"), Icons.Default.SupportAgent),
-    Defaults(localized("Defaults"), Icons.Default.Tune),
-    QuickLaunch(localized("Quick Launch"), Icons.Default.RocketLaunch), // watch only
-    NotificationsWatch(localized("Notifications"), Icons.Default.Notifications), // watch only
-    General(localized("General"), Icons.Default.Settings),
-    Appearance(localized("Appearance", "앱 모양"), Icons.Default.Palette),
-    Apps(localized("Apps"), Icons.Default.Apps),
-    Plugins(localized("Plugins"), Icons.Default.Power),
-    Battery(localized("Battery"), Icons.Default.BatteryFull),
-    Calendar(localized("Calendar"), Icons.Default.CalendarMonth),
-    Health(localized("Health"), Icons.AutoMirrored.Filled.DirectionsRun),
-    Speech(localized("Speech Recognition"), Icons.Default.Mic),
-    Display(localized("Display"), Icons.Default.DarkMode), // watch only
-    Weather(localized("Weather"), Icons.Default.Cloud),
-    Notifications(localized("Notifications"), Icons.Default.Notifications),
-    Time(localized("Time"), Icons.Default.Schedule), // watch only
-    Timeline(localized("Timeline"), Icons.Default.Timeline), // watch only
-    QuietTime(localized("Quiet Time"), Icons.Default.DoNotDisturb),
-    Connectivity(localized("Connectivity"), Icons.Default.Wifi),
-    Music(localized("Music"), Icons.Default.MusicNote),
-    Other(localized("Other"), Icons.Default.MoreHoriz), // watch only
-    Diagnostics(localized("Diagnostics"), Icons.Default.Timeline),
-    Debug(localized("Debug"), Icons.Default.BugReport),
+enum class Section(val title: StringResource, val icon: ImageVector) {
+    About(Res.string.settings_section_about, Icons.Default.Info),
+    Support(Res.string.settings_section_support, Icons.Default.SupportAgent),
+    Defaults(Res.string.settings_section_defaults, Icons.Default.Tune),
+    QuickLaunch(Res.string.settings_section_quick_launch, Icons.Default.RocketLaunch), // watch only
+    NotificationsWatch(Res.string.notifications, Icons.Default.Notifications), // watch only
+    General(Res.string.settings_section_general, Icons.Default.Settings),
+    Appearance(Res.string.settings_section_appearance, Icons.Default.Palette),
+    Apps(Res.string.apps, Icons.Default.Apps),
+    Plugins(Res.string.settings_section_plugins, Icons.Default.Power),
+    Battery(Res.string.settings_section_battery, Icons.Default.BatteryFull),
+    Calendar(Res.string.settings_section_calendar, Icons.Default.CalendarMonth),
+    Health(Res.string.health, Icons.AutoMirrored.Filled.DirectionsRun),
+    Speech(Res.string.settings_section_speech, Icons.Default.Mic),
+    Display(Res.string.settings_section_display, Icons.Default.DarkMode), // watch only
+    Themes(Res.string.settings_section_themes, Icons.Default.ColorLens), // watch only
+    Weather(Res.string.settings_section_weather, Icons.Default.Cloud),
+    Notifications(Res.string.notifications, Icons.Default.Notifications),
+    Vibrations(Res.string.settings_section_vibrations, Icons.Default.Vibration), // watch only
+    Time(Res.string.settings_section_time, Icons.Default.Schedule), // watch only
+    Timeline(Res.string.settings_section_timeline, Icons.Default.Timeline), // watch only
+    QuietTime(Res.string.settings_section_quiet_time, Icons.Default.DoNotDisturb),
+    Connectivity(Res.string.settings_section_connectivity, Icons.Default.Wifi),
+    Music(Res.string.settings_section_music, Icons.Default.MusicNote),
+    Other(Res.string.settings_section_other, Icons.Default.MoreHoriz), // watch only
+    Diagnostics(Res.string.settings_section_diagnostics, Icons.Default.Timeline),
+    Debug(Res.string.settings_section_debug, Icons.Default.BugReport),
 }
 
 fun Section.navigatesDirectlyTo(): NavBarRoute? = when (this) {
@@ -283,29 +549,70 @@ object SettingsIds {
     const val HrmActivityTracking = "HrmActivityTracking"
 }
 
-enum class SettingsGroup(val title: String) {
-    Permissions(localized("Permissions")),
-    AppUpdates(localized("App Updates", "앱 업데이트")),
-    MenuScrolling(localized("Menu Scrolling", "메뉴 스크롤")),
-    BacklightColor(localized("Backlight Color", "백라이트 색상")),
-    BacklightMotion(localized("Backlight Motion", "움직이면 백라이트 켜기")),
-    BacklightAmbient(localized("Ambient Light Sensor", "주변 밝기 센서")),
-    Backlight(localized("Backlight")),
-    Vibration(localized("Vibration", "진동")),
-    QuickView(localized("Quick View", "빠른 보기")),
-    HeartRate(localized("Heart Rate")),
-    Insights(localized("Insights", "분석 알림")),
-    YourDetails(localized("Your Details", "내 정보")),
-    PhoneEffects(localized("Phone Effects", "휴대폰 효과")),
-    CustomVibration(localized("Custom Vibration Patterns", "사용자 진동 패턴")),
-    Advanced(localized("Advanced", "고급")),
-    AutomaticFirmwareUpdatess(localized("Automatic Updates", "자동 업데이트")),
-    AppUsage(localized("App Usage", "앱 사용 기록")),
+enum class SettingsGroup(val title: StringResource) {
+    Permissions(Res.string.settings_group_permissions),
+    AppUpdates(Res.string.settings_group_app_updates),
+    MenuScrolling(Res.string.settings_group_menu_scrolling),
+    BacklightColor(Res.string.settings_group_backlight_color),
+    BacklightMotion(Res.string.settings_group_backlight_motion),
+    BacklightAmbient(Res.string.settings_group_ambient_light),
+    Backlight(Res.string.settings_group_backlight),
+    Vibration(Res.string.settings_group_vibration),
+    Touch(Res.string.settings_group_touch),
+    QuickView(Res.string.settings_group_quick_view),
+    HeartRate(Res.string.settings_group_heart_rate),
+    Insights(Res.string.settings_group_insights),
+    YourDetails(Res.string.settings_group_your_details),
+    PhoneEffects(Res.string.settings_group_phone_effects),
+    CustomVibration(Res.string.settings_group_custom_vibration),
+    Advanced(Res.string.settings_group_advanced),
+    AutomaticFirmwareUpdatess(Res.string.settings_group_automatic_updates),
+    AppUsage(Res.string.settings_group_app_usage),
 }
+
+/** A settings title or description: a string resource, or text that isn't translated (e.g. from libpebble3). */
+interface SettingsText {
+    val key: String
+
+    @Composable
+    fun text(): String
+}
+
+private class ResourceSettingsText(private val resource: StringResource, private val args: Array<out Any>) : SettingsText {
+    override val key: String get() = resource.key
+
+    @Composable
+    override fun text(): String = stringResource(resource, *args)
+}
+
+private class PluralSettingsText(
+    private val resource: PluralStringResource,
+    private val quantity: Int,
+    private val args: Array<out Any>,
+) : SettingsText {
+    override val key: String get() = resource.key
+
+    @Composable
+    override fun text(): String = pluralStringResource(resource, quantity, *args)
+}
+
+private class RawSettingsText(private val raw: String) : SettingsText {
+    override val key: String get() = raw
+
+    @Composable
+    override fun text(): String = raw
+}
+
+fun SettingsText(resource: StringResource, vararg args: Any): SettingsText = ResourceSettingsText(resource, args)
+
+fun SettingsText(resource: PluralStringResource, quantity: Int, vararg args: Any): SettingsText =
+    PluralSettingsText(resource, quantity, args)
+
+fun SettingsText(raw: String): SettingsText = RawSettingsText(raw)
 
 data class SettingsItem(
     val id: String? = null,
-    val title: String,
+    val title: SettingsText,
     val topLevelType: TopLevelType,
     val section: Section,
     /** Shown together, in a card under the group's heading. */
@@ -317,11 +624,11 @@ data class SettingsItem(
     val isDebugSetting: Boolean,
     val onDisplayed: (@Composable () -> Unit)? = null,
 ) {
-    val key: String get() = "${group?.name.orEmpty()}/$title"
+    val key: String get() = "${group?.name.orEmpty()}/${title.key}"
 
     /** Every word of [query] is somewhere in the title, keywords or group, so "activity insights" finds "Activity" in Insights. */
-    fun matches(query: String): Boolean {
-        val text = listOfNotNull(title, keywords, group?.title)
+    fun matches(query: String, titleText: String, groupTitle: String?): Boolean {
+        val text = listOfNotNull(titleText, keywords, groupTitle)
         return query.split(' ').filter { it.isNotBlank() }.all { word -> text.any { it.contains(word, ignoreCase = true) } }
     }
 
@@ -341,7 +648,7 @@ private fun LazyListScope.settingsItems(items: List<SettingsItem>) {
             return@forEach
         }
         item(key = "group:${group.name}") {
-            CardGroup(group.title, run, Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) { it.Item() }
+            CardGroup(stringResource(group.title), run, Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) { it.Item() }
         }
     }
 }
@@ -538,7 +845,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                 val models = modelManager.getAvailableSTTModels()
                 value = models.firstOrNull { it.slug == recommendedSTTModel.modelSlug }
                     ?: run {
-                        snackbarDisplay.showSnackbar(localized("Error occurred. Please try again later."))
+                        snackbarDisplay.showSnackbar(getString(Res.string.settings_error_try_again))
                         logger.e { "Recommended model $recommendedSTTModel not found in available models: ${models.map { it.slug }}" }
                         pendingSTTModeDialog = null
                         null
@@ -555,7 +862,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
             onGetRecommended = {
                 scope.launch {
                     if (!modelManager.downloadSTTModel(recommendedModelFinal, allowMetered = true)) {
-                        snackbarDisplay.showSnackbar(localized("Error starting download. Please try again later."))
+                        snackbarDisplay.showSnackbar(getString(Res.string.settings_error_starting_download))
                         logger.e { "Failed to start download for recommended model ${recommendedModelFinal.slug}" }
                     } else {
                         coreConfigHolder.update(
@@ -599,7 +906,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
     LaunchedEffect(modelDownloadStatus) {
         when (modelDownloadStatus) {
             is ModelDownloadStatus.Failed -> {
-                snackbarDisplay.showSnackbar(localized("Failed to download model", "모델을 다운로드할 수 없어요"))
+                snackbarDisplay.showSnackbar(getString(Res.string.settings_model_download_failed))
             }
             else -> {}
         }
@@ -693,8 +1000,12 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
         ) {
             listOfNotNull(
                 basicSettingsActionItem(
-                    title = localized("App Updates"),
-                    description = if (updateState is AppUpdateState.UpdateAvailable) localized("Update available — tap to install") else localized("Check for app updates"),
+                    title = SettingsText(Res.string.settings_group_app_updates),
+                    description = SettingsText(
+                        localized(
+                            if (updateState is AppUpdateState.UpdateAvailable) "Update available — tap to install" else "Check for app updates",
+                        ),
+                    ),
                     topLevelType = TopLevelType.Phone,
                     section = Section.About,
                     action = {
@@ -712,8 +1023,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { platform == Platform.Android || updateState is AppUpdateState.UpdateAvailable },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Prerelease app updates"),
-                    description = localized("Also offer app versions attached to prereleases"),
+                    title = SettingsText(localized("Prerelease app updates")),
+                    description = SettingsText(localized("Also offer app versions attached to prereleases")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.About,
                     keywords = "app update prerelease preview",
@@ -725,13 +1036,13 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { platform == Platform.Android },
                 ),
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = localized("Permissions"),
+                    title = SettingsText(Res.string.settings_group_permissions),
                     description = if (missingPermissions.isEmpty()) {
-                        localized("All permissions granted!")
+                        SettingsText(Res.string.settings_permissions_all_granted)
                     } else if (missingPermissions.size == 1) {
-                        "${missingPermissions.first()} permission missing!"
+                        SettingsText(Res.string.settings_permission_missing, missingPermissions.first())
                     } else {
-                        "${missingPermissions.size} permissions missing!"
+                        SettingsText(Res.plurals.settings_permissions_missing, missingPermissions.size, missingPermissions.size)
                     },
                     topLevelType = TopLevelType.Phone,
                     section = Section.About,
@@ -743,13 +1054,13 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     badge = if (missingPermissions.isEmpty() || coreConfig.hidePermissionWarningBadges) null else "${missingPermissions.size}",
                 ) },
                 SettingsItem(
-                    title = localized("App Version"),
+                    title = SettingsText(Res.string.settings_app_version),
                     topLevelType = TopLevelType.Phone,
                     section = Section.About,
                     item = {
                         ListItem(
                             headlineContent = {
-                                Text(localized("App Version: ${appVersion.version}", "앱 버전: ${appVersion.version}"))
+                                Text(stringResource(Res.string.settings_app_version_value, appVersion.version))
                             },
                             shadowElevation = ELEVATION,
                         )
@@ -757,7 +1068,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     isDebugSetting = false,
                 ),
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = localized("What’s new in the app"),
+                    title = SettingsText(Res.string.settings_whats_new_app),
                     topLevelType = TopLevelType.Phone,
                     section = Section.About,
                     action = {
@@ -772,7 +1083,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ) },
                 basicSettingsToggleItem(
-                    title = localized("Show badge when app was updated", "앱이 업데이트되면 배지 표시"),
+                    title = SettingsText(Res.string.settings_show_update_badge),
                     topLevelType = TopLevelType.Phone,
                     section = Section.About,
                     checked = coreConfig.showAppUpdatedBadge,
@@ -781,7 +1092,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = localized("What’s new in PebbleOS"),
+                    title = SettingsText(Res.string.settings_whats_new_pebbleos),
                     topLevelType = TopLevelType.Phone,
                     section = Section.About,
                     action = {
@@ -790,7 +1101,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     actionIcon = Icons.AutoMirrored.Default.Launch,
                 ) },
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = localized("Getting Started & Troubleshooting"),
+                    title = SettingsText(Res.string.settings_getting_started),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Support,
                     action = {
@@ -799,8 +1110,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     actionIcon = Icons.AutoMirrored.Default.Launch,
                 ) },
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = localized("New Bug Report"),
-                    description = localized("Please report a bug if anything went wrong!"),
+                    title = SettingsText(Res.string.settings_new_bug_report),
+                    description = SettingsText(Res.string.settings_new_bug_report_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Support,
                     action = {
@@ -813,7 +1124,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ) },
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = localized("View My Bug Reports"),
+                    title = SettingsText(Res.string.settings_view_bug_reports),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Support,
                     action = {
@@ -821,7 +1132,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ) },
                 basicSettingsDropdownItem(
-                    title = localized("App Theme"),
+                    title = SettingsText(Res.string.settings_app_theme),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Appearance,
                     keywords = "dark light system",
@@ -835,8 +1146,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = localized("Bottom Bar", "하단 메뉴"),
-                    description = localized("Choose and reorder the tabs in the bottom bar", "하단 메뉴에 둘 탭을 고르고 순서를 바꿀 수 있어요"),
+                    title = SettingsText(Res.string.settings_bottom_bar),
+                    description = SettingsText(Res.string.settings_bottom_bar_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Appearance,
                     keywords = "tabs navigation health notifications devices apps index",
@@ -844,8 +1155,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                 ) },
                 basicSettingsToggleItem(
                     id = SettingsIds.HealthImperialUnits,
-                    title = localized("Imperial Units"),
-                    description = localized("Use miles/feet/inches/lb instead of metric units, and Fahrenheit unless Temperature is set under Weather", "미터법 대신 마일·피트·인치·파운드를 써요. 날씨에서 온도 단위를 따로 정하지 않으면 화씨도 써요"),
+                    title = SettingsText(Res.string.settings_imperial_units),
+                    description = SettingsText(Res.string.settings_imperial_units_desc),
                     keywords = "weather health degrees celsius temperature miles",
                     topLevelType = TopLevelType.Phone,
                     section = Section.General,
@@ -857,8 +1168,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 basicSettingsDropdownItem(
-                    title = localized("Background Refresh Interval"),
-                    description = localized("How often to check for updates, update apps from store, etc"),
+                    title = SettingsText(Res.string.settings_background_refresh),
+                    description = SettingsText(Res.string.settings_background_refresh_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.General,
                     selectedItem = RegularSyncInterval.from(coreConfig.regularSyncInterval),
@@ -867,11 +1178,11 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                         coreBackgroundSync.updateFullSyncPeriod(it.period)
                     },
                     itemText = {
-                        it.displayName
+                        stringResource(it.displayName)
                     },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Enable Index Feed"),
+                    title = SettingsText(Res.string.settings_enable_index_feed),
                     topLevelType = TopLevelType.Phone,
                     section = Section.General,
                     checked = coreConfig.enableIndex,
@@ -885,8 +1196,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Notify when watch fully charged", "시계 충전 완료 알림"),
-                    description = localized("Notify on this phone when a watch finishes charging"),
+                    title = SettingsText(Res.string.settings_notify_fully_charged),
+                    description = SettingsText(Res.string.settings_notify_fully_charged_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.General,
                     checked = coreConfig.notifyWatchFullyCharged,
@@ -899,8 +1210,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Update PebbleOS Automatically", "PebbleOS 자동 업데이트"),
-                    description = localized("Install PebbleOS updates automatically when available", "새 PebbleOS가 나오면 자동으로 설치해요"),
+                    title = SettingsText(Res.string.settings_auto_update_pebbleos),
+                    description = SettingsText(Res.string.settings_auto_update_pebbleos_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.General,
                     group = SettingsGroup.AutomaticFirmwareUpdatess,
@@ -911,7 +1222,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 SettingsItem(
-                    title = localized("Time Window", "업데이트 시간대"),
+                    title = SettingsText(Res.string.settings_time_window),
                     topLevelType = TopLevelType.Phone,
                     section = Section.General,
                     group = SettingsGroup.AutomaticFirmwareUpdatess,
@@ -922,7 +1233,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                         val window = coreConfig.autoFirmwareUpdateWindow
                         ListItem(
                             headlineContent = {
-                                Text(localized("Only update during time window", "정해진 시간에만 업데이트"))
+                                Text(stringResource(Res.string.settings_time_window_only))
                             },
                             leadingContent = {
                                 Checkbox(
@@ -951,8 +1262,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = localized("Quick replies"),
-                    description = localized("Preset messages for notification replies on the watch (canned messages)"),
+                    title = SettingsText(Res.string.settings_quick_replies),
+                    description = SettingsText(Res.string.settings_quick_replies_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Notifications,
                     action = {
@@ -961,8 +1272,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { pebbleFeatures.supportsNotificationFiltering() },
                 ) },
                 basicSettingsToggleItem(
-                    title = localized("Always send notifications"),
-                    description = localized("Send notifications to the watch even when the phone screen is on"),
+                    title = SettingsText(Res.string.settings_always_send_notifications),
+                    description = SettingsText(Res.string.settings_always_send_notifications_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Notifications,
                     checked = libPebbleConfig.notificationConfig.alwaysSendNotifications,
@@ -978,8 +1289,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { pebbleFeatures.supportsNotificationFiltering() },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Respect Phone Do Not Disturb (legacy watches)", "휴대폰의 방해 금지 설정 따르기(구형 시계)"),
-                    description = localized("Older watches: notifications won't be sent if phone is in Do Not Disturb mode (unless configured for that app/person in phone settings). Does not apply on newer watches (see Watch / Notifications / Respect Phone Do Not Disturb)", "구형 시계에서는 휴대폰이 방해 금지 상태일 때 알림을 보내지 않아요. 휴대폰 설정에서 예외로 허용한 앱과 연락처는 보내요. 새 시계는 시계 › 알림에서 따로 정할 수 있어요"),
+                    title = SettingsText(Res.string.settings_respect_dnd_legacy),
+                    description = SettingsText(Res.string.settings_respect_dnd_legacy_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Notifications,
                     checked = libPebbleConfig.notificationConfig.respectDoNotDisturb,
@@ -995,8 +1306,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { pebbleFeatures.supportsNotificationFiltering() && anyWatchNeedsPhoneSideDnd },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Mute phone notification effects"),
-                    description = localized("Mutes the phone's own notification vibration/sound while the watch is connected"),
+                    title = SettingsText(Res.string.settings_mute_notification_effects),
+                    description = SettingsText(Res.string.settings_mute_notification_effects_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Notifications,
                     group = SettingsGroup.PhoneEffects,
@@ -1014,8 +1325,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
 
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Mute phone call effects"),
-                    description = localized("Mutes the phone's own call vibration/sound while the watch is connected"),
+                    title = SettingsText(Res.string.settings_mute_call_effects),
+                    description = SettingsText(Res.string.settings_mute_call_effects_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Notifications,
                     group = SettingsGroup.PhoneEffects,
@@ -1031,8 +1342,26 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                     show = { pebbleFeatures.supportsNotificationHints() },
                 ),
+                basicSettingsToggleItem(
+                    title = SettingsText(Res.string.settings_answer_calls_on_speaker),
+                    description = SettingsText(Res.string.settings_answer_calls_on_speaker_desc),
+                    topLevelType = TopLevelType.Phone,
+                    section = Section.Notifications,
+                    group = SettingsGroup.PhoneEffects,
+                    checked = libPebbleConfig.notificationConfig.answerCallsFromWatchOnSpeaker,
+                    onCheckChanged = {
+                        libPebble.updateConfig(
+                            libPebbleConfig.copy(
+                                notificationConfig = libPebbleConfig.notificationConfig.copy(
+                                    answerCallsFromWatchOnSpeaker = it
+                                )
+                            )
+                        )
+                    },
+                    show = { pebbleFeatures.supportsNotificationHints() },
+                ),
                 SettingsItem(
-                    title = localized("Vibration Pattern"),
+                    title = SettingsText(Res.string.settings_vibe_pattern_title),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Notifications,
                     group = SettingsGroup.CustomVibration,
@@ -1049,14 +1378,14 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                                     )
                                 )
                             },
-                            subtext = localized("Override the default on the watch"),
+                            subtext = stringResource(Res.string.settings_vibe_override_default),
                         )
                     },
                     isDebugSetting = false,
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Use vibration patterns from OS"),
-                    description = localized("If there is a vibration pattern defined by the app which created a notification, use it on the watch (unless overridden)"),
+                    title = SettingsText(Res.string.settings_use_os_vibe_patterns),
+                    description = SettingsText(Res.string.settings_use_os_vibe_patterns_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Notifications,
                     group = SettingsGroup.CustomVibration,
@@ -1073,8 +1402,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { pebbleFeatures.supportsVibePatterns() },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Send notification images"),
-                    description = localized("Show photos sent in messages on the watch. Can also be turned off per app on the Notifications tab."),
+                    title = SettingsText(Res.string.settings_send_notification_images),
+                    description = SettingsText(Res.string.settings_send_notification_images_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Notifications,
                     checked = libPebbleConfig.notificationConfig.sendNotificationImages,
@@ -1090,10 +1419,10 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { pebbleFeatures.supportsNotificationImages() },
                 ),
                 basicSettingsNumberItem(
-                    title = localized("Store notifications for"),
+                    title = SettingsText(Res.string.settings_store_notifications),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Notifications,
-                    description = localized("How long notifications are stored for. This enabled better deduplicating, and powers the notification history view"),
+                    description = SettingsText(Res.string.settings_store_notifications_desc),
                     value = libPebbleConfig.notificationConfig.storeNotifiationsForDays.toLong(),
                     onValueChange = {
                         libPebble.updateConfig(
@@ -1107,11 +1436,11 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { pebbleFeatures.supportsNotificationFiltering() },
                     min = 0,
                     max = 7,
-                    unit = localized("Days")
+                    unit = SettingsText(Res.string.settings_unit_days),
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Send local-only notifications to watch"),
-                    description = localized("Android recommends not forwarding notifications marked as local-only to external devices - check to override this"),
+                    title = SettingsText(Res.string.settings_send_local_only),
+                    description = SettingsText(Res.string.settings_send_local_only_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Notifications,
                     group = SettingsGroup.Advanced,
@@ -1128,8 +1457,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { pebbleFeatures.supportsNotificationFiltering() },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Enable showsUserInterface actions"),
-                    description = localized("Include notification actions which are marked as opening a user interface on the phone"),
+                    title = SettingsText(Res.string.settings_shows_ui_actions),
+                    description = SettingsText(Res.string.settings_shows_ui_actions_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Notifications,
                     group = SettingsGroup.Advanced,
@@ -1146,8 +1475,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { pebbleFeatures.supportsNotificationFiltering() },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Store disabled notifications"),
-                    description = localized("Store notifications from disabled apps/channels, to allow viewing them in history"),
+                    title = SettingsText(Res.string.settings_store_disabled),
+                    description = SettingsText(Res.string.settings_store_disabled_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Notifications,
                     group = SettingsGroup.Advanced,
@@ -1164,8 +1493,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { pebbleFeatures.supportsNotificationFiltering() },
                 ),
                 basicSettingsToggleItem(
-                    title = "다른 구형 페블도 BLE 검색에 표시",
-                    description = "페블·페블 스틸·타임 라운드를 BLE 검색에도 표시합니다. 타임과 타임 스틸은 이 옵션과 관계없이 표시됩니다.",
+                    title = SettingsText(localized("Show legacy watches in BLE scan", "다른 구형 페블도 BLE 검색에 표시")),
+                    description = SettingsText(localized("Allow Aplite/Basalt/Chalk watches to appear in BLE scan results. By default these only show via the Bluetooth Classic scan option.", "페블·페블 스틸·타임 라운드를 BLE 검색에도 표시합니다. 타임과 타임 스틸은 이 옵션과 관계없이 표시됩니다.")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Connectivity,
                     checked = libPebbleConfig.watchConfig.allowLegacyWatchesInBleScan,
@@ -1182,8 +1511,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { pebbleFeatures.supportsBtClassic() },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Disable Companion Device Manager"),
-                    description = localized("Don't use Android's Companion Device Manager to connect. Only use this option if the app crashes every time you press 'connect' and you cannot get past this step. This will disable certain features (including Notification Channels), and certain permissions will need to be granted manually."),
+                    title = SettingsText(Res.string.settings_disable_cdm),
+                    description = SettingsText(Res.string.settings_disable_cdm_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Connectivity,
                     checked = coreConfig.disableCompanionDeviceManager,
@@ -1198,8 +1527,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                 ),
 
                 basicSettingsToggleItem(
-                    title = localized("Ignore Missing PRF"),
-                    description = localized("Ignore missing PRF when connecting to development watches"),
+                    title = SettingsText(localized("Ignore Missing PRF")),
+                    description = SettingsText(localized("Ignore missing PRF when connecting to development watches")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Connectivity,
                     checked = libPebbleConfig.watchConfig.ignoreMissingPrf,
@@ -1215,7 +1544,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     isDebugSetting = true,
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Use reversed PPoG"),
+                    title = SettingsText(localized("Use reversed PPoG")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Connectivity,
                     checked = libPebbleConfig.bleConfig.legacyReversedPPoG,
@@ -1231,8 +1560,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { false },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Enable Calendar"),
-                    description = localized("Show calendar pins on timeline"),
+                    title = SettingsText(Res.string.settings_enable_calendar),
+                    description = SettingsText(Res.string.settings_enable_calendar_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Calendar,
                     checked = libPebbleConfig.watchConfig.calendarPins,
@@ -1247,8 +1576,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Calendar Reminders"),
-                    description = localized("Alerts before calendar events"),
+                    title = SettingsText(Res.string.settings_calendar_reminders),
+                    description = SettingsText(Res.string.settings_calendar_reminders_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Calendar,
                     checked = libPebbleConfig.watchConfig.calendarReminders,
@@ -1264,8 +1593,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { libPebbleConfig.watchConfig.calendarPins },
                 ),
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = localized("Calendars"),
-                    description = localized("Configure which calendars to display"),
+                    title = SettingsText(Res.string.settings_calendars),
+                    description = SettingsText(Res.string.settings_calendars_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Calendar,
                     action = {
@@ -1274,7 +1603,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { libPebbleConfig.watchConfig.calendarPins },
                 ) },
                 SettingsItem(
-                    title = localized("Reminder Vibration Pattern"),
+                    title = SettingsText(Res.string.settings_reminder_vibe_pattern),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Calendar,
                     show = {
@@ -1294,15 +1623,15 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                                     )
                                 )
                             },
-                            subtext = localized("Override the default on the watch"),
-                            title = localized("Reminder Vibration Pattern"),
+                            subtext = stringResource(Res.string.settings_vibe_override_default),
+                            title = stringResource(Res.string.settings_reminder_vibe_pattern),
                         )
                     },
                     isDebugSetting = false,
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Declined Events"),
-                    description = localized("Display declined calendar events"),
+                    title = SettingsText(Res.string.settings_declined_events),
+                    description = SettingsText(Res.string.settings_declined_events_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Calendar,
                     checked = libPebbleConfig.watchConfig.calendarShowDeclinedEvents,
@@ -1319,7 +1648,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                 ),
                 basicSettingsToggleItem(
                     id = EnableHealthTracking,
-                    title = localized("Enable Health Tracking"),
+                    title = SettingsText(Res.string.settings_enable_health_tracking),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Health,
                     checked = healthSettings.trackingEnabled,
@@ -1333,8 +1662,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                 ),
                 basicSettingsToggleItem(
                     id = SettingsIds.HrmEnabled,
-                    title = localized("Heart Rate Monitor"),
-                    description = localized("Allow the watch to measure heart rate"),
+                    title = SettingsText(Res.string.settings_heart_rate_monitor),
+                    description = SettingsText(Res.string.settings_heart_rate_monitor_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Health,
                     group = SettingsGroup.HeartRate,
@@ -1348,8 +1677,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                 ),
                 basicSettingsDropdownItem(
                     id = SettingsIds.HrmMeasurementInterval,
-                    title = localized("Background Sampling"),
-                    description = localized("How often the watch checks your heart rate when you're not in a workout. This can have an impact on battery life."),
+                    title = SettingsText(Res.string.settings_hr_background_sampling),
+                    description = SettingsText(Res.string.settings_hr_background_sampling_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Health,
                     group = SettingsGroup.HeartRate,
@@ -1365,19 +1694,19 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                     itemText = {
                         when (it) {
-                            HRMonitoringInterval.FiveMin -> localized("Every 5 minutes")
-                            HRMonitoringInterval.TenMin -> localized("Every 10 minutes")
-                            HRMonitoringInterval.ThirtyMin -> localized("Every 30 minutes")
-                            HRMonitoringInterval.OneHour -> localized("Every hour")
-                            HRMonitoringInterval.Disabled -> localized("Off")
+                            HRMonitoringInterval.FiveMin -> stringResource(Res.string.settings_hr_every_5_min)
+                            HRMonitoringInterval.TenMin -> stringResource(Res.string.settings_hr_every_10_min)
+                            HRMonitoringInterval.ThirtyMin -> stringResource(Res.string.settings_hr_every_30_min)
+                            HRMonitoringInterval.OneHour -> stringResource(Res.string.settings_hr_every_hour)
+                            HRMonitoringInterval.Disabled -> stringResource(Res.string.settings_hr_off)
                         }
                     },
                     show = { healthSettings.trackingEnabled && healthSettings.hrmEnabled },
                 ),
                 basicSettingsToggleItem(
                     id = SettingsIds.HrmActivityTracking,
-                    title = localized("During Activities", "활동 중 측정"),
-                    description = localized("Continuously track heart rate during detected walks and runs. This can have an impact on battery life."),
+                    title = SettingsText(Res.string.settings_hr_during_activities),
+                    description = SettingsText(Res.string.settings_hr_during_activities_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Health,
                     group = SettingsGroup.HeartRate,
@@ -1391,8 +1720,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                 ),
                 basicSettingsToggleItem(
                     id = EnableActivityInsights,
-                    title = localized("Activity", "활동"),
-                    description = localized("Receive notifications with insights about your activity"),
+                    title = SettingsText(Res.string.settings_insights_activity),
+                    description = SettingsText(Res.string.settings_insights_activity_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Health,
                     group = SettingsGroup.Insights,
@@ -1408,8 +1737,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                 ),
                 basicSettingsToggleItem(
                     id = EnableSleepInsights,
-                    title = localized("Sleep"),
-                    description = localized("Receive notifications with insights about your sleep"),
+                    title = SettingsText(Res.string.settings_insights_sleep),
+                    description = SettingsText(Res.string.settings_insights_sleep_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Health,
                     group = SettingsGroup.Insights,
@@ -1425,11 +1754,11 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                 ),
                 basicSettingsNumberFieldItem(
                     id = SettingsIds.HealthHeight,
-                    title = localized("Height"),
+                    title = SettingsText(Res.string.settings_height),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Health,
                     group = SettingsGroup.YourDetails,
-                    description = localized("Used for accurate calorie and distance estimates"),
+                    description = SettingsText(Res.string.settings_height_desc),
                     value = if (healthSettings.imperialUnits) (healthSettings.heightMm / 25.4).roundToLong()
                             else (healthSettings.heightMm / 10).toLong(),
                     onValueChange = { v ->
@@ -1440,18 +1769,18 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { healthSettings.trackingEnabled },
                     min = if (healthSettings.imperialUnits) 39 else 100,
                     max = if (healthSettings.imperialUnits) 87 else 220,
-                    unit = if (healthSettings.imperialUnits) "in" else "cm",
+                    unit = SettingsText(if (healthSettings.imperialUnits) Res.string.settings_unit_in else Res.string.settings_unit_cm),
                     valueFormatter = if (healthSettings.imperialUnits) {
                         { v -> "${v / 12}' ${v % 12}\"" }
                     } else null,
                 ),
                 basicSettingsNumberFieldItem(
                     id = SettingsIds.HealthWeight,
-                    title = localized("Weight"),
+                    title = SettingsText(Res.string.settings_weight),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Health,
                     group = SettingsGroup.YourDetails,
-                    description = localized("Used for accurate calorie estimates"),
+                    description = SettingsText(Res.string.settings_weight_desc),
                     value = if (healthSettings.imperialUnits) (healthSettings.weightDag / 45.359).roundToLong()
                             else (healthSettings.weightDag / 100).toLong(),
                     onValueChange = { v ->
@@ -1462,15 +1791,15 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { healthSettings.trackingEnabled },
                     min = if (healthSettings.imperialUnits) 66 else 30,
                     max = if (healthSettings.imperialUnits) 441 else 200,
-                    unit = if (healthSettings.imperialUnits) "lb" else "kg",
+                    unit = SettingsText(if (healthSettings.imperialUnits) Res.string.settings_unit_lb else Res.string.settings_unit_kg),
                 ),
                 basicSettingsNumberFieldItem(
                     id = SettingsIds.HealthAge,
-                    title = localized("Year of birth", "출생 연도"),
+                    title = SettingsText(Res.string.settings_year_of_birth),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Health,
                     group = SettingsGroup.YourDetails,
-                    description = localized("Used for heart-rate zone calculations"),
+                    description = SettingsText(Res.string.settings_year_of_birth_desc),
                     keywords = "age",
                     value = (healthSettings.birthYear ?: (thisYear - healthSettings.ageYears)).toLong(),
                     onValueChange = {
@@ -1481,11 +1810,11 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { healthSettings.trackingEnabled },
                     min = thisYear - 120,
                     max = thisYear - 1,
-                    unit = "",
+                    unit = null,
                 ),
                 basicSettingsDropdownItem(
                     id = SettingsIds.HealthGenderId,
-                    title = localized("Gender"),
+                    title = SettingsText(Res.string.settings_gender),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Health,
                     group = SettingsGroup.YourDetails,
@@ -1496,16 +1825,22 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                             healthSettings.copy(gender = it)
                         )
                     },
-                    itemText = { it.name },
+                    itemText = {
+                        when (it) {
+                            HealthGender.Female -> stringResource(Res.string.settings_gender_female)
+                            HealthGender.Male -> stringResource(Res.string.settings_gender_male)
+                            HealthGender.Other -> stringResource(Res.string.settings_gender_other)
+                        }
+                    },
                     show = { healthSettings.trackingEnabled },
                 ),
                 basicSettingsToggleItem(
                     id = EnableHealthPlatformSync,
-                    title = if (platform == Platform.IOS) localized("Sync to Apple Health") else localized("Sync to Health Connect"),
+                    title = SettingsText(if (platform == Platform.IOS) Res.string.settings_sync_apple_health else Res.string.settings_sync_health_connect),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Health,
                     checked = healthPlatformSyncEnabled,
-                    description = localized("Write steps, heart rate, sleep, and workouts to your phone's health platform"),
+                    description = SettingsText(Res.string.settings_health_platform_sync_desc),
                     show = { healthSettings.trackingEnabled && healthPlatformAvailable },
                     onCheckChanged = { enabled ->
                         scope.launch {
@@ -1522,8 +1857,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 basicSettingsActionItem(
-                    title = localized("Sync Now"),
-                    description = if (healthIsSyncing) localized("Syncing...") else localized("Sync Pebble health data to phone"),
+                    title = SettingsText(Res.string.settings_health_sync_now),
+                    description = SettingsText(if (healthIsSyncing) Res.string.settings_health_syncing else Res.string.settings_health_sync_now_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Health,
                     show = { healthPlatformSyncEnabled },
@@ -1538,8 +1873,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 basicSettingsActionItem(
-                    title = localized("Open Google Fit"),
-                    description = localized("View your synced health data in Google Fit"),
+                    title = SettingsText(Res.string.settings_open_google_fit),
+                    description = SettingsText(Res.string.settings_open_google_fit_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Health,
                     show = { healthPlatformSyncEnabled && platform == Platform.Android },
@@ -1548,8 +1883,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 basicSettingsActionItem(
-                    title = localized("View debug stats"),
-                    description = localized("Health statistics and averages"),
+                    title = SettingsText(localized("View debug stats")),
+                    description = SettingsText(localized("Health statistics and averages")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Health,
                     keywords = "health steps sleep stats debug",
@@ -1559,8 +1894,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { debugOptionsEnabled },
                 ),
                 basicSettingsActionItem(
-                    title = localized("Populate fake health data"),
-                    description = localized("Warning: this will wipe all existing health data!"),
+                    title = SettingsText(localized("Populate fake health data")),
+                    description = SettingsText(localized("Warning: this will wipe all existing health data!")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Health,
                     keywords = "health debug fake data populate",
@@ -1570,8 +1905,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { debugOptionsEnabled },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Enable Weather"),
-                    description = localized("Fetch weather for the current location, for the Weather App (requires location permission)"),
+                    title = SettingsText(Res.string.settings_enable_weather),
+                    description = SettingsText(Res.string.settings_enable_weather_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Weather,
                     checked = coreConfig.fetchWeather,
@@ -1592,8 +1927,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     }
                     val chosen = preferredSources[PluginRegistry.sourceKey(WeatherPlugin.CATEGORY, WeatherPlugin.ITEM_LOCATION)]
                     basicSettingsDropdownItem(
-                        title = localized("Weather provider", "날씨 제공처"),
-                        description = localized("Where the watch's weather app and timeline get their forecast", "시계의 날씨 앱과 타임라인이 예보를 가져오는 곳이에요"),
+                        title = SettingsText(Res.string.settings_weather_provider),
+                        description = SettingsText(Res.string.settings_weather_provider_desc),
                         topLevelType = TopLevelType.Phone,
                         section = Section.Weather,
                         items = listOf<PluginMetadata?>(null) + providers,
@@ -1602,13 +1937,13 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                             libPebble.setPreferredSourcePlugin(WeatherPlugin.CATEGORY, WeatherPlugin.ITEM_LOCATION, it?.pluginUuid)
                             GlobalScope.launch { weatherFetcher.fetchWeather(this) }
                         },
-                        itemText = { it?.let { plugin -> "Plugin: ${plugin.name}" } ?: "Pebble" },
+                        itemText = { it?.let { plugin -> stringResource(Res.string.settings_weather_provider_plugin, plugin.name) } ?: "Pebble" },
                         show = { coreConfig.fetchWeather && providers.isNotEmpty() },
                         selectorBelow = true,
                     )
                 },
                 basicSettingsDropdownItem(
-                    title = localized("Weather Refresh Interval"),
+                    title = SettingsText(Res.string.settings_weather_refresh),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Weather,
                     selectedItem = WeatherSyncInterval.from(coreConfig.weatherSyncInterval),
@@ -1617,13 +1952,13 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                         coreBackgroundSync.updateWeatherSyncPeriod(it.period)
                     },
                     itemText = {
-                        it.displayName
+                        stringResource(it.displayName)
                     },
                     show = { coreConfig.fetchWeather }
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Weather Pins"),
-                    description = localized("Add weather pins to timeline"),
+                    title = SettingsText(Res.string.settings_weather_pins),
+                    description = SettingsText(Res.string.settings_weather_pins_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Weather,
                     checked = coreConfig.weatherPinsV2,
@@ -1638,8 +1973,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { coreConfig.fetchWeather }
                 ),
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = localized("Locations"),
-                    description = localized("Configure weather locations"),
+                    title = SettingsText(Res.string.settings_weather_locations),
+                    description = SettingsText(Res.string.settings_weather_locations_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Weather,
                     action = {
@@ -1648,8 +1983,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { coreConfig.fetchWeather }
                 ) },
                 basicSettingsToggleItem(
-                    title = localized("Use LAN developer connection"),
-                    description = localized("Allow connecting to developer connection over LAN, this is not secure and should only be used on trusted networks"),
+                    title = SettingsText(Res.string.settings_lan_dev_connection),
+                    description = SettingsText(Res.string.settings_lan_dev_connection_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Connectivity,
                     checked = libPebbleConfig.watchConfig.lanDevConnection,
@@ -1664,8 +1999,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Show debug options"),
-                    description = localized("Show some extra debug options around the app - not useful for most users (contains some options which might break your watch)"),
+                    title = SettingsText(Res.string.settings_show_debug_options),
+                    description = SettingsText(Res.string.settings_show_debug_options_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Debug,
                     checked = debugOptionsEnabled,
@@ -1675,8 +2010,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("PKJS Debugger"),
-                    description = localized("Allow connection via the ${if (platform == Platform.Android) "Chrome" else "Safari"} remote inspector to debug PKJS apps. Restart watchapp after changing.", "PKJS 앱을 디버깅할 수 있도록 ${if (platform == Platform.Android) "Chrome" else "Safari"} 원격 검사기 연결을 허용합니다. 변경한 뒤 시계 앱을 다시 실행해 주십시오."),
+                    title = SettingsText(localized("PKJS Debugger")),
+                    description = SettingsText("Allow connection via the ${if (platform == Platform.Android) "Chrome" else "Safari"} remote inspector to debug PKJS apps. Restart watchapp after changing."),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Debug,
                     checked = libPebbleConfig.watchConfig.pkjsInspectable,
@@ -1692,8 +2027,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     isDebugSetting = true,
                 ),
                 basicSettingsToggleItem(
-                    title = localized("PKJS requests through app instead of Webview", "PKJS 요청을 앱에서 처리"),
-                    description = localized("Watchapps' XMLHttpRequests go through the app, as on iOS, so their data usage is counted. Otherwise the WebView makes them itself. Restart watchapp after changing.", "iOS처럼 워치앱의 XMLHttpRequest를 앱이 대신 보내서 데이터 사용량을 집계해요. 끄면 WebView가 직접 보내요. 바꾼 다음 워치앱을 다시 시작하세요."),
+                    title = SettingsText(localized("PKJS requests through app instead of Webview", "PKJS 요청을 앱에서 처리")),
+                    description = SettingsText(localized("Watchapps' XMLHttpRequests go through the app, as on iOS, so their data usage is counted. Otherwise the WebView makes them itself. Restart watchapp after changing.", "iOS처럼 워치앱의 XMLHttpRequest를 앱이 대신 보내서 데이터 사용량을 집계해요. 끄면 WebView가 직접 보내요. 바꾼 다음 워치앱을 다시 시작하세요.")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Debug,
                     checked = libPebbleConfig.watchConfig.pkjsRequestsThroughApp,
@@ -1710,8 +2045,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { platform == Platform.Android },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Watch settings sync"),
-                    description = localized("Only for debugging - disables syncing settings with watch when disabled"),
+                    title = SettingsText(localized("Watch settings sync")),
+                    description = SettingsText(localized("Only for debugging - disables syncing settings with watch when disabled")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Debug,
                     checked = libPebbleConfig.watchConfig.enableWatchSettingsSync,
@@ -1728,7 +2063,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                 ),
                 basicSettingsDropdownItem(
                     id = OfflineSpeechRecognition,
-                    title = localized("Offline Speech Recognition"),
+                    title = SettingsText(Res.string.settings_offline_stt),
                     keywords = "cactus stt speech recognition offline rebble",
                     topLevelType = TopLevelType.Phone,
                     section = Section.Speech,
@@ -1753,14 +2088,14 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                                 it == CactusSTTMode.RebbleFirst ||
                                 it == CactusSTTMode.RebbleFallback
                         if (isRebble && !rebbleVoiceAvailable) {
-                            snackbarDisplay.showSnackbar(localized("Rebble speech recognition requires a Rebble subscription"))
+                            scope.launch { snackbarDisplay.showSnackbar(getString(Res.string.settings_stt_rebble_requires_subscription)) }
                             showSignInDialog = true
                         } else if (isPlatform && !platformSttAvailable) {
-                            snackbarDisplay.showSnackbar(localized("This device doesn't support system speech recognition"))
+                            scope.launch { snackbarDisplay.showSnackbar(getString(Res.string.settings_stt_no_system_support)) }
                         } else if (it != CactusSTTMode.RemoteOnly && !isPlatform && !cactusSupported) {
-                            snackbarDisplay.showSnackbar(localized("This device doesn't support local speech recognition"))
+                            scope.launch { snackbarDisplay.showSnackbar(getString(Res.string.settings_stt_no_local_support)) }
                         } else if (it != CactusSTTMode.LocalOnly && !isPlatform && !isRebble && coreUser == null) {
-                            snackbarDisplay.showSnackbar(localized("You need to be signed in to use cloud speech recognition"))
+                            scope.launch { snackbarDisplay.showSnackbar(getString(Res.string.settings_stt_cloud_requires_sign_in)) }
                             showSignInDialog = true
                         } else if (needsLocal && !hasOfflineModels) {
                             pendingSTTModeDialog = it
@@ -1787,21 +2122,21 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                     itemText = { mode ->
                         when (mode) {
-                            CactusSTTMode.RemoteOnly -> localized("Cloud Only")
-                            CactusSTTMode.RemoteFirst -> localized("Cloud (with Local Fallback)")
-                            CactusSTTMode.LocalOnly -> localized("Local Only")
-                            CactusSTTMode.LocalFirst -> localized("Local (with Cloud Fallback)")
-                            CactusSTTMode.RebbleOnly -> localized("Rebble Only")
-                            CactusSTTMode.RebbleFirst -> localized("Rebble (with Local Fallback)")
-                            CactusSTTMode.RebbleFallback -> localized("Local (with Rebble Fallback)")
-                            CactusSTTMode.PlatformOnly -> localized("System (On-Device)")
+                            CactusSTTMode.RemoteOnly -> stringResource(Res.string.settings_stt_cloud_only)
+                            CactusSTTMode.RemoteFirst -> stringResource(Res.string.settings_stt_cloud_local_fallback)
+                            CactusSTTMode.LocalOnly -> stringResource(Res.string.settings_stt_local_only)
+                            CactusSTTMode.LocalFirst -> stringResource(Res.string.settings_stt_local_cloud_fallback)
+                            CactusSTTMode.RebbleOnly -> stringResource(Res.string.settings_stt_rebble_only)
+                            CactusSTTMode.RebbleFirst -> stringResource(Res.string.settings_stt_rebble_local_fallback)
+                            CactusSTTMode.RebbleFallback -> stringResource(Res.string.settings_stt_local_rebble_fallback)
+                            CactusSTTMode.PlatformOnly -> stringResource(Res.string.settings_stt_system)
                         }
                     },
                     extraSupportingContent = {
                         modelDownloadState.takeIf { it.inProgress }?.let { state ->
                             Column {
                                 Text(
-                                    text = localized("Downloading in the background..."),
+                                    text = stringResource(Res.string.settings_stt_downloading_background),
                                     style = MaterialTheme.typography.bodySmall,
                                 )
                                 (state as? ModelDownloadStatus.Downloading)?.progress?.let { progress ->
@@ -1817,11 +2152,10 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = localized("Manage Offline Models"),
+                    title = SettingsText(Res.string.settings_manage_offline_models),
                     description = if (coreConfig.sttConfig.mode == CactusSTTMode.LocalOnly ||
                         coreConfig.sttConfig.mode == CactusSTTMode.RebbleFallback) {
-                        localized("Note: Offline speech recognition is lower accuracy, consider using") +
-                                localized("'Fallback only' mode to improve results when online")
+                        SettingsText(Res.string.settings_offline_models_note)
                     } else {
                         null
                     },
@@ -1840,9 +2174,11 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ) },
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = "System Speech Model",
-                    description = "${spokenLanguageLabel(coreConfig.sttConfig.spokenLanguage)} · " +
-                        platformModelState(platformModelAvailability, platformDownloadStatus),
+                    title = SettingsText(Res.string.settings_system_speech_model),
+                    description = SettingsText(
+                        "${spokenLanguageLabel(coreConfig.sttConfig.spokenLanguage)} · " +
+                            platformModelState(platformModelAvailability, platformDownloadStatus)
+                    ),
                     keywords = "system stt speech recognition model download language",
                     topLevelType = TopLevelType.Phone,
                     section = Section.Speech,
@@ -1851,15 +2187,15 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                         .takeIf { platformNeedsDownload },
                 ) },
                 basicSettingsActionItem(
-                    title = localized("Spoken Language"),
-                    description = spokenLanguageLabel(coreConfig.sttConfig.spokenLanguage),
+                    title = SettingsText(Res.string.settings_spoken_language),
+                    description = SettingsText(spokenLanguageLabel(coreConfig.sttConfig.spokenLanguage)),
                     keywords = "language stt speech recognition locale iso",
                     topLevelType = TopLevelType.Phone,
                     section = Section.Speech,
                     action = { showSpokenLanguageDialog = true },
                 ),
                 SettingsItem(
-                    title = localized("Cloud Recognition Provider"),
+                    title = SettingsText(Res.string.settings_cloud_recognition_provider),
                     isDebugSetting = false,
                     topLevelType = TopLevelType.Phone,
                     section = Section.Speech,
@@ -1871,7 +2207,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                             Res.drawable.wispr_flow_logo_black
                         }
                         ListItem(
-                            headlineContent = { Text(localized("Cloud Recognition Provider")) },
+                            headlineContent = { Text(stringResource(Res.string.settings_cloud_recognition_provider)) },
                             trailingContent = {
                                 Image(
                                     painter = painterResource(logo),
@@ -1884,8 +2220,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     }
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Ignore other Pebble apps"),
-                    description = localized("Allow connection even when there are other Pebble apps installed on this phone. Warning: this will likely make the connection unreliable if you are using BLE! We don't recommend enabling this"),
+                    title = SettingsText(Res.string.settings_ignore_other_pebble_apps),
+                    description = SettingsText(Res.string.settings_ignore_other_pebble_apps_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Connectivity,
                     checked = coreConfig.ignoreOtherPebbleApps,
@@ -1899,8 +2235,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { pebbleFeatures.supportsDetectingOtherPebbleApps() },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Send app crashes"),
-                    description = localized("This allows us to fix crashes in the mobile app - otherwise we don't know how often they are happening, or how to fix them"),
+                    title = SettingsText(Res.string.settings_send_app_crashes),
+                    description = SettingsText(Res.string.settings_send_app_crashes_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Diagnostics,
                     checked = enableFirebase.value,
@@ -1914,8 +2250,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Send watch analytics"),
-                    description = localized("Only for Core Devices watches. This allows us to measure metrics e.g. battery life, and debug watch crashes (otherwise we do not know whether they are regressions in reliability or performance)"),
+                    title = SettingsText(Res.string.settings_send_watch_analytics),
+                    description = SettingsText(Res.string.settings_send_watch_analytics_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Diagnostics,
                     checked = enableMemfault.value,
@@ -1928,8 +2264,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Send app analytics"),
-                    description = localized("This allows us to track metrics e.g. connectivity, so that we can track different types of error and improve reliability"),
+                    title = SettingsText(Res.string.settings_send_app_analytics),
+                    description = SettingsText(Res.string.settings_send_app_analytics_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Diagnostics,
                     checked = enableMixpanel.value,
@@ -1943,8 +2279,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Show notifications in phone logs"),
-                    description = localized("Notification logging, to diagnose processing/deduplication issues (does not include any content/app name/personal information unless separately enabled below)"),
+                    title = SettingsText(Res.string.settings_log_notifications),
+                    description = SettingsText(Res.string.settings_log_notifications_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Diagnostics,
                     checked = libPebbleConfig.notificationConfig.dumpNotificationContent,
@@ -1960,8 +2296,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { pebbleFeatures.supportsNotificationLogging() },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Show sensitive content in phone logs"),
-                    description = localized("Include unredacted personal information (notification content, calendar events, app names, etc) in logs"),
+                    title = SettingsText(Res.string.settings_log_sensitive),
+                    description = SettingsText(Res.string.settings_log_sensitive_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Diagnostics,
                     checked = !libPebbleConfig.notificationConfig.obfuscateContent,
@@ -1981,8 +2317,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Verbose connection logging"),
-                    description = localized("Detailed connectivity state machine logging (please don't enable this unless we ask you to)"),
+                    title = SettingsText(localized("Verbose connection logging")),
+                    description = SettingsText(localized("Detailed connectivity state machine logging (please don't enable this unless we ask you to)")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Diagnostics,
                     checked = libPebbleConfig.watchConfig.verboseWatchManagerLogging,
@@ -1998,8 +2334,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     isDebugSetting = true,
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Verbose PPoG logging"),
-                    description = localized("Detailed Pebble Protocol over GATT logging (please don't enable this unless we ask you to)"),
+                    title = SettingsText(localized("Verbose PPoG logging")),
+                    description = SettingsText(localized("Detailed Pebble Protocol over GATT logging (please don't enable this unless we ask you to)")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Diagnostics,
                     checked = libPebbleConfig.bleConfig.verbosePpogLogging,
@@ -2015,7 +2351,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     isDebugSetting = true,
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Re-publish GATT services after BT restore"),
+                    title = SettingsText(Res.string.settings_republish_gatt),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Connectivity,
                     checked = libPebbleConfig.bleConfig.republishGattServicesOnRestore,
@@ -2031,8 +2367,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { pebbleFeatures.supportsRestartingGattServerAfterBtPowerOn() }
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Reversed PPoG"),
-                    description = localized("Let the watch host the data connection when it supports it. Turn off to use the older phone-hosted mode. Reconnect for this to take effect"),
+                    title = SettingsText(localized("Reversed PPoG")),
+                    description = SettingsText(localized("Let the watch host the data connection when it supports it. Turn off to use the older phone-hosted mode. Reconnect for this to take effect")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Connectivity,
                     checked = libPebbleConfig.bleConfig.useReversedPpogV2,
@@ -2048,8 +2384,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     isDebugSetting = true,
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Bluetooth state restoration"),
-                    description = localized("Let iOS relaunch the app to restore the watch connection. Takes effect on next app launch"),
+                    title = SettingsText(localized("Bluetooth state restoration")),
+                    description = SettingsText(localized("Let iOS relaunch the app to restore the watch connection. Takes effect on next app launch")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Connectivity,
                     checked = libPebbleConfig.bleConfig.centralStateRestoration,
@@ -2066,8 +2402,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     isDebugSetting = true,
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Passive reconnection mode"),
-                    description = localized("After a failed connection, wait for the watch to become available instead of retrying repeatedly"),
+                    title = SettingsText(Res.string.settings_passive_reconnection),
+                    description = SettingsText(Res.string.settings_passive_reconnection_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Connectivity,
                     checked = libPebbleConfig.bleConfig.autoConnectAfterFailure,
@@ -2083,8 +2419,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { pebbleFeatures.supportsBleAutoConnect() },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Filter BLE watch scans by UUID"),
-                    description = localized("Disable this only if BLE scans are not finding your Core watch or Pebble 2"),
+                    title = SettingsText(localized("Filter BLE watch scans by UUID")),
+                    description = SettingsText(localized("Disable this only if BLE scans are not finding your Core watch or Pebble 2")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Connectivity,
                     checked = libPebbleConfig.bleConfig.filterScanResultsByUuid,
@@ -2100,15 +2436,15 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     isDebugSetting = true,
                 ),
                 basicSettingsActionItem(
-                    title = localized("Post test notification"),
-                    description = localized("Create a test notification, with actions"),
+                    title = SettingsText(Res.string.settings_post_test_notification),
+                    description = SettingsText(Res.string.settings_post_test_notification_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Debug,
                     action = { postTestNotification(appContext) },
                     show = { pebbleFeatures.supportsPostTestNotification() },
                 ),
                 basicSettingsDropdownItem(
-                    title = localized("Watch type for unknown devices"),
+                    title = SettingsText(localized("Watch type for unknown devices")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Debug,
                     items = WatchType.entries,
@@ -2126,21 +2462,23 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     isDebugSetting = true,
                 ),
                 basicSettingsActionItem(
-                    title = localized("Force JSCore GC"),
-                    description = "",
+                    title = SettingsText(localized("Force JSCore GC")),
+                    description = SettingsText(""),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Debug,
                     action = {
-                        libPebble.watches.value.filterIsInstance<ConnectedPebble.CompanionAppControl>()
-                            .forEach {
-                                it.currentCompanionAppSessions.value.filterIsInstance<PKJSApp>().firstOrNull()?.debugForceGC()
-                            }
+                        scope.launch {
+                            libPebble.watches.first().filterIsInstance<ConnectedPebble.CompanionAppControl>()
+                                .forEach {
+                                    it.currentCompanionAppSessions.value.filterIsInstance<PKJSApp>().firstOrNull()?.debugForceGC()
+                                }
+                        }
                     },
                     isDebugSetting = true,
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Disable FW update notifications"),
-                    description = localized("Ignore notifications for users who sideload their own firmware"),
+                    title = SettingsText(localized("Disable FW update notifications")),
+                    description = SettingsText(localized("Ignore notifications for users who sideload their own firmware")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Debug,
                     checked = coreConfig.disableFirmwareUpdateNotifications,
@@ -2154,8 +2492,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     isDebugSetting = true,
                 ),
                 basicSettingsActionItem(
-                    title = localized("Do immediate background sync"),
-                    description = localized("Sync firmware updates, locker, etc manually now (happens regularly automatically)"),
+                    title = SettingsText(localized("Do immediate background sync")),
+                    description = SettingsText(localized("Sync firmware updates, locker, etc manually now (happens regularly automatically)")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Debug,
                     action = {
@@ -2166,7 +2504,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     isDebugSetting = true,
                 ),
                 basicSettingsActionItem(
-                    title = localized("Copy PKJS account token"),
+                    title = SettingsText(localized("Copy PKJS account token")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Debug,
                     action = { setShowCopyTokenDialog(true) },
@@ -2174,15 +2512,15 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     isDebugSetting = true,
                 ),
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = localized("Complications", "컴플리케이션"),
-                    description = localized("Readings watchfaces should show in their complication slots", "워치페이스의 컴플리케이션 칸에 보여 줄 정보를 골라요"),
+                    title = SettingsText(Res.string.settings_complications),
+                    description = SettingsText(Res.string.settings_complications_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Plugins,
                     action = { nav.navigateTo(PebbleNavBarRoutes.ComplicationsRoute) },
                 ) },
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = localized("Preferred sources", "기본 제공처"),
-                    description = localized("Which plugin to use when several offer the same thing", "여러 플러그인이 같은 정보를 줄 때 쓸 플러그인을 골라요"),
+                    title = SettingsText(Res.string.settings_preferred_sources),
+                    description = SettingsText(Res.string.settings_preferred_sources_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Plugins,
                     action = { nav.navigateTo(PebbleNavBarRoutes.PreferredSourcesRoute) },
@@ -2190,8 +2528,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                 ) },
                 basicSettingsDropdownItem(
                     id = SettingsIds.PermissionPolicy,
-                    title = localized("Ask before apps use permissions", "앱이 권한을 쓰기 전에 묻기"),
-                    description = libPebbleConfig.watchConfig.permissionPolicy.description(),
+                    title = SettingsText(Res.string.settings_permission_policy),
+                    description = SettingsText(libPebbleConfig.watchConfig.permissionPolicy.description()),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Apps,
                     group = SettingsGroup.Permissions,
@@ -2209,8 +2547,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     details = { PermissionPolicyDetails() },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Legacy PebbleKit", "기존 PebbleKit"),
-                    description = localized("Lets watchapps talk to phone apps over the original PebbleKit, which shares messages with every app on your phone.", "워치앱이 기존 PebbleKit으로 휴대폰 앱과 메시지를 주고받아요. 이 방식은 메시지가 휴대폰의 모든 앱에 공유돼요."),
+                    title = SettingsText(Res.string.settings_legacy_pebblekit),
+                    description = SettingsText(Res.string.settings_legacy_pebblekit_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Apps,
                     group = SettingsGroup.Permissions,
@@ -2226,8 +2564,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { platform == Platform.Android },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Ask before older apps use permissions", "오래된 앱이 권한을 쓰기 전에 묻기"),
-                    description = localized("Otherwise apps built before permissions keep the access they've always had. They can never get more access without updating. Some older apps may break, particularly ones that use health data", "끄면 권한 기능 전에 만든 앱은 지금까지처럼 접근할 수 있어요. 업데이트하지 않으면 접근 범위가 늘어나지 않아요. 켜면 일부 오래된 앱, 특히 건강 데이터를 쓰는 앱이 제대로 작동하지 않을 수 있어요"),
+                    title = SettingsText(Res.string.settings_ask_legacy_apps),
+                    description = SettingsText(Res.string.settings_ask_legacy_apps_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Apps,
                     group = SettingsGroup.Permissions,
@@ -2241,16 +2579,16 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = localized("Permissions in use", "권한 사용 현황"),
-                    description = localized("Which apps can use each permission", "권한별로 쓸 수 있는 앱을 볼 수 있어요"),
+                    title = SettingsText(Res.string.settings_permissions_in_use),
+                    description = SettingsText(Res.string.settings_permissions_in_use_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Apps,
                     group = SettingsGroup.Permissions,
                     action = { nav.navigateTo(PebbleNavBarRoutes.PermissionUsageRoute) },
                 ) },
                 basicSettingsActionItem(
-                    title = localized("Sign Out - Pebble Account"),
-                    description = localized("Sign out of your Pebble account ($coreUser)", "Pebble 계정에서 로그아웃 ($coreUser)"),
+                    title = SettingsText(Res.string.settings_sign_out_pebble),
+                    description = SettingsText(Res.string.settings_sign_out_pebble_desc, coreUser.orEmpty()),
                     topLevelType = TopLevelType.Phone,
                     section = Section.General,
                     action = {
@@ -2268,16 +2606,16 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { coreUser != null },
                 ),
                 basicSettingsActionItem(
-                    title = localized("Sign In - Pebble Account"),
-                    description = localized("Sign in to backup your Pebble account to backup apps, settings, etc"),
+                    title = SettingsText(Res.string.settings_sign_in_pebble),
+                    description = SettingsText(Res.string.settings_sign_in_pebble_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.General,
                     action = { showSignInDialog = true },
                     show = { coreUser == null },
                 ),
                 basicSettingsActionItem(
-                    title = localized("Sign Out - Rebble"),
-                    description = localized("Sign out of your Rebble account"),
+                    title = SettingsText(Res.string.settings_sign_out_rebble),
+                    description = SettingsText(Res.string.settings_sign_out_rebble_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.General,
                     action = {
@@ -2288,8 +2626,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { loggedIn != null },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Auto-Resume Firmware Updates"),
-                    description = localized("Automatically continue an interrupted firmware update when the watch reconnects"),
+                    title = SettingsText(localized("Auto-Resume Firmware Updates")),
+                    description = SettingsText(localized("Automatically continue an interrupted firmware update when the watch reconnects")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.General,
                     checked = libPebbleConfig.watchConfig.autoResumeFirmwareUpdate,
@@ -2305,8 +2643,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     isDebugSetting = true,
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Foreground Service"),
-                    description = localized("Show foreground service notification to keep app alive in background"),
+                    title = SettingsText(Res.string.settings_foreground_service),
+                    description = SettingsText(Res.string.settings_foreground_service_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.General,
                     checked = coreConfig.androidForegroundServiceForWatchConnectionV2,
@@ -2320,7 +2658,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { pebbleFeatures.supportsForegroundService() },
                 ),
                 navBarNav?.let {basicSettingsActionItem(
-                    title = localized("Show Watch Onboarding"),
+                    title = SettingsText(localized("Show Watch Onboarding")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.General,
                     action = {
@@ -2329,7 +2667,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { debugOptionsEnabled },
                 ) },
                 navBarNav?.let {basicSettingsActionItem(
-                    title = localized("Show Ring Onboarding"),
+                    title = SettingsText(localized("Show Ring Onboarding")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.General,
                     action = {
@@ -2338,8 +2676,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { debugOptionsEnabled },
                 ) },
                 basicSettingsToggleItem(
-                    title = localized("Download in Background", "백그라운드에서 내려받기"),
-                    description = localized("When an app you've used gets an update, download it in the background so it is ready for next launch"),
+                    title = SettingsText(Res.string.settings_download_in_background),
+                    description = SettingsText(Res.string.settings_download_in_background_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Apps,
                     group = SettingsGroup.AppUpdates,
@@ -2355,8 +2693,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Wi-Fi Only", "Wi-Fi에서만"),
-                    description = localized("Only pre-download app updates while on Wi-Fi"),
+                    title = SettingsText(Res.string.settings_wifi_only),
+                    description = SettingsText(Res.string.settings_wifi_only_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Apps,
                     group = SettingsGroup.AppUpdates,
@@ -2373,8 +2711,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     show = { libPebbleConfig.watchConfig.proactivelyDownloadAppUpdates },
                 ),
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = localized("Data usage", "데이터 사용량"),
-                    description = localized("How much your apps have sent and received", "앱이 주고받은 데이터 양을 볼 수 있어요"),
+                    title = SettingsText(Res.string.settings_data_usage),
+                    description = SettingsText(Res.string.settings_data_usage_desc),
                     keywords = "network mobile cellular data bandwidth",
                     topLevelType = TopLevelType.Phone,
                     section = Section.Apps,
@@ -2382,8 +2720,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     action = { nav.navigateTo(PebbleNavBarRoutes.AppDataUsageRoute) },
                 ) },
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = localized("App activity", "앱 활동"),
-                    description = localized("What actions your apps took using plugins", "앱이 플러그인으로 한 작업을 볼 수 있어요"),
+                    title = SettingsText(Res.string.settings_app_activity),
+                    description = SettingsText(Res.string.settings_app_activity_desc),
                     keywords = "audit log actions history",
                     topLevelType = TopLevelType.Phone,
                     section = Section.Apps,
@@ -2391,14 +2729,14 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     action = { nav.navigateTo(PebbleNavBarRoutes.AppActivityRoute) },
                 ) },
                 navBarNav?.let { nav -> basicSettingsActionItem(
-                    title = localized("Configure Appstore Sources"),
+                    title = SettingsText(Res.string.settings_configure_appstore_sources),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Apps,
                     action = { nav.navigateTo(PebbleNavBarRoutes.AppstoreSettingsRoute()) },
                 ) },
                 basicSettingsActionItem(
-                    title = localized("Restore System app positions"),
-                    description = localized("Restore system apps to their usual position at the top of the menu"),
+                    title = SettingsText(Res.string.settings_restore_system_app_positions),
+                    description = SettingsText(Res.string.settings_restore_system_app_positions_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Apps,
                     action = {
@@ -2406,8 +2744,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Emulate Timeline Webservice"),
-                    description = localized("Intercept calls to Timeline webservice, instead inserting pins locally, immediately"),
+                    title = SettingsText(Res.string.settings_emulate_timeline),
+                    description = SettingsText(Res.string.settings_emulate_timeline_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Apps,
                     checked = libPebbleConfig.watchConfig.emulateRemoteTimeline,
@@ -2422,8 +2760,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Use Pebble Weather Service when apps are broken"),
-                    description = localized("If old apps are using a broken weather API, attempt to use the Pebble Weather Service instead (will only work for some apps which use OpenWeather API)"),
+                    title = SettingsText(Res.string.settings_intercept_pkjs_weather),
+                    description = SettingsText(Res.string.settings_intercept_pkjs_weather_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Apps,
                     checked = coreConfig.interceptPKJSWeather,
@@ -2432,8 +2770,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Show watch connection debug info"),
-                    description = localized("Extra debug info on devices tab"),
+                    title = SettingsText(localized("Show watch connection debug info")),
+                    description = SettingsText(localized("Extra debug info on devices tab")),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Connectivity,
                     checked = coreConfig.showWatchConnectionDebugInfo,
@@ -2443,8 +2781,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     isDebugSetting = true,
                 ),
                 basicSettingsToggleItem(
-                    title = localized("Seek instead of Skip for Podcasts"),
-                    description = localized("Icons will only update on updated PebbleOS version"),
+                    title = SettingsText(Res.string.settings_music_seek),
+                    description = SettingsText(Res.string.settings_music_seek_desc),
                     topLevelType = TopLevelType.Phone,
                     section = Section.Music,
                     checked = libPebbleConfig.watchConfig.musicSeekWhenAvailable,
@@ -2479,11 +2817,12 @@ fun WatchSettingsScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
         val state = rememberSettingsItemsState(navBarNav, topBarParams) ?: return
 
         val listState = rememberLazyListState()
+        val settingsTitle = stringResource(Res.string.settings)
 
         LaunchedEffect(Unit) {
             topBarParams.searchAvailable(viewModel.searchState)
             topBarParams.actions { }
-            topBarParams.title(localized("Settings"))
+            topBarParams.title(settingsTitle)
             launch {
                 topBarParams.scrollToTop.collect {
                     if (listState.firstVisibleItemIndex > 0) {
@@ -2518,16 +2857,23 @@ fun WatchSettingsScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
             }
 
         val searchQuery = viewModel.searchState.query
+        val titleTexts = state.rawSettingsItems.associate { it.title.key to it.title.text() }
+        val groupTitles = SettingsGroup.entries.associateWith { stringResource(it.title) }
 
         val filteredItems by remember(
             validSettingsItems,
             viewModel.searchState.query,
+            titleTexts,
+            groupTitles,
         ) {
             derivedStateOf {
                 if (searchQuery.isEmpty()) {
                     validSettingsItems.filter { item -> item.show() }
                 } else {
-                    validSettingsItems.filter { it.matches(searchQuery) && it.show() }
+                    validSettingsItems.filter {
+                        it.matches(searchQuery, titleTexts[it.title.key].orEmpty(), it.group?.let { group -> groupTitles[group] }) &&
+                            it.show()
+                    }
                 }
             }
         }
@@ -2569,7 +2915,7 @@ fun WatchSettingsScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                                                 modifier = Modifier.size(22.dp)
                                             )
                                             Text(
-                                                type.displayName,
+                                                stringResource(type.displayName),
                                                 fontSize = 10.sp,
                                                 lineHeight = 13.sp,
                                                 modifier = Modifier.padding(top = 3.dp).widthIn(min = 55.dp),
@@ -2599,7 +2945,7 @@ fun WatchSettingsScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                                         .background(MaterialTheme.colorScheme.background)
                                 ) {
                                     Text(
-                                        section.title,
+                                        stringResource(section.title),
                                         style = MaterialTheme.typography.titleSmall,
                                         color = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.padding(
@@ -2632,7 +2978,7 @@ fun WatchSettingsScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                                         contentDescription = null,
                                     )
                                 },
-                                headlineContent = { Text(section.title) },
+                                headlineContent = { Text(stringResource(section.title)) },
                                 trailingContent = if (sectionBadgeCount > 0) {
                                     {
                                         Badge {
@@ -2684,10 +3030,13 @@ fun WatchSettingsCategoryScreen(
             indication = null,
             ) { focusManager.clearFocus() },
     ) {
+        val state = rememberSettingsItemsState(navBarNav, topBarParams) ?: return
+        val sectionTitle = stringResource(section.title)
+
         LaunchedEffect(Unit) {
             topBarParams.searchAvailable(null)
             topBarParams.actions {}
-            topBarParams.title(section.title)
+            topBarParams.title(sectionTitle)
         }
 
         val filteredItems = remember(state.rawSettingsItems, topLevelType, state.debugOptionsEnabled) {
@@ -2706,14 +3055,14 @@ fun WatchSettingsCategoryScreen(
 }
 
 fun basicSettingsActionItem(
-    title: String,
+    title: SettingsText,
     topLevelType: TopLevelType,
     section: Section,
     group: SettingsGroup? = null,
     button: @Composable (() -> Unit)? = null,
     action: (() -> Unit)? = null,
     actionIcon: ImageVector? = null,
-    description: String? = null,
+    description: SettingsText? = null,
     keywords: String = "",
     show: () -> Boolean = { true },
     badge: String? = null,
@@ -2741,13 +3090,13 @@ fun basicSettingsActionItem(
                     if (button != null) {
                         button()
                     } else {
-                        Text(title)
+                        Text(title.text())
                     }
                 }
             },
             supportingContent = {
                 if (description != null) {
-                    Text(description, fontSize = 12.sp)
+                    Text(description.text(), fontSize = 12.sp)
                 }
             },
             trailingContent = {
@@ -2772,13 +3121,13 @@ fun basicSettingsActionItem(
 
 fun basicSettingsToggleItem(
     id: String? = null,
-    title: String,
+    title: SettingsText,
     topLevelType: TopLevelType,
     section: Section,
     group: SettingsGroup? = null,
     checked: Boolean,
     onCheckChanged: (Boolean) -> Unit,
-    description: String? = null,
+    description: SettingsText? = null,
     keywords: String = "",
     show: () -> Boolean = { true },
     isDebugSetting: Boolean = false,
@@ -2794,7 +3143,7 @@ fun basicSettingsToggleItem(
     item = {
         ListItem(
             headlineContent = {
-                Text(title)
+                Text(title.text())
             },
             leadingContent = {
                 Checkbox(
@@ -2804,7 +3153,7 @@ fun basicSettingsToggleItem(
             },
             supportingContent = {
                 if (description != null) {
-                    Text(description, fontSize = 11.sp)
+                    Text(description.text(), fontSize = 11.sp)
                 }
             },
             shadowElevation = ELEVATION,
@@ -2814,7 +3163,7 @@ fun basicSettingsToggleItem(
 
 fun basicSettingsNumberItem(
     id: String? = null,
-    title: String,
+    title: SettingsText,
     topLevelType: TopLevelType,
     section: Section,
     group: SettingsGroup? = null,
@@ -2822,13 +3171,13 @@ fun basicSettingsNumberItem(
     onValueChange: (Long) -> Unit,
     min: Int,
     max: Int,
-    unit: String,
-    description: String? = null,
+    unit: SettingsText?,
+    description: SettingsText? = null,
     keywords: String = "",
     show: () -> Boolean = { true },
     isDebugSetting: Boolean = false,
     defaultValue: Long? = null,
-    valueFormatter: ((Long) -> String)? = null,
+    valueFormatter: (@Composable (Long) -> String)? = null,
     steps: Int? = null,
 ) = SettingsItem(
     id = id,
@@ -2842,13 +3191,13 @@ fun basicSettingsNumberItem(
     item = {
         ListItem(
             headlineContent = {
-                Text(title)
+                Text(title.text())
             },
             supportingContent = {
                 var sliderPosition by remember(value) { mutableLongStateOf(value) }
                 Column {
                     if (description != null) {
-                        Text(description, fontSize = 11.sp)
+                        Text(description.text(), fontSize = 11.sp)
                     }
                     val minF = remember(min) { min.toFloat() }
                     val maxF = remember(max) { max.toFloat() }
@@ -2865,9 +3214,10 @@ fun basicSettingsNumberItem(
                             onValueChange(sliderPosition)
                         },
                     )
+                    val unitText = unit?.text().orEmpty()
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = valueFormatter?.invoke(sliderPosition) ?: "$sliderPosition $unit",
+                            text = valueFormatter?.invoke(sliderPosition) ?: "$sliderPosition $unitText",
                             fontSize = 14.sp,
                             modifier = Modifier.padding(vertical = 6.dp),
                         )
@@ -2880,7 +3230,10 @@ fun basicSettingsNumberItem(
                                 enabled = value != defaultValue,
                             ) {
                                 Text(
-                                    text = localized("Default:", "기본값:") + " ${valueFormatter?.invoke(defaultValue) ?: "$defaultValue $unit"}",
+                                    text = stringResource(
+                                        Res.string.settings_default_value,
+                                        valueFormatter?.invoke(defaultValue) ?: "$defaultValue $unitText",
+                                    ),
                                     modifier = Modifier.widthIn(max = 150.dp),
                                     maxLines = 1,
                                     lineHeight = 12.sp,
@@ -2897,7 +3250,7 @@ fun basicSettingsNumberItem(
 
 fun basicSettingsNumberFieldItem(
     id: String? = null,
-    title: String,
+    title: SettingsText,
     topLevelType: TopLevelType,
     section: Section,
     group: SettingsGroup? = null,
@@ -2905,8 +3258,8 @@ fun basicSettingsNumberFieldItem(
     onValueChange: (Long) -> Unit,
     min: Int,
     max: Int,
-    unit: String,
-    description: String? = null,
+    unit: SettingsText?,
+    description: SettingsText? = null,
     keywords: String = "",
     show: () -> Boolean = { true },
     isDebugSetting: Boolean = false,
@@ -2924,7 +3277,7 @@ fun basicSettingsNumberFieldItem(
     item = {
         ListItem(
             headlineContent = {
-                Text(title)
+                Text(title.text())
             },
             supportingContent = {
                 val minL = min.toLong()
@@ -2949,7 +3302,7 @@ fun basicSettingsNumberFieldItem(
                 }
                 Column {
                     if (description != null) {
-                        Text(description, fontSize = 11.sp)
+                        Text(description.text(), fontSize = 11.sp)
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -2964,7 +3317,7 @@ fun basicSettingsNumberFieldItem(
                             },
                             enabled = value > minL,
                         ) {
-                            Icon(Icons.Default.Remove, contentDescription = localized("Decrease"))
+                            Icon(Icons.Default.Remove, contentDescription = stringResource(Res.string.settings_decrease))
                         }
                         OutlinedTextField(
                             value = textFieldValue,
@@ -2987,7 +3340,7 @@ fun basicSettingsNumberFieldItem(
                             },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
-                            suffix = { Text(unit) },
+                            suffix = { Text(unit?.text().orEmpty()) },
                             modifier = Modifier
                                 .width(110.dp)
                                 .onFocusChanged { focusState ->
@@ -3003,7 +3356,7 @@ fun basicSettingsNumberFieldItem(
                             },
                             enabled = value < maxL,
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = localized("Increase"))
+                            Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.settings_increase))
                         }
                         if (valueFormatter != null) {
                             Spacer(modifier = Modifier.width(8.dp))
@@ -3021,7 +3374,7 @@ fun basicSettingsNumberFieldItem(
                                 enabled = value != defaultValue,
                             ) {
                                 Text(
-                                    text = localized("Default: $defaultValue", "기본값: $defaultValue"),
+                                    text = stringResource(Res.string.settings_default_value, defaultValue),
                                     modifier = Modifier.widthIn(max = 150.dp),
                                     maxLines = 1,
                                     lineHeight = 12.sp,
@@ -3038,8 +3391,8 @@ fun basicSettingsNumberFieldItem(
 
 fun <T> basicSettingsDropdownItem(
     id: String? = null,
-    title: String,
-    description: String? = null,
+    title: SettingsText,
+    description: SettingsText? = null,
     topLevelType: TopLevelType,
     section: Section,
     group: SettingsGroup? = null,
@@ -3101,18 +3454,19 @@ fun <T> basicSettingsDropdownItem(
         if (showingDetails && details != null) {
             AlertDialog(
                 onDismissRequest = { showingDetails = false },
-                title = { Text(title) },
+                title = { Text(title.text()) },
                 text = { Column(Modifier.verticalScroll(rememberScrollState())) { details() } },
-                confirmButton = { TextButton(onClick = { showingDetails = false }) { Text("OK") } },
+                confirmButton = { TextButton(onClick = { showingDetails = false }) { Text(stringResource(UtilRes.string.ok)) } },
             )
         }
         ListItem(
             headlineContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(title, modifier = Modifier.weight(1f, fill = false))
+                    val titleText = title.text()
+                    Text(titleText, modifier = Modifier.weight(1f, fill = false))
                     if (details != null) {
                         IconButton(onClick = { showingDetails = true }) {
-                            Icon(Icons.Outlined.Info, contentDescription = "About $title")
+                            Icon(Icons.Outlined.Info, contentDescription = stringResource(Res.string.settings_about_item, titleText))
                         }
                     }
                 }
@@ -3122,7 +3476,7 @@ fun <T> basicSettingsDropdownItem(
                 Column {
                     Row {
                         if (description != null) {
-                            Text(description, fontSize = 11.sp)
+                            Text(description.text(), fontSize = 11.sp)
                         }
                         extraSupportingContent?.invoke()
                     }
@@ -3203,19 +3557,19 @@ fun STTLanguageDialog(
     M3Dialog(
         onDismissRequest = onDismissRequest,
         icon = { Icon(Icons.Default.Language, contentDescription = null) },
-        title = { Text(localized("Select language")) },
+        title = { Text(stringResource(Res.string.settings_select_language)) },
         buttons = {
             TextButton(
                 onClick = onDismissRequest
             ) {
-                Text(localized("Cancel"))
+                Text(stringResource(UtilRes.string.cancel))
             }
             TextButton(
                 onClick = {
                     onLanguageSelected(targetLanguage)
                 }
             ) {
-                Text(localized("OK"))
+                Text(stringResource(UtilRes.string.ok))
             }
         }
     ) {
@@ -3272,13 +3626,14 @@ fun SpokenLanguagePickerDialog(
             }
         }
     }
-    val showAutomatic = query.isBlank() || "automatic".contains(query.trim().lowercase())
+    val automaticLabel = stringResource(UtilRes.string.automatic)
+    val showAutomatic = query.isBlank() || automaticLabel.lowercase().contains(query.trim().lowercase())
     M3Dialog(
         onDismissRequest = onDismissRequest,
         icon = { Icon(Icons.Default.Language, contentDescription = null) },
-        title = { Text(localized("Spoken Language")) },
+        title = { Text(stringResource(Res.string.settings_spoken_language)) },
         buttons = {
-            TextButton(onClick = onDismissRequest) { Text(localized("Cancel")) }
+            TextButton(onClick = onDismissRequest) { Text(stringResource(UtilRes.string.cancel)) }
         },
     ) {
         Column(Modifier.fillMaxWidth()) {
@@ -3286,7 +3641,7 @@ fun SpokenLanguagePickerDialog(
                 value = query,
                 onValueChange = { query = it },
                 singleLine = true,
-                placeholder = { Text(localized("Search languages")) },
+                placeholder = { Text(stringResource(Res.string.settings_search_languages)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(8.dp))
@@ -3294,7 +3649,7 @@ fun SpokenLanguagePickerDialog(
                 if (showAutomatic) {
                     item(key = "__automatic__") {
                         SpokenLanguageRow(
-                            label = localized("Automatic"),
+                            label = automaticLabel,
                             selected = selectedCode == null,
                             onClick = { onLanguageSelected(null) },
                         )
@@ -3310,7 +3665,7 @@ fun SpokenLanguagePickerDialog(
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                localized("Note: Selecting a language may improve accuracy for that language but not all languages on this list are guaranteed to be supported."),
+                stringResource(Res.string.settings_spoken_language_note),
                 fontSize = 11.sp,
             )
         }
@@ -3348,11 +3703,11 @@ object SettingsKeys {
 
 enum class RegularSyncInterval(
     val period: Duration,
-    val displayName: String,
+    val displayName: StringResource,
 ) {
-    SixHours(6.hours, localized("6 hours")),
-    TwelveHours(12.hours, localized("12 hours")),
-    TwentyFourHours(24.hours, localized("24 hours")),
+    SixHours(6.hours, Res.string.settings_interval_6_hours),
+    TwelveHours(12.hours, Res.string.settings_interval_12_hours),
+    TwentyFourHours(24.hours, Res.string.settings_interval_24_hours),
     ;
 
     companion object {
@@ -3362,12 +3717,12 @@ enum class RegularSyncInterval(
 
 enum class WeatherSyncInterval(
     val period: Duration,
-    val displayName: String,
+    val displayName: StringResource,
 ) {
-    FifteenMinutes(15.minutes, localized("15 minutes")),
-    ThirtyMinutes(30.minutes, localized("30 minutes")),
-    OneHour(1.hours, localized("1 hour")),
-    SixHours(6.hours, localized("6 hours")),
+    FifteenMinutes(15.minutes, Res.string.settings_interval_15_minutes),
+    ThirtyMinutes(30.minutes, Res.string.settings_interval_30_minutes),
+    OneHour(1.hours, Res.string.settings_interval_1_hour),
+    SixHours(6.hours, Res.string.settings_interval_6_hours),
     ;
 
     companion object {

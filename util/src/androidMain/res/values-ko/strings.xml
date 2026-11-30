@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="misc_model_notif_downloading_title">모델 다운로드 중</string>
+    <string name="misc_model_notif_downloading_text">%1$s 모델을 내려받는 중입니다.\n몇 분 정도 걸릴 수 있습니다.</string>
+    <string name="misc_model_notif_downloaded_title">모델 다운로드 완료</string>
+    <string name="misc_model_notif_downloaded_text">%1$s 모델을 내려받았습니다</string>
+    <string name="misc_model_notif_failed_title">모델 다운로드 실패</string>
+    <string name="misc_model_notif_timed_out_text">%1$s 다운로드 시간이 초과됐습니다</string>
+    <string name="misc_model_notif_failed_text">%1$s 모델을 내려받지 못했습니다</string>
+    <string name="misc_model_notif_paused_title">모델 다운로드 일시 정지</string>
+    <string name="misc_model_notif_error_title">모델 다운로드 오류</string>
+    <string name="misc_model_notif_cancelled_title">모델 다운로드 취소</string>
+    <string name="misc_model_notif_paused_text">인터넷 연결 문제로 다운로드가 잠시 멈췄습니다.</string>
+    <string name="misc_model_notif_stop_timeout_text">%1$s 다운로드 시간이 초과됐습니다.</string>
+    <string name="misc_model_notif_cancelled_text">다운로드를 취소했습니다.</string>
+    <string name="misc_model_notif_channel_name">모델 다운로드</string>
+    <string name="misc_model_notif_channel_description">음성 인식·언어 모델 다운로드 진행 상황</string>
+    <string name="bug_report_channel_name">버그 제보 처리</string>
+    <string name="bug_report_channel_description">버그 제보를 처리하는 동안 진행 상황을 표시합니다</string>
+    <string name="pebble_service_channel_name">Pebble 서비스</string>
+    <string name="pebble_service_notification_text">페블 연결을 유지하고 있습니다</string>
+    <string name="bug_report_service_title">버그 제보</string>
+    <string name="bug_report_service_creating">버그 제보를 준비하는 중…</string>
+</resources>

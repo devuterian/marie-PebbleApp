@@ -66,8 +66,18 @@ import com.multiplatform.webview.web.WebViewFactoryParam
 import com.multiplatform.webview.web.WebViewNavigator
 import com.multiplatform.webview.web.rememberWebViewNavigator
 import com.multiplatform.webview.web.rememberWebViewState
-import coreapp.util.generated.resources.Res
+import coreapp.pebble.generated.resources.Res
+import coreapp.pebble.generated.resources.watchapp_settings_cant_open_safely
+import coreapp.pebble.generated.resources.watchapp_settings_configuring
+import coreapp.pebble.generated.resources.watchapp_settings_open
+import coreapp.pebble.generated.resources.watchapp_settings_open_in_browser_title
+import coreapp.pebble.generated.resources.watchapp_settings_permission_request
+import coreapp.pebble.generated.resources.watchapp_settings_permissions
+import coreapp.pebble.generated.resources.watchapp_settings_review
+import coreapp.pebble.generated.resources.watchapp_settings_title
+import coreapp.pebble.generated.resources.watchapp_settings_wants_to_open
 import coreapp.util.generated.resources.back
+import coreapp.util.generated.resources.cancel
 import coredevices.pebble.PebbleDeepLinkHandler
 import coredevices.pebble.RealPebbleDeepLinkHandler
 import coredevices.pebble.config.ConfigPageBridge
@@ -97,9 +107,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.uuid.Uuid
+import coreapp.util.generated.resources.Res as UtilRes
 
 private const val URL_DATA_PREFIX = "data:text/html;charset=utf-8,"
 
@@ -137,8 +149,7 @@ internal fun configPageUrlFilter(scheme: String, domain: String) =
 /** [domains] each cover their subdomains; null leaves the page unrestricted. */
 internal expect suspend fun configPageNetwork(uuid: Uuid, domains: List<String>?): ConfigPageNetwork
 
-internal expect suspend fun restoreLocalStorage(webView: NativeWebView)
-internal expect fun persistLocalStorage(webView: NativeWebView)
+internal expect suspend fun installLocalStorage(webView: NativeWebView)
 
 @Composable
 internal expect fun rememberPlatformWebViewParams(mayLoad: (String) -> Boolean): PlatformWebViewParams?
@@ -194,13 +205,11 @@ fun WatchappSettingsScreen(
         }
         val deepLinks: PebbleDeepLinkHandler = koinInject()
         val scope = rememberCoroutineScope()
-        // Leaves the page for the linked app's page in the locker. Called on the main thread, which
-        // persistLocalStorage blocks on.
+        // Leaves the page for the linked app's page in the locker.
         val openStoreAppLink = { url: String ->
             val isStoreLink = RealPebbleDeepLinkHandler.storeAppLink(url) != null
             if (isStoreLink) {
                 scope.launch(Dispatchers.Default) {
-                    runCatching { state.nativeWebView }.getOrNull()?.let { persistLocalStorage(it) }
                     deepLinks.openStoreAppLink(url)
                 }
             }
@@ -210,14 +219,12 @@ fun WatchappSettingsScreen(
             SettingsRequestInterceptor(
                 openStoreAppLink = openStoreAppLink,
                 onSuccess = { data ->
-                    runCatching { state.nativeWebView }.getOrNull()?.let { persistLocalStorage(it) }
                     session?.onPageClosed(data)
                     withContext(Dispatchers.Main) {
                         coreNav.goBack()
                     }
                 },
                 onError = {
-                    runCatching { state.nativeWebView }.getOrNull()?.let { persistLocalStorage(it) }
                     withContext(Dispatchers.Main) {
                         coreNav.goBack()
                     }
@@ -267,21 +274,21 @@ fun WatchappSettingsScreen(
             }
             AlertDialog(
                 onDismissRequest = { close(false) },
-                title = { Text(localized("Open in browser?", "브라우저에서 열까요?")) },
+                title = { Text(stringResource(Res.string.watchapp_settings_open_in_browser_title)) },
                 text = {
                     Column(Modifier.heightIn(max = 240.dp).verticalScroll(rememberScrollState())) {
-                        Text(localized("$title wants to open a page on", "${title}에서 다음 사이트의 페이지를 열려고 해요"))
+                        Text(stringResource(Res.string.watchapp_settings_wants_to_open, title))
                         Text(request.host, style = MaterialTheme.typography.titleMedium)
                         Text(request.url, style = MaterialTheme.typography.bodySmall)
                     }
                 },
                 confirmButton = {
                     TextButton(onClick = { close(runCatching { uriHandler.openUri(request.url) }.isSuccess) }) {
-                        Text(localized("Open", "열기"))
+                        Text(stringResource(Res.string.watchapp_settings_open))
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { close(false) }) { Text(localized("Cancel")) }
+                    TextButton(onClick = { close(false) }) { Text(stringResource(UtilRes.string.cancel)) }
                 },
             )
         }
@@ -337,8 +344,8 @@ fun WatchappSettingsScreen(
                     // Launched: showing waits until it's dismissed.
                     launch {
                         val result = snackbarHostState.showSnackbar(
-                            message = localized("$title wants to ${requestSummary(new, definedPermissions)}", "${title}에서 권한을 요청해요: ${requestSummary(new, definedPermissions)}"),
-                            actionLabel = localized("Review", "검토"),
+                            message = getString(Res.string.watchapp_settings_permission_request, title, requestSummary(new, definedPermissions)),
+                            actionLabel = getString(Res.string.watchapp_settings_review),
                             duration = SnackbarDuration.Long,
                         )
                         if (result == SnackbarResult.ActionPerformed) showPermissions = true
@@ -349,7 +356,7 @@ fun WatchappSettingsScreen(
             if (state.loadingState is LoadingState.Loading) {
                 logger.d { "Page load finished, applying shims" }
                 val nativeWebView = runCatching { state.nativeWebView }.getOrNull() ?: return@LaunchedEffect
-                restoreLocalStorage(nativeWebView)
+                installLocalStorage(nativeWebView)
             }
         }
 
@@ -359,8 +366,8 @@ fun WatchappSettingsScreen(
                 TopAppBar(
                     title = {
                         Column {
-                            Text(localized("App Settings"))
-                            Text(localized("Configuring $title", "$title 설정 중"), style = MaterialTheme.typography.labelMedium)
+                            Text(stringResource(Res.string.watchapp_settings_title))
+                            Text(stringResource(Res.string.watchapp_settings_configuring, title), style = MaterialTheme.typography.labelMedium)
                         }
                     },
                     navigationIcon = {
@@ -368,7 +375,7 @@ fun WatchappSettingsScreen(
                             Icon(
                                 Icons.AutoMirrored.Default.ArrowBack,
                                 contentDescription = stringResource(
-                                    Res.string.back
+                                    UtilRes.string.back
                                 )
                             )
                         }
@@ -379,7 +386,7 @@ fun WatchappSettingsScreen(
                                 TopBarIconButtonWithToolTip(
                                     onClick = { showPermissions = true },
                                     icon = Icons.Outlined.Shield,
-                                    description = localized("Permissions"),
+                                    description = stringResource(Res.string.watchapp_settings_permissions),
                                     badge = { PermissionRequestBadge(webViewUuid) },
                                 )
                                 MenuBelowAnchor(
@@ -398,7 +405,7 @@ fun WatchappSettingsScreen(
             if (webViewUuid != null && pageNetwork != null) {
                 if (!pageNetwork.enforced) {
                     Text(
-                        localized("These settings can't be opened safely on this device.", "이 기기에서는 이 설정을 안전하게 열 수 없어요."),
+                        stringResource(Res.string.watchapp_settings_cant_open_safely),
                         modifier = Modifier.padding(paddingValues).padding(16.dp),
                     )
                 } else {

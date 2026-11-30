@@ -37,6 +37,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import coreapp.pebble.generated.resources.Res
+import coreapp.pebble.generated.resources.app_activity_action_count
+import coreapp.pebble.generated.resources.app_activity_by_app
+import coreapp.pebble.generated.resources.app_activity_by_plugin
+import coreapp.pebble.generated.resources.app_activity_empty
+import coreapp.pebble.generated.resources.app_activity_failed
+import coreapp.pebble.generated.resources.app_activity_hide_actions
+import coreapp.pebble.generated.resources.app_activity_intro
+import coreapp.pebble.generated.resources.app_activity_recent_activity
+import coreapp.pebble.generated.resources.app_activity_recent_count
+import coreapp.pebble.generated.resources.app_activity_show_actions
+import coreapp.pebble.generated.resources.app_activity_show_all
+import coreapp.pebble.generated.resources.app_activity_title
 import coredevices.pebble.rememberLibPebble
 import coredevices.util.relativeTime
 import io.rebble.libpebblecommon.PLUGIN_ACTION_LOG_KEPT_DAYS
@@ -44,8 +57,9 @@ import io.rebble.libpebblecommon.database.dao.WatchPreference
 import io.rebble.libpebblecommon.database.entity.PluginActionLogEntity
 import io.rebble.libpebblecommon.database.entity.QuicklaunchWatchPref
 import io.rebble.libpebblecommon.plugin.ActionDeclaration.Companion.PARAM_INSTANCE_ID
+import io.rebble.libpebblecommon.plugin.BuiltInPlugins
 import io.rebble.libpebblecommon.plugin.PluginMetadata
-import io.rebble.libpebblecommon.plugin.WatchSettingsPlugin
+import io.rebble.libpebblecommon.plugin.WatchSettingsActions
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -54,22 +68,25 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import localization.isKoreanUi
-import localization.localized
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
+import localization.isKoreanUi
 
 private const val PREVIEW_ACTIONS = 15
 
-private enum class ActivityGrouping(val label: String) { ByApp("By app"), ByPlugin("By plugin") }
+private enum class ActivityGrouping(val label: StringResource) { ByApp(Res.string.app_activity_by_app), ByPlugin(Res.string.app_activity_by_plugin) }
 
 @Composable
 fun AppActivityScreen(nav: NavBarNav, topBarParams: TopBarParams) {
     LaunchedEffect(Unit) {
         topBarParams.searchAvailable(null)
         topBarParams.actions {}
-        topBarParams.title(localized("App activity", "앱 활동"))
+        topBarParams.title(getString(Res.string.app_activity_title))
     }
     val libPebble = rememberLibPebble()
     val log by remember { libPebble.pluginActionLog() }.collectAsState(null)
@@ -86,9 +103,9 @@ fun AppActivityScreen(nav: NavBarNav, topBarParams: TopBarParams) {
         item {
             Text(
                 if (entries.isEmpty()) {
-                    localized("None of your apps have taken actions using plugins in the last $PLUGIN_ACTION_LOG_KEPT_DAYS days.", "최근 ${PLUGIN_ACTION_LOG_KEPT_DAYS}일 동안 플러그인으로 동작을 실행한 앱이 없어요.")
+                    stringResource(Res.string.app_activity_empty, PLUGIN_ACTION_LOG_KEPT_DAYS)
                 } else {
-                    localized("What actions your apps took using plugins over the last $PLUGIN_ACTION_LOG_KEPT_DAYS days.", "최근 ${PLUGIN_ACTION_LOG_KEPT_DAYS}일 동안 앱이 플러그인으로 실행한 동작이에요.")
+                    stringResource(Res.string.app_activity_intro, PLUGIN_ACTION_LOG_KEPT_DAYS)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -99,7 +116,7 @@ fun AppActivityScreen(nav: NavBarNav, topBarParams: TopBarParams) {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 16.dp)) {
                     ActivityGrouping.entries.forEach {
-                        FilterChip(selected = grouping == it, onClick = { grouping = it }, label = { Text(localized(it.label, if (it == ActivityGrouping.ByApp) "앱별" else "플러그인별")) })
+                        FilterChip(selected = grouping == it, onClick = { grouping = it }, label = { Text(stringResource(it.label)) })
                     }
                 }
             }
@@ -143,12 +160,12 @@ private fun ActivityGroupRow(
             leadingContent = { AppOrPluginIcon(uuid, 56.dp, icons, nav) },
             headlineContent = { Text(title, fontWeight = FontWeight.Bold) },
             supportingContent = {
-                Text(localized("${entries.size} actions · last ${relativeTime(Instant.fromEpochMilliseconds(entries.first().atMs))}", "동작 ${entries.size}개 · 마지막 ${relativeTime(Instant.fromEpochMilliseconds(entries.first().atMs))}"))
+                Text(pluralStringResource(Res.plurals.app_activity_action_count, entries.size, entries.size, relativeTime(Instant.fromEpochMilliseconds(entries.first().atMs))))
             },
             trailingContent = {
                 Icon(
                     if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = if (expanded) localized("Hide actions", "동작 숨기기") else localized("Show actions", "동작 보기"),
+                    contentDescription = stringResource(if (expanded) Res.string.app_activity_hide_actions else Res.string.app_activity_show_actions),
                 )
             },
         )
@@ -174,7 +191,7 @@ private fun ActionLogPreview(
     entries.take(PREVIEW_ACTIONS).forEach { ActionLogRow(it, describer, showCaller, icons, nav) }
     if (entries.size > PREVIEW_ACTIONS) {
         TextButton(onClick = showAll, modifier = Modifier.padding(horizontal = 4.dp)) {
-            Text(localized("Show all ${entries.size}", "${entries.size}개 모두 보기"))
+            Text(stringResource(Res.string.app_activity_show_all, entries.size))
         }
     }
 }
@@ -190,10 +207,10 @@ fun AppActivitySection(appUuid: Uuid, nav: NavBarNav) {
     var open by rememberSaveable(appUuid.toString()) { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-            SectionHeader(localized("Recent activity", "최근 활동"), open) { open = !open }
+            SectionHeader(stringResource(Res.string.app_activity_recent_activity), open) { open = !open }
             if (!open) {
                 Text(
-                    localized("${entries.size} actions in the last $PLUGIN_ACTION_LOG_KEPT_DAYS days", "최근 ${PLUGIN_ACTION_LOG_KEPT_DAYS}일 동안 동작 ${entries.size}개"),
+                    pluralStringResource(Res.plurals.app_activity_recent_count, entries.size, entries.size, PLUGIN_ACTION_LOG_KEPT_DAYS),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -218,7 +235,7 @@ fun ActionLogScreen(nav: NavBarNav, topBarParams: TopBarParams, callerUuid: Uuid
     val icons = rememberActionLogIcons(entries.map { if (callerUuid == null) it.appUuid else it.pluginUuid }.toSet())
     val title = callerUuid?.let { describer.appName(it) }
         ?: pluginUuid?.let { describer.pluginName(it) }
-        ?: localized("App activity", "앱 활동")
+        ?: stringResource(Res.string.app_activity_title)
     LaunchedEffect(title) {
         topBarParams.searchAvailable(null)
         topBarParams.actions {}
@@ -247,9 +264,9 @@ private fun ActionLogRow(
         Column {
             Text(describer.describe(entry), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
             val caller = if (showCaller) "${describer.appName(entry.appUuid)} · " else ""
-            val error = entry.error?.let { localized(" · Failed: $it", " · 실패: ${it}") }.orEmpty()
+            val time = caller + relativeTime(Instant.fromEpochMilliseconds(entry.atMs))
             Text(
-                caller + relativeTime(Instant.fromEpochMilliseconds(entry.atMs)) + error,
+                entry.error?.let { stringResource(Res.string.app_activity_failed, time, it) } ?: time,
                 style = MaterialTheme.typography.bodySmall,
                 color = if (entry.error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -327,7 +344,7 @@ internal class ActionDescriber(
         ?: if (appTitles == null) "" else appTitles[pluginUuid] ?: if (korean) "삭제된 플러그인" else "Removed plugin"
 
     fun describe(entry: PluginActionLogEntity): String {
-        if (entry.pluginUuid == WatchSettingsPlugin.BUILT_IN_WATCH_SETTINGS_UUID) {
+        if (entry.pluginUuid == BuiltInPlugins.WATCH_SETTINGS) {
             watchSetting(entry.action, entry.args)?.let { return it }
         }
         val plugin = plugins.firstOrNull { it.pluginUuid == entry.pluginUuid }
@@ -346,10 +363,10 @@ internal class ActionDescriber(
         val pref = watchPrefs.firstOrNull { it.pref.id == id }?.pref
         val name = pref?.displayName ?: id
         return when (action) {
-            WatchSettingsPlugin.ACTION_SET_ON -> args["on"]?.jsonPrimitive?.booleanOrNull?.let {
-                if (korean) "시계 설정 ${if (it) "켬" else "끔"}: ${name}" else "Turned watch setting $name ${if (it) "on" else "off"}"
+            WatchSettingsActions.SET_ON -> args["on"]?.jsonPrimitive?.booleanOrNull?.let {
+                "Turned watch setting $name ${if (it) "on" else "off"}"
             }
-            WatchSettingsPlugin.ACTION_SET_VALUE -> args["value"]?.jsonPrimitive?.contentOrNull?.let { value ->
+            WatchSettingsActions.SET_VALUE -> args["value"]?.jsonPrimitive?.contentOrNull?.let { value ->
                 val shown = if (pref is QuicklaunchWatchPref) quickLaunchApp(value) else value
                 if (korean) "시계 설정 변경: ${name} → ${shown}" else "Set watch setting $name to $shown"
             }

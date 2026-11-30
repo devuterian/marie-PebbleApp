@@ -2,20 +2,37 @@ package coredevices.pebble.permissions
 
 import coredevices.pebble.RealPebbleDeepLinkHandler
 import coredevices.pebble.config.VisibleConfigPage
+import coredevices.pebble.ui.joinRequests
 import coredevices.pebble.ui.requestLabels
-import coredevices.pebble.ui.requestSummary
 import coredevices.util.WatchNotificationAction
 import coredevices.util.WatchNotifier
 import coredevices.util.setWatchNotificationActionHandler
 import io.rebble.libpebblecommon.connection.AppContext
 import io.rebble.libpebblecommon.connection.LibPebble
 import io.rebble.libpebblecommon.packets.blobdb.TimelineAttribute
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 import kotlin.uuid.Uuid
-import localization.isKoreanUi
+import coreapp.pebble.generated.resources.Res
+import coreapp.pebble.generated.resources.perm_request_unknown_app
+import coreapp.pebble.generated.resources.perm_request_wants
+import coreapp.pebble.generated.resources.perm_request_wants_review
+import coreapp.pebble.generated.resources.perm_request_n_more
+import coreapp.pebble.generated.resources.perm_request_wants_one
+import coreapp.pebble.generated.resources.perm_request_wants_many
+import coreapp.pebble.generated.resources.plugin_permission_list_and
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import localization.localized
 
 /** A running app's runtime requests, answered together by the notification's actions. */
@@ -37,7 +54,7 @@ expect fun removePermissionRequestNotification(appContext: AppContext, key: Int)
 
 /**
  * One notification per running app with requests waiting on the user, removed once they're
- * answered (here or elsewhere in the app) or the app stops.
+ * answered (here or elsewhere in the app) or the app stops, but not until [MIN_NOTIFICATION_LIFETIME] after it was posted.
  */
 class PermissionRequestNotifier(
     private val libPebble: LibPebble,
@@ -56,22 +73,42 @@ class PermissionRequestNotifier(
     }
 
     fun init() {
-        GlobalScope.launch {
-            var shown = emptyMap<Uuid, List<String>>()
-            libPebble.activePermissionRequests().collect { active ->
-                val current = active.groupBy({ it.appUuid }, { it.permission })
-                // Only something new is worth a notification: answering one of several shouldn't re-alert.
-                // The app's open config page asks instead.
-                current.filter { (appUuid, keys) ->
-                    !shown[appUuid].orEmpty().containsAll(keys) && appUuid != visibleConfigPage.app.value
-                }
-                    .forEach { (appUuid, keys) -> notify(notificationFor(appUuid, keys)) }
-                (shown.keys - current.keys).forEach { appUuid ->
-                    removePermissionRequestNotification(appContext, keyOf(appUuid))
-                    watchNotifier.remove(watchKey(appUuid))
-                }
-                shown = current
+        GlobalScope.launch(Dispatchers.Default.limitedParallelism(1)) {
+            val shown = mutableMapOf<Uuid, List<String>>()
+            val postedAt = mutableMapOf<Uuid, TimeMark>()
+            val removals = mutableMapOf<Uuid, Job>()
+            fun remove(appUuid: Uuid) {
+                removals.remove(appUuid)?.cancel()
+                shown.remove(appUuid)
+                postedAt.remove(appUuid)
+                removePermissionRequestNotification(appContext, keyOf(appUuid))
+                watchNotifier.remove(watchKey(appUuid))
             }
+            combine(libPebble.activePermissionRequests(), libPebble.appsWithPendingPermissionRequests, ::Pair)
+                .collect { (active, waiting) ->
+                    val current = active.groupBy({ it.appUuid }, { it.permission })
+                    current.forEach { (appUuid, keys) ->
+                        removals.remove(appUuid)?.cancel()
+                        // Only something new is worth a notification: answering one of several shouldn't re-alert.
+                        // The app's open config page asks instead.
+                        if (!shown[appUuid].orEmpty().containsAll(keys) && appUuid != visibleConfigPage.app.value) {
+                            notify(notificationFor(appUuid, keys))
+                            postedAt[appUuid] = TimeSource.Monotonic.markNow()
+                        }
+                        shown[appUuid] = keys
+                    }
+                    (shown.keys - current.keys).forEach { appUuid ->
+                        when {
+                            appUuid !in waiting -> remove(appUuid)
+                            // Background apps may only run for a second: give the user time to see it.
+                            appUuid !in removals -> removals[appUuid] = launch {
+                                delay(postedAt[appUuid]?.let { MIN_NOTIFICATION_LIFETIME - it.elapsedNow() } ?: Duration.ZERO)
+                                removals.remove(appUuid)
+                                remove(appUuid)
+                            }
+                        }
+                    }
+                }
         }
     }
 
@@ -91,7 +128,7 @@ class PermissionRequestNotifier(
     }
 
     private suspend fun notificationFor(appUuid: Uuid, keys: List<String>): PermissionRequestNotification {
-        val appName = libPebble.getLockerApp(appUuid).first()?.properties?.title ?: localized("An app", "앱")
+        val appName = libPebble.getLockerApp(appUuid).first()?.properties?.title ?: getString(Res.string.perm_request_unknown_app)
         val labels = requestLabels(keys, libPebble.pluginPermissions().first())
         val (body, complete) = requestBody(labels)
         return PermissionRequestNotification(
@@ -106,31 +143,31 @@ class PermissionRequestNotifier(
     }
 
     companion object {
+        private val MIN_NOTIFICATION_LIFETIME = 5.minutes
+
         fun keyOf(appUuid: Uuid) = "permissions/$appUuid".hashCode()
 
         /** As many of [labels] as the watch can show, then how many more; and whether that's all of them. */
-        internal fun requestBody(labels: List<String>, korean: Boolean = isKoreanUi()): Pair<String, Boolean> {
-            val summary = requestSummary(labels, korean)
-            val full = if (korean) "권한 요청: $summary" else "Wants to $summary"
-            return if (full.fitsOnWatch()) full to true else shortenedRequest(labels, korean) to false
-        }
+        internal suspend fun requestBody(
+            labels: List<String>,
+            string: suspend (StringResource, Array<out Any>) -> String = { res, args -> getString(res, *args) },
+        ): Pair<String, Boolean> {
+            suspend fun summary(labels: List<String>): String =
+                joinRequests(labels) { rest, last -> string(Res.string.plugin_permission_list_and, arrayOf(rest, last)) }
 
-        private fun shortenedRequest(labels: List<String>, korean: Boolean): String =
-            (labels.size - 1 downTo 1).asSequence()
-                .map { shown ->
-                    if (korean) {
-                        "권한 요청: ${requestSummary(labels.take(shown), korean)} 외 ${labels.size - shown}개. Pebble 앱에서 확인해 주세요."
-                    } else {
-                        val listed = labels.take(shown) + "${labels.size - shown} more"
-                        "Wants to ${requestSummary(listed, korean)}. Review them in the Pebble app."
-                    }
-                }
-                .firstOrNull { it.fitsOnWatch() }
-                ?: when {
-                    korean -> "권한 ${labels.size}개를 요청해요. Pebble 앱에서 확인해 주세요."
-                    labels.size == 1 -> "Wants a permission. Review it in the Pebble app."
-                    else -> "Wants ${labels.size} permissions. Review them in the Pebble app."
-                }
+            val full = string(Res.string.perm_request_wants, arrayOf(summary(labels)))
+            if (full.fitsOnWatch()) return full to true
+            for (shown in labels.size - 1 downTo 1) {
+                val listed = labels.take(shown) + string(Res.string.perm_request_n_more, arrayOf(labels.size - shown))
+                val body = string(Res.string.perm_request_wants_review, arrayOf(summary(listed)))
+                if (body.fitsOnWatch()) return body to false
+            }
+            return if (labels.size == 1) {
+                string(Res.string.perm_request_wants_one, emptyArray())
+            } else {
+                string(Res.string.perm_request_wants_many, arrayOf(labels.size))
+            } to false
+        }
 
         private fun String.fitsOnWatch() = encodeToByteArray().size <= TimelineAttribute.Body.maxLength
 
@@ -147,8 +184,7 @@ class PermissionRequestNotifier(
 
 /** Answers those of [permissions] still waiting: the notification may be older than an answer given in the app. */
 suspend fun answerPermissionRequests(libPebble: LibPebble, appUuid: Uuid, permissions: List<String>, granted: Boolean) {
-    val waiting = libPebble.activePermissionRequests().first()
-        .filter { it.appUuid == appUuid && it.permission in permissions }
-        .map { it.permission }
+    val decided = libPebble.permissionDecisions().first().filter { it.appUuid == appUuid }.map { it.permission }
+    val waiting = permissions - decided.toSet()
     libPebble.setPermissionDecisions(appUuid, waiting.associateWith { granted })
 }

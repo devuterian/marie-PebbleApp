@@ -23,6 +23,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import coreapp.pebble.generated.resources.Res
+import coreapp.pebble.generated.resources.permissions_usage_all_apps
+import coreapp.pebble.generated.resources.permissions_usage_allowed_automatically
+import coreapp.pebble.generated.resources.permissions_usage_any_website
+import coreapp.pebble.generated.resources.permissions_usage_app_count
+import coreapp.pebble.generated.resources.permissions_usage_empty
+import coreapp.pebble.generated.resources.permissions_usage_group_internet
+import coreapp.pebble.generated.resources.permissions_usage_group_notifications
+import coreapp.pebble.generated.resources.permissions_usage_group_pebblekit
+import coreapp.pebble.generated.resources.permissions_usage_not_used_yet
+import coreapp.pebble.generated.resources.permissions_usage_title
+import coreapp.pebble.generated.resources.permissions_usage_used
 import coredevices.pebble.rememberLibPebble
 import coredevices.util.relativeTime
 import io.rebble.libpebblecommon.permissions.AppPermissionStatus
@@ -34,7 +46,9 @@ import io.rebble.libpebblecommon.permissions.packageOf
 import io.rebble.libpebblecommon.permissions.permissionOf
 import io.rebble.libpebblecommon.plugin.PluginPermissions
 import kotlinx.coroutines.flow.map
-import localization.localized
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import kotlin.time.Instant
 
@@ -45,18 +59,20 @@ internal fun holdersByPermission(all: List<AppPermissionStatus>?): Map<String, L
         .groupBy { permissionOf(it.permission) }
 
 /** What the domain, package or file versions of [name] add up to. */
+@Composable
 private fun permissionGroupLabel(name: String, defined: Map<String, PluginDefinedPermission>) = when (name) {
-    PluginPermissions.INTERNET -> localized("Connect to websites", "웹사이트에 연결")
-    PluginPermissions.NOTIFICATIONS -> localized("Read your notifications", "알림 읽기")
-    PluginPermissions.PEBBLEKIT_2 -> localized("Exchange messages with phone apps", "휴대폰 앱과 메시지 주고받기")
+    PluginPermissions.INTERNET -> stringResource(Res.string.permissions_usage_group_internet)
+    PluginPermissions.NOTIFICATIONS -> stringResource(Res.string.permissions_usage_group_notifications)
+    PluginPermissions.PEBBLEKIT_2 -> stringResource(Res.string.permissions_usage_group_pebblekit)
     else -> permissionLabel(name, defined)
 }
 
 /** Which domain, package or file [key] is for; null for a permission that has none. */
+@Composable
 private fun parameterLabel(key: String): String? =
-    domainOf(key) ?: packageOf(key) ?: fileScopeOf(key)?.let(::fileScopeLabel) ?: when (key) {
-        PluginPermissions.INTERNET -> localized("Any website", "모든 웹사이트")
-        PluginPermissions.NOTIFICATIONS -> localized("All apps", "모든 앱")
+    domainOf(key) ?: packageOf(key) ?: fileScopeOf(key)?.let { fileScopeLabel(it) } ?: when (key) {
+        PluginPermissions.INTERNET -> stringResource(Res.string.permissions_usage_any_website)
+        PluginPermissions.NOTIFICATIONS -> stringResource(Res.string.permissions_usage_all_apps)
         else -> null
     }
 
@@ -65,17 +81,18 @@ fun PermissionUsageScreen(nav: NavBarNav, topBarParams: TopBarParams) {
     LaunchedEffect(Unit) {
         topBarParams.searchAvailable(null)
         topBarParams.actions {}
-        topBarParams.title(localized("Permissions in use", "권한 사용 현황"))
+        topBarParams.title(getString(Res.string.permissions_usage_title))
     }
     val libPebble = rememberLibPebble()
     val defined = rememberPluginPermissions()
     val holders by remember { libPebble.appPermissionStatuses(null).map(::holdersByPermission) }.collectAsState(null)
-    val names = holders?.keys?.sortedBy { permissionGroupLabel(it, defined) }?.byKind(defined) ?: return
+    val labels = holders?.keys?.associateWith { permissionGroupLabel(it, defined) } ?: return
+    val names = labels.keys.sortedBy { labels.getValue(it) }.byKind(defined)
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         if (names.isEmpty()) {
             item {
                 Text(
-                    localized("No app can use any permissions yet.", "아직 권한을 쓸 수 있는 앱이 없어요."),
+                    stringResource(Res.string.permissions_usage_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -89,7 +106,7 @@ fun PermissionUsageScreen(nav: NavBarNav, topBarParams: TopBarParams) {
                     .clickable { nav.navigateTo(PebbleNavBarRoutes.PermissionHoldersRoute(name)) }
                     .padding(horizontal = 16.dp, vertical = 4.dp),
             ) {
-                PermissionRow(name, defined, localized(if (count == 1) "1 app" else "$count apps", "앱 ${count}개"), permissionGroupLabel(name, defined)) {}
+                PermissionRow(name, defined, pluralStringResource(Res.plurals.permissions_usage_app_count, count, count), labels.getValue(name)) {}
             }
         }
     }
@@ -118,8 +135,16 @@ fun PermissionHoldersScreen(nav: NavBarNav, topBarParams: TopBarParams, permissi
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         items(holders, key = { (appUuid, _) -> appUuid.toString() }) { (appUuid, statuses) ->
             val lastUsedAtMs = statuses.mapNotNull { it.lastUsedAtMs }.maxOrNull()
-            val used = if (lastUsedAtMs == null) localized("Not used yet", "아직 사용 안 함") else localized("Used ${relativeTime(Instant.fromEpochMilliseconds(lastUsedAtMs))}", "${relativeTime(Instant.fromEpochMilliseconds(lastUsedAtMs))} 사용")
-            val usage = if (statuses.all { it.status == PermissionStatus.AllowedAutomatically }) localized("Allowed automatically · $used", "자동 허용됨 · ${used}") else used
+            val used = if (lastUsedAtMs == null) {
+                stringResource(Res.string.permissions_usage_not_used_yet)
+            } else {
+                stringResource(Res.string.permissions_usage_used, relativeTime(Instant.fromEpochMilliseconds(lastUsedAtMs)))
+            }
+            val usage = if (statuses.all { it.status == PermissionStatus.AllowedAutomatically }) {
+                stringResource(Res.string.permissions_usage_allowed_automatically, used)
+            } else {
+                used
+            }
             val parameters = statuses.mapNotNull { parameterLabel(it.permission) }.distinct()
             val entry = loadLockerEntry(appUuid, sharedViewModel.watchType.value)
             ListItem(

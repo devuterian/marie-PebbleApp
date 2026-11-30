@@ -3,6 +3,43 @@ package coredevices.util
 import localization.localized
 
 import PlatformUiContext
+import androidx.compose.runtime.Composable
+import coreapp.util.generated.resources.Res
+import coreapp.util.generated.resources.permission_description_alarm_kit
+import coreapp.util.generated.resources.permission_description_background_location
+import coreapp.util.generated.resources.permission_description_battery_optimization
+import coreapp.util.generated.resources.permission_description_beeper
+import coreapp.util.generated.resources.permission_description_bluetooth
+import coreapp.util.generated.resources.permission_description_calendar
+import coreapp.util.generated.resources.permission_description_contacts
+import coreapp.util.generated.resources.permission_description_external_storage
+import coreapp.util.generated.resources.permission_description_location
+import coreapp.util.generated.resources.permission_description_post_notifications
+import coreapp.util.generated.resources.permission_description_read_call_log
+import coreapp.util.generated.resources.permission_description_read_notifications
+import coreapp.util.generated.resources.permission_description_read_phone_state
+import coreapp.util.generated.resources.permission_description_record_audio
+import coreapp.util.generated.resources.permission_description_reminders
+import coreapp.util.generated.resources.permission_description_set_alarms
+import coreapp.util.generated.resources.permission_description_speech_recognizer
+import coreapp.util.generated.resources.permission_name_alarm_kit
+import coreapp.util.generated.resources.permission_name_background_location
+import coreapp.util.generated.resources.permission_name_battery_optimization
+import coreapp.util.generated.resources.permission_name_beeper
+import coreapp.util.generated.resources.permission_name_bluetooth
+import coreapp.util.generated.resources.permission_name_calendar
+import coreapp.util.generated.resources.permission_name_contacts
+import coreapp.util.generated.resources.permission_name_external_storage
+import coreapp.util.generated.resources.permission_name_location
+import coreapp.util.generated.resources.permission_name_post_notifications
+import coreapp.util.generated.resources.permission_name_read_call_log
+import coreapp.util.generated.resources.permission_name_read_notifications
+import coreapp.util.generated.resources.permission_name_read_phone_state
+import coreapp.util.generated.resources.permission_name_record_audio
+import coreapp.util.generated.resources.permission_name_reminders
+import coreapp.util.generated.resources.permission_name_set_alarms
+import coreapp.util.generated.resources.permission_name_speech_recognizer
+import org.jetbrains.compose.resources.stringResource
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.Flow
@@ -23,44 +60,46 @@ enum class PermissionResult {
     Unknown,
 }
 
+@Composable
 fun Permission.name(): String = when (this) {
-    Permission.Location -> localized("Location")
-    Permission.BackgroundLocation -> localized("Background Location", "백그라운드 위치")
-    Permission.PostNotifications -> localized("Show Notifications", "알림 표시")
-    Permission.Bluetooth -> localized("Bluetooth", "블루투스")
-    Permission.ReadCallLog -> localized("Missed Calls", "부재중 전화")
-    Permission.Calendar -> localized("Calendar")
-    Permission.Contacts -> localized("Contacts")
-    Permission.ReadPhoneState -> localized("Phone Calls", "전화")
-    Permission.ReadNotifications -> localized("Read Notifications", "알림 읽기")
-    Permission.RecordAudio -> localized("Record Audio", "오디오 녹음")
-    Permission.SpeechRecognizer -> localized("Speech Recognizer", "음성 인식")
-    Permission.ExternalStorage -> localized("External Storage", "외부 저장 공간")
-    Permission.SetAlarms -> localized("Set Alarms", "알람 설정")
-    Permission.BatteryOptimization -> localized("Exempt from Battery Optimizations", "배터리 최적화 제외")
-    Permission.Beeper -> localized("Access Beeper", "Beeper 접근")
-    Permission.Reminders -> localized("Access Reminders", "미리 알림 접근")
-    Permission.AlarmKit -> localized("Timers & Alarms", "타이머 및 알람")
+    Permission.Location -> stringResource(Res.string.permission_name_location)
+    Permission.BackgroundLocation -> stringResource(Res.string.permission_name_background_location)
+    Permission.PostNotifications -> stringResource(Res.string.permission_name_post_notifications)
+    Permission.Bluetooth -> stringResource(Res.string.permission_name_bluetooth)
+    Permission.ReadCallLog -> stringResource(Res.string.permission_name_read_call_log)
+    Permission.Calendar -> stringResource(Res.string.permission_name_calendar)
+    Permission.Contacts -> stringResource(Res.string.permission_name_contacts)
+    Permission.ReadPhoneState -> stringResource(Res.string.permission_name_read_phone_state)
+    Permission.ReadNotifications -> stringResource(Res.string.permission_name_read_notifications)
+    Permission.RecordAudio -> stringResource(Res.string.permission_name_record_audio)
+    Permission.SpeechRecognizer -> stringResource(Res.string.permission_name_speech_recognizer)
+    Permission.ExternalStorage -> stringResource(Res.string.permission_name_external_storage)
+    Permission.SetAlarms -> stringResource(Res.string.permission_name_set_alarms)
+    Permission.BatteryOptimization -> stringResource(Res.string.permission_name_battery_optimization)
+    Permission.Beeper -> stringResource(Res.string.permission_name_beeper)
+    Permission.Reminders -> stringResource(Res.string.permission_name_reminders)
+    Permission.AlarmKit -> stringResource(Res.string.permission_name_alarm_kit)
 }
 
+@Composable
 fun Permission.description(): String = when (this) {
-    Permission.Location -> localized("To power watchfaces using location for e.g. weather", "날씨 등 위치를 사용하는 워치페이스에 필요합니다")
-    Permission.BackgroundLocation -> localized("To power watchfaces using location for e.g. weather, while the Pebble app is running in the background", "앱이 백그라운드에 있을 때도 날씨 등 위치를 사용하는 워치페이스에 필요합니다")
-    Permission.PostNotifications -> localized("Get a notification when there is a new software update for your Pebble and show connection status", "시계 업데이트 소식과 연결 상태를 알림으로 표시합니다")
-    Permission.Bluetooth -> localized("Connect to your Pebble", "페블과 연결할 때 필요합니다")
-    Permission.ReadCallLog -> localized("To access the call log - to show missed calls on the watch", "통화 기록을 읽어 시계에 부재중 전화를 표시합니다")
-    Permission.Calendar -> localized("To show calendar events on the watch, and respond to invitations", "시계에 일정을 보여주고 초대에 응답할 때 필요합니다")
-    Permission.Contacts -> localized("To show who is calling, and filter notifications by contact", "발신자를 표시하고 연락처별로 알림을 설정할 때 필요합니다")
-    Permission.ReadPhoneState -> localized("To show phone calls on the watch", "시계에 걸려 온 전화를 표시합니다")
-    Permission.ReadNotifications -> localized("To display notifications on the watch", "시계에 휴대폰 알림을 표시합니다")
-    Permission.RecordAudio -> localized("To record manual local notes", "기기에 음성 메모를 녹음합니다")
-    Permission.SpeechRecognizer -> localized("To transcribe recordings on this device", "이 기기에서 녹음을 글자로 바꿉니다")
-    Permission.ExternalStorage -> localized("To store recordings", "녹음 파일을 저장합니다")
-    Permission.SetAlarms -> localized("To notify when a reminder is triggered", "미리 알림 시간이 되면 알려 줍니다")
-    Permission.BatteryOptimization -> localized("To handle recordings in the background", "백그라운드에서도 녹음을 처리합니다")
-    Permission.Beeper -> localized("To send messages via Beeper", "Beeper로 메시지를 보냅니다")
-    Permission.Reminders -> localized("To create reminders", "미리 알림을 만듭니다")
-    Permission.AlarmKit -> localized("To set timers and alarms", "타이머와 알람을 맞출 수 있어요")
+    Permission.Location -> stringResource(Res.string.permission_description_location)
+    Permission.BackgroundLocation -> stringResource(Res.string.permission_description_background_location)
+    Permission.PostNotifications -> stringResource(Res.string.permission_description_post_notifications)
+    Permission.Bluetooth -> stringResource(Res.string.permission_description_bluetooth)
+    Permission.ReadCallLog -> stringResource(Res.string.permission_description_read_call_log)
+    Permission.Calendar -> stringResource(Res.string.permission_description_calendar)
+    Permission.Contacts -> stringResource(Res.string.permission_description_contacts)
+    Permission.ReadPhoneState -> stringResource(Res.string.permission_description_read_phone_state)
+    Permission.ReadNotifications -> stringResource(Res.string.permission_description_read_notifications)
+    Permission.RecordAudio -> stringResource(Res.string.permission_description_record_audio)
+    Permission.SpeechRecognizer -> stringResource(Res.string.permission_description_speech_recognizer)
+    Permission.ExternalStorage -> stringResource(Res.string.permission_description_external_storage)
+    Permission.SetAlarms -> stringResource(Res.string.permission_description_set_alarms)
+    Permission.BatteryOptimization -> stringResource(Res.string.permission_description_battery_optimization)
+    Permission.Beeper -> stringResource(Res.string.permission_description_beeper)
+    Permission.Reminders -> stringResource(Res.string.permission_description_reminders)
+    Permission.AlarmKit -> stringResource(Res.string.permission_description_alarm_kit)
 }
 
 abstract class PermissionRequester(

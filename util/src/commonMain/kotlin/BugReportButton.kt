@@ -10,6 +10,9 @@ import androidx.compose.runtime.Composable
 import coredevices.util.CommonBuildKonfig
 import kotlinx.serialization.json.Json
 import org.koin.compose.koinInject
+import coreapp.util.generated.resources.Res
+import coreapp.util.generated.resources.misc_report_a_bug
+import org.jetbrains.compose.resources.stringResource
 
 private val jsonPretty = Json {
     prettyPrint = true
@@ -36,7 +39,7 @@ fun BugReportButton(
             ))
         }
     ) {
-        Icon(Icons.Default.BugReport, contentDescription = localized("Report a bug"))
+        Icon(Icons.Default.BugReport, contentDescription = stringResource(Res.string.misc_report_a_bug))
     }
 }
 

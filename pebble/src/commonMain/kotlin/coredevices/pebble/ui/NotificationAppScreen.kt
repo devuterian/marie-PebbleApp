@@ -78,6 +78,47 @@ import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import coreapp.pebble.generated.resources.Res
+import coreapp.pebble.generated.resources.notif_app_title
+import coreapp.pebble.generated.resources.notif_app_channels
+import coreapp.pebble.generated.resources.notif_app_notified_only
+import coreapp.pebble.generated.resources.notif_app_default_group
+import coreapp.pebble.generated.resources.notif_app_allow_duplicates
+import coreapp.pebble.generated.resources.notif_app_send_images
+import coreapp.pebble.generated.resources.notif_app_duration_hours_minutes
+import coreapp.pebble.generated.resources.notif_app_duration_minutes
+import coreapp.pebble.generated.resources.notif_app_muted_for_day
+import coreapp.pebble.generated.resources.notif_app_muted_for_hour
+import coreapp.pebble.generated.resources.notif_app_muted_always
+import coreapp.pebble.generated.resources.notif_app_muted_weekdays
+import coreapp.pebble.generated.resources.notif_app_muted_weekends
+import coreapp.pebble.generated.resources.notif_app_filter_rules
+import coreapp.pebble.generated.resources.notif_app_no_rules
+import coreapp.pebble.generated.resources.notif_app_rules_blocked
+import coreapp.pebble.generated.resources.notif_app_match_regex
+import coreapp.pebble.generated.resources.notif_app_match_text
+import coreapp.pebble.generated.resources.notif_app_field_title
+import coreapp.pebble.generated.resources.notif_app_field_body
+import coreapp.pebble.generated.resources.notif_app_field_title_body
+import coreapp.pebble.generated.resources.notif_app_field_both
+import coreapp.pebble.generated.resources.notif_app_case_sensitive_label
+import coreapp.pebble.generated.resources.notif_app_case_insensitive_label
+import coreapp.pebble.generated.resources.notif_app_rule_summary
+import coreapp.pebble.generated.resources.notif_app_edit_rule
+import coreapp.pebble.generated.resources.notif_app_delete_rule
+import coreapp.pebble.generated.resources.notif_app_add_rule
+import coreapp.pebble.generated.resources.notif_app_invalid_regex
+import coreapp.pebble.generated.resources.notif_app_match_type
+import coreapp.pebble.generated.resources.notif_app_match_field
+import coreapp.pebble.generated.resources.notif_app_pattern
+import coreapp.pebble.generated.resources.notif_app_case_sensitive
+import coreapp.pebble.generated.resources.notif_app_view_notifications
+import coreapp.util.generated.resources.Res as UtilRes
+import coreapp.util.generated.resources.cancel
+import coreapp.util.generated.resources.done
+import coreapp.util.generated.resources.save
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.getString
 
 class NotificationAppScreenViewModel : ViewModel() {
     val onlyNotified = mutableStateOf(false)
@@ -128,7 +169,7 @@ fun NotificationAppScreen(
         LaunchedEffect(Unit) {
             topBarParams.searchAvailable(null)
             topBarParams.actions {}
-            topBarParams.title(localized("App Notifications"))
+            topBarParams.title(getString(Res.string.notif_app_title))
         }
         appWrapper?.let { appWrapper ->
             val app = appWrapper.app
@@ -202,20 +243,20 @@ fun NotificationAppScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                                 ) {
-                                    Text(localized("Channels"), fontSize = 20.sp)
+                                    Text(stringResource(Res.string.notif_app_channels), fontSize = 20.sp)
                                     FilterChip(
                                         onClick = {
                                             viewModel.onlyNotified.value = !viewModel.onlyNotified.value
                                         },
                                         label = {
-                                            Text(localized("Notified only"))
+                                            Text(stringResource(Res.string.notif_app_notified_only))
                                         },
                                         selected = viewModel.onlyNotified.value,
                                         leadingIcon = if (viewModel.onlyNotified.value) {
                                             {
                                                 Icon(
                                                     imageVector = Icons.Filled.Done,
-                                                    contentDescription = localized("Done icon"),
+                                                    contentDescription = stringResource(UtilRes.string.done),
                                                     modifier = Modifier.size(FilterChipDefaults.IconSize)
                                                 )
                                             }
@@ -227,7 +268,7 @@ fun NotificationAppScreen(
                                 channelGroups.forEach { group ->
                                     if (channelGroups.size > 1) {
                                         Text(
-                                            text = group.name ?: localized("Default Group"),
+                                            text = group.name ?: stringResource(Res.string.notif_app_default_group),
                                             style = MaterialTheme.typography.titleSmall,
                                             color = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.padding(horizontal = 16.dp).padding(top = 4.dp).padding(bottom = 4.dp),
@@ -259,7 +300,7 @@ fun NotificationAppScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                             ) {
-                                Text(localized("Allow duplicate notifications"), fontSize = 17.sp)
+                                Text(stringResource(Res.string.notif_app_allow_duplicates), fontSize = 17.sp)
                                 Switch(
                                     checked = appWrapper.app.allowDuplicates,
                                     onCheckedChange = { newValue ->
@@ -282,7 +323,7 @@ fun NotificationAppScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                             ) {
-                                Text(localized("Send images"), fontSize = 17.sp)
+                                Text(stringResource(Res.string.notif_app_send_images), fontSize = 17.sp)
                                 Switch(
                                     checked = appWrapper.app.sendImages,
                                     enabled = sendImagesEnabledGlobally,
@@ -317,20 +358,20 @@ fun NotificationAppScreen(
                             val duration = expiration!!.instant - now
                             val timeString = duration.toComponents { hours, minutes, _, _ ->
                                 if (hours > 0) {
-                                    "${hours}h ${minutes}m"
+                                    stringResource(Res.string.notif_app_duration_hours_minutes, hours, minutes)
                                 } else {
-                                    "${minutes}m"
+                                    stringResource(Res.string.notif_app_duration_minutes, minutes)
                                 }
                             }
                             if (duration.inWholeHours >= 2) {
-                                "Status: Muted for the day ($timeString left)"
+                                stringResource(Res.string.notif_app_muted_for_day, timeString)
                             } else {
-                                "Status: Muted for 1 hour ($timeString left)"
+                                stringResource(Res.string.notif_app_muted_for_hour, timeString)
                             }
                         }
-                        app.muteState == MuteState.Always -> localized("Status: Muted (Always)")
-                        app.muteState == MuteState.Weekdays -> localized("Status: Muted (Weekdays)")
-                        app.muteState == MuteState.Weekends -> localized("Status: Muted (Weekends)")
+                        app.muteState == MuteState.Always -> stringResource(Res.string.notif_app_muted_always)
+                        app.muteState == MuteState.Weekdays -> stringResource(Res.string.notif_app_muted_weekdays)
+                        app.muteState == MuteState.Weekends -> stringResource(Res.string.notif_app_muted_weekends)
                         else -> null
                     }
 
@@ -365,10 +406,10 @@ private fun NotificationRulesSection(
         modifier = Modifier.padding(10.dp).fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(localized("Notification filter rules"), fontSize = 20.sp, modifier = Modifier.padding(bottom = 8.dp))
+            Text(stringResource(Res.string.notif_app_filter_rules), fontSize = 20.sp, modifier = Modifier.padding(bottom = 8.dp))
             Text(
-                if (rules.isEmpty()) localized("No notification rules")
-                else localized("Matching notifications will be blocked:"),
+                if (rules.isEmpty()) stringResource(Res.string.notif_app_no_rules)
+                else stringResource(Res.string.notif_app_rules_blocked),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp).fillMaxWidth(),
@@ -388,15 +429,15 @@ private fun NotificationRulesSection(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(rule.pattern)
                         Spacer(Modifier.height(2.dp))
-                        val matchTypeLabel = if (rule.matchType == MatchType.Regex) localized("Regex") else localized("Text")
+                        val matchTypeLabel = if (rule.matchType == MatchType.Regex) stringResource(Res.string.notif_app_match_regex) else stringResource(Res.string.notif_app_match_text)
                         val fieldLabel = when (rule.matchField) {
-                            MatchField.Title -> localized("Title")
-                            MatchField.Body -> localized("Body")
-                            MatchField.Both -> localized("Title+Body")
+                            MatchField.Title -> stringResource(Res.string.notif_app_field_title)
+                            MatchField.Body -> stringResource(Res.string.notif_app_field_body)
+                            MatchField.Both -> stringResource(Res.string.notif_app_field_title_body)
                         }
-                        val caseLabel = if (rule.caseSensitive) localized("case-sensitive") else localized("case-insensitive")
+                        val caseLabel = if (rule.caseSensitive) stringResource(Res.string.notif_app_case_sensitive_label) else stringResource(Res.string.notif_app_case_insensitive_label)
                         Text(
-                            "$matchTypeLabel on $fieldLabel, $caseLabel",
+                            stringResource(Res.string.notif_app_rule_summary, matchTypeLabel, fieldLabel, caseLabel),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -405,24 +446,24 @@ private fun NotificationRulesSection(
                         editingRule = rule
                         showDialog = true
                     }) {
-                        Icon(Icons.Filled.Edit, contentDescription = localized("Edit rule"))
+                        Icon(Icons.Filled.Edit, contentDescription = stringResource(Res.string.notif_app_edit_rule))
                     }
                     IconButton(onClick = {
                         notificationApps.deleteNotificationRule(rule)
                     }) {
-                        Icon(Icons.Filled.Delete, contentDescription = localized("Delete rule"))
+                        Icon(Icons.Filled.Delete, contentDescription = stringResource(Res.string.notif_app_delete_rule))
                     }
                 }
             }
             Spacer(Modifier.height(8.dp))
             PebbleElevatedButton(
-                text = localized("Add rule"),
+                text = stringResource(Res.string.notif_app_add_rule),
                 onClick = {
                     editingRule = null
                     showDialog = true
                 },
                 icon = Icons.Filled.Add,
-                contentDescription = localized("Add rule"),
+                contentDescription = stringResource(Res.string.notif_app_add_rule),
                 primaryColor = true,
                 modifier = Modifier.align(Alignment.End),
             )
@@ -458,55 +499,56 @@ private fun NotificationRuleDialog(
     var pattern by remember(existing) { mutableStateOf(existing?.pattern ?: "") }
     var caseSensitive by remember(existing) { mutableStateOf(existing?.caseSensitive ?: false) }
 
-    val regexError = remember(pattern, matchType) {
+    val invalidRegex = stringResource(Res.string.notif_app_invalid_regex)
+    val regexError = remember(pattern, matchType, invalidRegex) {
         if (matchType == MatchType.Regex && pattern.isNotEmpty()) {
-            try { Regex(pattern); null } catch (e: Exception) { e.message ?: localized("Invalid regex") }
+            try { Regex(pattern); null } catch (e: Exception) { e.message ?: invalidRegex }
         } else null
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (existing != null) localized("Edit rule") else localized("Add rule")) },
+        title = { Text(if (existing != null) stringResource(Res.string.notif_app_edit_rule) else stringResource(Res.string.notif_app_add_rule)) },
         text = {
             Column {
-                Text(localized("Match type"), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(bottom = 4.dp))
+                Text(stringResource(Res.string.notif_app_match_type), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(bottom = 4.dp))
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                     SegmentedButton(
                         selected = matchType == MatchType.Text,
                         onClick = { matchType = MatchType.Text },
                         shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                    ) { Text(localized("Text")) }
+                    ) { Text(stringResource(Res.string.notif_app_match_text)) }
                     SegmentedButton(
                         selected = matchType == MatchType.Regex,
                         onClick = { matchType = MatchType.Regex },
                         shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
                         enabled = platform != Platform.IOS
-                    ) { Text(localized("Regex")) }
+                    ) { Text(stringResource(Res.string.notif_app_match_regex)) }
                 }
                 Spacer(Modifier.height(12.dp))
-                Text(localized("Match field"), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(bottom = 4.dp))
+                Text(stringResource(Res.string.notif_app_match_field), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(bottom = 4.dp))
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                     SegmentedButton(
                         selected = matchField == MatchField.Both,
                         onClick = { matchField = MatchField.Both },
                         shape = SegmentedButtonDefaults.itemShape(index = 0, count = 3),
-                    ) { Text(localized("Both")) }
+                    ) { Text(stringResource(Res.string.notif_app_field_both)) }
                     SegmentedButton(
                         selected = matchField == MatchField.Title,
                         onClick = { matchField = MatchField.Title },
                         shape = SegmentedButtonDefaults.itemShape(index = 1, count = 3),
-                    ) { Text(localized("Title")) }
+                    ) { Text(stringResource(Res.string.notif_app_field_title)) }
                     SegmentedButton(
                         selected = matchField == MatchField.Body,
                         onClick = { matchField = MatchField.Body },
                         shape = SegmentedButtonDefaults.itemShape(index = 2, count = 3),
-                    ) { Text(localized("Body")) }
+                    ) { Text(stringResource(Res.string.notif_app_field_body)) }
                 }
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
                     value = pattern,
                     onValueChange = { pattern = it },
-                    label = { Text(localized("Pattern")) },
+                    label = { Text(stringResource(Res.string.notif_app_pattern)) },
                     isError = regexError != null,
                     supportingText = if (regexError != null) {{ Text(regexError) }} else null,
                     singleLine = true,
@@ -521,7 +563,7 @@ private fun NotificationRuleDialog(
                         checked = caseSensitive,
                         onCheckedChange = null,
                     )
-                    Text(localized("Case sensitive"), modifier = Modifier.padding(start = 4.dp))
+                    Text(stringResource(Res.string.notif_app_case_sensitive), modifier = Modifier.padding(start = 4.dp))
                 }
             }
         },
@@ -541,10 +583,10 @@ private fun NotificationRuleDialog(
                     )
                 },
                 enabled = pattern.isNotBlank() && regexError == null,
-            ) { Text(localized("Save")) }
+            ) { Text(stringResource(UtilRes.string.save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(localized("Cancel")) }
+            TextButton(onClick = onDismiss) { Text(stringResource(UtilRes.string.cancel)) }
         },
     )
 }
@@ -595,7 +637,7 @@ private fun ChannelCard(
                 if (clickable) {
                     Icon(
                         Icons.Outlined.DensitySmall,
-                        localized("View Notifications"),
+                        stringResource(Res.string.notif_app_view_notifications),
                         modifier = Modifier.padding(start = 4.dp, end = 10.dp)
                     )
                 }

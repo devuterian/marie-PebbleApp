@@ -1,7 +1,6 @@
 package coredevices.util.models
 
-import localization.localized
-
+import coredevices.util.R
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -234,8 +233,8 @@ class ModelDownloadService : JobService(), KoinComponent {
         logger.i { "Starting download job for model: $modelSlug, stt = $isStt" }
         createChannel()
         val notification = notifBuilder()
-            .setContentTitle(localized("Downloading Model", "모델 다운로드 중"))
-            .setContentText(localized("Downloading model: $modelSlug.\nThis could take a few minutes...", "$modelSlug 모델을 내려받는 중입니다.\n몇 분 정도 걸릴 수 있습니다."))
+            .setContentTitle(getString(R.string.misc_model_notif_downloading_title))
+            .setContentText(getString(R.string.misc_model_notif_downloading_text, modelSlug))
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setProgress(0, 0, true)
             .setOngoing(true)
@@ -263,8 +262,8 @@ class ModelDownloadService : JobService(), KoinComponent {
                 notificationManager.notify(
                     modelSlug.hashCode(),
                     notifBuilder()
-                        .setContentTitle(localized("Model Downloaded", "모델 다운로드 완료"))
-                        .setContentText(localized("Successfully downloaded model: $modelSlug", "$modelSlug 모델을 내려받았습니다"))
+                        .setContentTitle(getString(R.string.misc_model_notif_downloaded_title))
+                        .setContentText(getString(R.string.misc_model_notif_downloaded_text, modelSlug))
                         .setSmallIcon(android.R.drawable.stat_sys_download_done)
                         .setOngoing(false)
                         .build()
@@ -275,8 +274,8 @@ class ModelDownloadService : JobService(), KoinComponent {
                 notificationManager.notify(
                     modelSlug.hashCode(),
                     notifBuilder()
-                        .setContentTitle(localized("Model Download Failed", "모델 다운로드 실패"))
-                        .setContentText(localized("Download timed out: $modelSlug", "$modelSlug 다운로드 시간이 초과됐습니다"))
+                        .setContentTitle(getString(R.string.misc_model_notif_failed_title))
+                        .setContentText(getString(R.string.misc_model_notif_timed_out_text, modelSlug))
                         .setSmallIcon(android.R.drawable.stat_notify_error)
                         .setOngoing(false)
                         .build()
@@ -292,8 +291,8 @@ class ModelDownloadService : JobService(), KoinComponent {
                 notificationManager.notify(
                     modelSlug.hashCode(),
                     notifBuilder()
-                        .setContentTitle(localized("Model Download Failed", "모델 다운로드 실패"))
-                        .setContentText(localized("Failed to download model: $modelSlug", "$modelSlug 모델을 내려받지 못했습니다"))
+                        .setContentTitle(getString(R.string.misc_model_notif_failed_title))
+                        .setContentText(getString(R.string.misc_model_notif_failed_text, modelSlug))
                         .setSmallIcon(android.R.drawable.stat_notify_error)
                         .setOngoing(false)
                         .build()
@@ -336,14 +335,14 @@ class ModelDownloadService : JobService(), KoinComponent {
             heartbeatStore.clear(modelSlug)
         }
         val title = when (reason) {
-            JobParameters.STOP_REASON_CONSTRAINT_CONNECTIVITY -> localized("Model Download Paused", "모델 다운로드 일시 정지")
-            JobParameters.STOP_REASON_TIMEOUT -> localized("Model Download Error", "모델 다운로드 오류")
-            else -> localized("Model Download Cancelled", "모델 다운로드 취소")
+            JobParameters.STOP_REASON_CONSTRAINT_CONNECTIVITY -> getString(R.string.misc_model_notif_paused_title)
+            JobParameters.STOP_REASON_TIMEOUT -> getString(R.string.misc_model_notif_error_title)
+            else -> getString(R.string.misc_model_notif_cancelled_title)
         }
         val text = when (reason) {
-            JobParameters.STOP_REASON_CONSTRAINT_CONNECTIVITY -> localized("Download paused due to network conditions.", "인터넷 연결 문제로 다운로드가 잠시 멈췄습니다.")
-            JobParameters.STOP_REASON_TIMEOUT -> localized("Timed out trying to download model: $modelSlug.", "$modelSlug 다운로드 시간이 초과됐습니다.")
-            else -> localized("Cancelled download.", "다운로드를 취소했습니다.")
+            JobParameters.STOP_REASON_CONSTRAINT_CONNECTIVITY -> getString(R.string.misc_model_notif_paused_text)
+            JobParameters.STOP_REASON_TIMEOUT -> getString(R.string.misc_model_notif_stop_timeout_text, modelSlug)
+            else -> getString(R.string.misc_model_notif_cancelled_text)
         }
         val icon = when (reason) {
             JobParameters.STOP_REASON_CONSTRAINT_CONNECTIVITY -> android.R.drawable.stat_sys_warning
@@ -378,10 +377,10 @@ class ModelDownloadService : JobService(), KoinComponent {
     private fun createChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            localized("Model Downloads", "모델 다운로드"),
+            getString(R.string.misc_model_notif_channel_name),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = localized("Speech and language model download progress", "음성 인식·언어 모델 다운로드 진행 상황")
+            description = getString(R.string.misc_model_notif_channel_description)
         }
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(channel)

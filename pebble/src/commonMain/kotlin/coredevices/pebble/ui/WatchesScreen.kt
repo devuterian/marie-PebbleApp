@@ -126,6 +126,124 @@ import com.russhwolf.settings.serialization.decodeValue
 import com.russhwolf.settings.serialization.encodeValue
 import coreapp.pebble.generated.resources.Res
 import coreapp.pebble.generated.resources.devices
+import coreapp.pebble.generated.resources.watches_about_item
+import coreapp.pebble.generated.resources.watches_add_classic_watch
+import coreapp.pebble.generated.resources.watches_add_index
+import coreapp.pebble.generated.resources.watches_add_pebble
+import coreapp.pebble.generated.resources.watches_add_watch
+import coreapp.pebble.generated.resources.watches_are_you_sure
+import coreapp.pebble.generated.resources.watches_battery
+import coreapp.pebble.generated.resources.watches_battery_life
+import coreapp.pebble.generated.resources.watches_bluetooth_disabled
+import coreapp.pebble.generated.resources.watches_bug_report
+import coreapp.pebble.generated.resources.watches_cant_connect_body
+import coreapp.pebble.generated.resources.watches_cant_connect_title
+import coreapp.pebble.generated.resources.watches_cant_find_index
+import coreapp.pebble.generated.resources.watches_cant_find_watch
+import coreapp.pebble.generated.resources.watches_cant_find_watch_body
+import coreapp.pebble.generated.resources.watches_cdm_crash_hint
+import coreapp.pebble.generated.resources.watches_check_updates
+import coreapp.pebble.generated.resources.watches_checking_updates
+import coreapp.pebble.generated.resources.watches_classic_watch
+import coreapp.pebble.generated.resources.watches_connected_cloudpebble
+import coreapp.pebble.generated.resources.watches_connection_failing
+import coreapp.pebble.generated.resources.watches_dev_connection
+import coreapp.pebble.generated.resources.watches_dev_connection_active
+import coreapp.pebble.generated.resources.watches_dev_connection_failed
+import coreapp.pebble.generated.resources.watches_enable_background_access
+import coreapp.pebble.generated.resources.watches_enable_bluetooth_banner
+import coreapp.pebble.generated.resources.watches_enable_bluetooth_snackbar
+import coreapp.pebble.generated.resources.watches_error_pairing
+import coreapp.pebble.generated.resources.watches_error_pairing_body
+import coreapp.pebble.generated.resources.watches_error_restart_button
+import coreapp.pebble.generated.resources.watches_fab_classic_watch_info
+import coreapp.pebble.generated.resources.watches_fab_watch_info
+import coreapp.pebble.generated.resources.watches_fw_error_download
+import coreapp.pebble.generated.resources.watches_fw_error_parse
+import coreapp.pebble.generated.resources.watches_index_already_paired_body
+import coreapp.pebble.generated.resources.watches_index_already_paired_title
+import coreapp.pebble.generated.resources.watches_index_reset_after_unpair
+import coreapp.pebble.generated.resources.watches_index_unpair_android
+import coreapp.pebble.generated.resources.watches_index_unpair_ios
+import coreapp.pebble.generated.resources.watches_install_pebbleos
+import coreapp.pebble.generated.resources.watches_language
+import coreapp.pebble.generated.resources.watches_language_installed
+import coreapp.pebble.generated.resources.watches_limited_background_access
+import coreapp.pebble.generated.resources.watches_more_options
+import coreapp.pebble.generated.resources.watches_need_more_help
+import coreapp.pebble.generated.resources.watches_no_watches_found
+import coreapp.pebble.generated.resources.watches_open_bt_settings
+import coreapp.pebble.generated.resources.watches_other_apps_installed
+import coreapp.pebble.generated.resources.watches_press_index_button
+import coreapp.pebble.generated.resources.watches_remove_device_title
+import coreapp.pebble.generated.resources.watches_remove_nickname
+import coreapp.pebble.generated.resources.watches_rename
+import coreapp.pebble.generated.resources.watches_restart_body
+import coreapp.pebble.generated.resources.watches_restart_title
+import coreapp.pebble.generated.resources.watches_ring_available_to_pair
+import coreapp.pebble.generated.resources.watches_ring_bluetooth_sync_disabled
+import coreapp.pebble.generated.resources.watches_ring_device_already_paired
+import coreapp.pebble.generated.resources.watches_ring_failsafe_mode
+import coreapp.pebble.generated.resources.watches_ring_ios_step1
+import coreapp.pebble.generated.resources.watches_ring_ios_step2
+import coreapp.pebble.generated.resources.watches_ring_ios_step3
+import coreapp.pebble.generated.resources.watches_ring_ios_step4
+import coreapp.pebble.generated.resources.watches_ring_ios_trouble_pairing
+import coreapp.pebble.generated.resources.watches_ring_pair
+import coreapp.pebble.generated.resources.watches_ring_paired_to_other_phone
+import coreapp.pebble.generated.resources.watches_ring_pairing
+import coreapp.pebble.generated.resources.watches_ring_pairing_failure
+import coreapp.pebble.generated.resources.watches_ring_pairing_issue_detected
+import coreapp.pebble.generated.resources.watches_ring_production_test_mode
+import coreapp.pebble.generated.resources.watches_ring_ready
+import coreapp.pebble.generated.resources.watches_ring_reset_and_retry
+import coreapp.pebble.generated.resources.watches_ring_restore_firmware
+import coreapp.pebble.generated.resources.watches_ring_restoring
+import coreapp.pebble.generated.resources.watches_ring_sync_disabled_body
+import coreapp.pebble.generated.resources.watches_ring_updating
+import coreapp.pebble.generated.resources.watches_scan
+import coreapp.pebble.generated.resources.watches_scan_again
+import coreapp.pebble.generated.resources.watches_scanning_for_devices
+import coreapp.pebble.generated.resources.watches_screenshot
+import coreapp.pebble.generated.resources.watches_serial
+import coreapp.pebble.generated.resources.watches_share
+import coreapp.pebble.generated.resources.watches_sos_pattern
+import coreapp.pebble.generated.resources.watches_sos_success
+import coreapp.pebble.generated.resources.watches_state_connected
+import coreapp.pebble.generated.resources.watches_state_connected_factory
+import coreapp.pebble.generated.resources.watches_state_connecting
+import coreapp.pebble.generated.resources.watches_state_detail
+import coreapp.pebble.generated.resources.watches_state_disconnected
+import coreapp.pebble.generated.resources.watches_state_disconnecting
+import coreapp.pebble.generated.resources.watches_state_downloading_language
+import coreapp.pebble.generated.resources.watches_state_error_starting
+import coreapp.pebble.generated.resources.watches_state_installing_language
+import coreapp.pebble.generated.resources.watches_state_negotiating
+import coreapp.pebble.generated.resources.watches_state_rebooting_after_update
+import coreapp.pebble.generated.resources.watches_state_rebooting_finish
+import coreapp.pebble.generated.resources.watches_state_rebooting_recovery_install
+import coreapp.pebble.generated.resources.watches_state_rebooting_recovery_update
+import coreapp.pebble.generated.resources.watches_state_updating
+import coreapp.pebble.generated.resources.watches_state_updating_progress
+import coreapp.pebble.generated.resources.watches_state_waiting
+import coreapp.pebble.generated.resources.watches_stop_scanning
+import coreapp.pebble.generated.resources.watches_uninstall_other_apps
+import coreapp.pebble.generated.resources.watches_unpair_other_phones
+import coreapp.pebble.generated.resources.watches_update_pebbleos
+import coreapp.pebble.generated.resources.watches_watch
+import coreapp.util.generated.resources.Res as UtilRes
+import coreapp.util.generated.resources.back
+import coreapp.util.generated.resources.cancel
+import coreapp.util.generated.resources.close
+import coreapp.util.generated.resources.connect
+import coreapp.util.generated.resources.disconnect
+import coreapp.util.generated.resources.error
+import coreapp.util.generated.resources.install
+import coreapp.util.generated.resources.ok
+import coreapp.util.generated.resources.remove
+import coreapp.util.generated.resources.save
+import io.rebble.libpebblecommon.image.PebbleBitmap
+import org.jetbrains.compose.resources.StringResource
 import coredevices.analytics.CoreAnalytics
 import coredevices.firestore.UsersDao
 import coredevices.libindex.IndexDevices
@@ -150,6 +268,7 @@ import coredevices.pebble.account.PebbleAccount
 import coredevices.pebble.firmware.FirmwareUpdateUiTracker
 import coredevices.pebble.firmware.isCoreDevice
 import coredevices.pebble.rememberLibPebble
+import coredevices.pebble.rememberWatches
 import coredevices.pebble.services.LanguagePackRepository
 import coredevices.pebble.services.displayName
 import coredevices.ui.ConfirmDialog
@@ -191,8 +310,9 @@ import io.rebble.libpebblecommon.connection.endpointmanager.FirmwareUpdater
 import io.rebble.libpebblecommon.connection.endpointmanager.LanguagePackInstallState
 import io.rebble.libpebblecommon.connection.endpointmanager.installing
 import io.rebble.libpebblecommon.database.entity.buildTimelineNotification
+import io.rebble.libpebblecommon.packets.blobdb.TimelineActionType
 import io.rebble.libpebblecommon.packets.blobdb.TimelineIcon
-import io.rebble.libpebblecommon.packets.blobdb.TimelineItem
+import io.rebble.libpebblecommon.packets.blobdb.TimelineItemLayout
 import io.rebble.libpebblecommon.services.blobdb.TimelineActionResult
 import io.rebble.libpebblecommon.timeline.TimelineColor
 import io.rebble.libpebblecommon.timeline.toPebbleColor
@@ -206,6 +326,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -319,13 +440,14 @@ fun WatchesScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
         }
     }
 
+    val enableBluetoothMessage = stringResource(Res.string.watches_enable_bluetooth_snackbar)
     Scaffold(
         floatingActionButton = {
             if (!bluetoothEnabled.enabled()) {
                 FloatingActionButton(
-                    onClick = { topBarParams.showSnackbar(localized("Enable Bluetooth to connect a Pebble")) }
+                    onClick = { topBarParams.showSnackbar(enableBluetoothMessage) }
                 ) {
-                    Icon(Icons.Filled.BluetoothDisabled, localized("Bluetooth is disabled"))
+                    Icon(Icons.Filled.BluetoothDisabled, stringResource(Res.string.watches_bluetooth_disabled))
                 }
             } else if (scanningStatus != ScanningStatus.NotScanning) {
                 FloatingActionButton(
@@ -335,7 +457,7 @@ fun WatchesScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                         libIndex.stopScan()
                     }
                 ) {
-                    Icon(Icons.Filled.Stop, localized("Stop Scanning"))
+                    Icon(Icons.Filled.Stop, stringResource(Res.string.watches_stop_scanning))
                 }
             } else {
                 FloatingActionButtonMenu(
@@ -348,7 +470,7 @@ fun WatchesScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                         ) {
                             Icon(
                                 imageVector = if (addFabExpanded) Icons.Filled.Close else Icons.Filled.Add,
-                                contentDescription = localized("Add a Pebble"),
+                                contentDescription = stringResource(Res.string.watches_add_pebble),
                                 tint = Color.White,
                             )
                         }
@@ -362,10 +484,10 @@ fun WatchesScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                                 scan(uiContext)
                             }
                         },
-                        icon = { Icon(Icons.Default.Watch, contentDescription = localized("Watch")) },
+                        icon = { Icon(Icons.Default.Watch, contentDescription = stringResource(Res.string.watches_watch)) },
                         text = {
                             FabMenuItemLabel(
-                                text = localized("Add Watch"),
+                                text = stringResource(Res.string.watches_add_watch),
                                 onInfoClick = { fabInfoDialog = FabInfo.Watch },
                             )
                         },
@@ -387,8 +509,8 @@ fun WatchesScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                                 }
                             }
                         },
-                        icon = { Icon(Icons.Default.RadioButtonUnchecked, contentDescription = localized("Scan")) },
-                        text = { Text(localized("Add Index 01")) },
+                        icon = { Icon(Icons.Default.RadioButtonUnchecked, contentDescription = stringResource(Res.string.watches_scan)) },
+                        text = { Text(stringResource(Res.string.watches_add_index)) },
                     )
                     if (pebbleFeatures.supportsBtClassic()) {
                         FloatingActionButtonMenuItem(
@@ -398,10 +520,10 @@ fun WatchesScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                                     scanClassic(uiContext)
                                 }
                             },
-                            icon = { Icon(Icons.Default.Watch, contentDescription = localized("Classic Watch")) },
+                            icon = { Icon(Icons.Default.Watch, contentDescription = stringResource(Res.string.watches_classic_watch)) },
                             text = {
                                 FabMenuItemLabel(
-                                    text = localized("Add Classic Watch"),
+                                    text = stringResource(Res.string.watches_add_classic_watch),
                                     onInfoClick = { fabInfoDialog = FabInfo.ClassicWatch },
                                 )
                             },
@@ -436,7 +558,7 @@ fun WatchesScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                         listState.animateScrollToItem(0)
                     }
                 }
-                if (libPebble.watches.value.none { it.isFullyConnected() }) {
+                if (libPebble.watches.first().none { it.isFullyConnected() }) {
                     addFabExpanded = true
                 }
 
@@ -450,11 +572,8 @@ fun WatchesScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                 libPebble.watches
                     .map { it.sortedWith(PebbleDeviceComparator) }
             }
-            val watches by watchesFlow.collectAsState(
-                initial = libPebble.watches.value.sortedWith(
-                    PebbleDeviceComparator
-                )
-            )
+            val unsortedWatches = rememberWatches() ?: return@Box
+            val watches = remember(unsortedWatches) { unsortedWatches.sortedWith(PebbleDeviceComparator) }
             val rings by libIndex.rings.collectAsState()
             val ringPairing by remember {
                 derivedStateOf {
@@ -480,7 +599,7 @@ fun WatchesScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                         )
                     ) {
                         Text(
-                            text = localized("Enable bluetooth to connect to your watch."),
+                            text = stringResource(Res.string.watches_enable_bluetooth_banner),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(15.dp)
@@ -498,8 +617,7 @@ fun WatchesScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                     ) {
                         val otherAppNames = otherPebbleAppsInstalled.joinToString { it.name }
                         Text(
-                            text = localized("One or more other PebbleOS companions apps are installed. Please ") +
-                                    "uninstall them ($otherAppNames) to avoid connectivity problems.",
+                            text = stringResource(Res.string.watches_other_apps_installed, otherAppNames),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(15.dp)
@@ -516,8 +634,7 @@ fun WatchesScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                         )
                     ) {
                         Text(
-                            text = localized("If the app crashes every time you press Connect, try checking") +
-                                    " \"Disable Companion Device Manager\" in Settings",
+                            text = stringResource(Res.string.watches_cdm_crash_hint),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(15.dp)
@@ -526,11 +643,11 @@ fun WatchesScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                 }
                 if (scanningStatus == ScanningStatus.ScanningRing && !ringPairing) {
                     Text(
-                        text = localized("Scanning for devices..."),
+                        text = stringResource(Res.string.watches_scanning_for_devices),
                         modifier = Modifier.align(Alignment.CenterHorizontally).padding(5.dp)
                     )
                     Text(
-                        text = localized("Press the button on your Index 01 to wake it."),
+                        text = stringResource(Res.string.watches_press_index_button),
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.align(Alignment.CenterHorizontally).padding(horizontal = 16.dp)
@@ -548,7 +665,7 @@ fun WatchesScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                             )
                         ) {
                             Text(
-                                text = localized("Can't find your Index 01? Press the button on the ring to wake it up."),
+                                text = stringResource(Res.string.watches_cant_find_index),
                                 modifier = Modifier.padding(15.dp).align(Alignment.CenterHorizontally),
                                 textAlign = TextAlign.Center,
                             )
@@ -566,8 +683,7 @@ fun WatchesScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                                 )
                             ) {
                                 Text(
-                                    text = localized("If you have any other Pebble apps installed on your phone, please uninstall them - ") +
-                                            localized("connection to the watch will not work while they are installed."),
+                                    text = stringResource(Res.string.watches_uninstall_other_apps),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.padding(15.dp)
@@ -652,16 +768,16 @@ fun WatchesScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
     if (showIndexAlreadyPairedDialog) {
         AlertDialog(
             onDismissRequest = { showIndexAlreadyPairedDialog = false },
-            title = { Text(localized("Index 01 already paired")) },
+            title = { Text(stringResource(Res.string.watches_index_already_paired_title)) },
             text = {
                 Column {
-                    Text(localized("An Index 01 is already paired to this phone. To pair a different Index 01, first unpair the existing one."))
+                    Text(stringResource(Res.string.watches_index_already_paired_body))
                     if (platform.isIOS) {
-                        Text(localized("To unpair, first remove it from this app using the 3-dot menu, then go to Settings > Bluetooth, find the Index 01 in the list of devices, tap the info icon and choose \"Forget This Device\".", "연결을 해제하려면 먼저 이 앱의 점 세 개 메뉴에서 기기를 제거하십시오. 그다음 휴대폰 설정 → 블루투스에서 Index 01을 찾아 정보 버튼을 누르고 기기 지우기를 선택하십시오."))
-                        Text(localized("After unpairing, reset the ring by pressing the button in an 'SOS' sequence as shown below."))
+                        Text(stringResource(Res.string.watches_index_unpair_ios))
+                        Text(stringResource(Res.string.watches_index_reset_after_unpair))
                     } else {
-                        Text(localized("To unpair, find the Index 01 in your Bluetooth settings and choose to forget/unpair it."))
-                        Text(localized("After unpairing, reset the ring by pressing the button in an 'SOS' sequence as shown below."))
+                        Text(stringResource(Res.string.watches_index_unpair_android))
+                        Text(stringResource(Res.string.watches_index_reset_after_unpair))
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     PressPatternDot(
@@ -670,11 +786,11 @@ fun WatchesScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                         modifier = Modifier.align(Alignment.CenterHorizontally)
                     )
                     Text(
-                        localized("Short (3 times) LONG (1 second, 3 times) short (3 times)"),
+                        stringResource(Res.string.watches_sos_pattern),
                         modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp)
                     )
                     Text(
-                        localized("You'll see the light flash red green blue repeatedly when successful."),
+                        stringResource(Res.string.watches_sos_success),
                         modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp)
                     )
                     val uriHandler = LocalUriHandler.current
@@ -682,24 +798,24 @@ fun WatchesScreen(navBarNav: NavBarNav, topBarParams: TopBarParams) {
                         onClick = { uriHandler.openUri("https://help.repebble.com/en/articles/15724430-hard-resets-how-to-fix-most-problems-on-index-01") },
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                     ) {
-                        Text(localized("Need more help? View detailed instructions"))
+                        Text(stringResource(Res.string.watches_need_more_help))
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showIndexAlreadyPairedDialog = false }) { Text(localized("OK")) }
+                TextButton(onClick = { showIndexAlreadyPairedDialog = false }) { Text(stringResource(UtilRes.string.ok)) }
             },
         )
     }
     fabInfoDialog?.let { info ->
         M3Dialog(
             onDismissRequest = { fabInfoDialog = null },
-            title = { Text(info.title) },
+            title = { Text(stringResource(info.title)) },
             buttons = {
-                TextButton(onClick = { fabInfoDialog = null }) { Text(localized("Close")) }
+                TextButton(onClick = { fabInfoDialog = null }) { Text(stringResource(UtilRes.string.close)) }
             },
         ) {
-            Text(info.body)
+            Text(stringResource(info.body))
         }
     }
 }
@@ -717,18 +833,18 @@ private fun DiscoveredWatchesDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(localized("Add Watch")) },
+        title = { Text(stringResource(Res.string.watches_add_watch)) },
         text = {
             Column {
                 Text(
-                    localized("Remember to unpair any other phones from your watch before connecting (Settings/Bluetooth)"),
+                    stringResource(Res.string.watches_unpair_other_phones),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Spacer(Modifier.height(16.dp))
                 if (scanning) {
                     CoreLinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 } else if (watches.isEmpty()) {
-                    Text(localized("No watches found", "시계를 찾지 못했어요"), modifier = Modifier.padding(vertical = 16.dp))
+                    Text(stringResource(Res.string.watches_no_watches_found), modifier = Modifier.padding(vertical = 16.dp))
                 }
                 LazyColumn {
                     items(watches, key = { it.identifier.asString }) { watch ->
@@ -758,26 +874,23 @@ private fun DiscoveredWatchesDialog(
         },
         confirmButton = {
             if (!scanning) {
-                TextButton(onClick = onScanAgain) { Text(localized("Scan again", "다시 검색")) }
+                TextButton(onClick = onScanAgain) { Text(stringResource(Res.string.watches_scan_again)) }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(localized("Cancel")) }
+            TextButton(onClick = onDismiss) { Text(stringResource(UtilRes.string.cancel)) }
         },
     )
 }
 
-private enum class FabInfo(val title: String, val body: String) {
+private enum class FabInfo(val title: StringResource, val body: StringResource) {
     Watch(
-        title = localized("Add Watch"),
-        body = "Use this for any modern Pebble that connects over Bluetooth Low Energy:\n\n" +
-                "Pebble Time 2, Core 2 Duo, Pebble Round 2 & Pebble 2.",
+        title = Res.string.watches_add_watch,
+        body = Res.string.watches_fab_watch_info,
     ),
     ClassicWatch(
-        title = localized("Add Classic Watch"),
-        body = "Use this for legacy Pebbles that connect over Bluetooth Classic:\n\n" +
-                "Original Pebble, Pebble Steel, Pebble Time, Pebble Time Steel, and " +
-                "Pebble Time Round.",
+        title = Res.string.watches_add_classic_watch,
+        body = Res.string.watches_fab_classic_watch_info,
     ),
 }
 
@@ -786,7 +899,7 @@ private fun FabMenuItemLabel(text: String, onInfoClick: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(text)
         IconButton(onClick = onInfoClick) {
-            Icon(Icons.Outlined.Info, contentDescription = localized("About $text", "$text 정보"))
+            Icon(Icons.Outlined.Info, contentDescription = stringResource(Res.string.watches_about_item, text))
         }
     }
 }
@@ -898,13 +1011,13 @@ fun RingItem(
         supportingContent = {
             val stateText = when {
                 ring is DiscoveredIndexDevice -> when (ring.currentImage) {
-                    IndexImage.Failsafe -> localized("Failsafe mode")
-                    IndexImage.ProductionTest -> localized("Production test mode")
-                    IndexImage.Primary -> localized("Available to pair")
+                    IndexImage.Failsafe -> stringResource(Res.string.watches_ring_failsafe_mode)
+                    IndexImage.ProductionTest -> stringResource(Res.string.watches_ring_production_test_mode)
+                    IndexImage.Primary -> stringResource(Res.string.watches_ring_available_to_pair)
                 }
-                ring is InterviewedIndexDevice && ring.updating -> localized("Updating...")
-                coreConfig.disableRingBluetoothSync -> localized("Bluetooth Sync Disabled")
-                else -> localized("Ready")
+                ring is InterviewedIndexDevice && ring.updating -> stringResource(Res.string.watches_ring_updating)
+                coreConfig.disableRingBluetoothSync -> stringResource(Res.string.watches_ring_bluetooth_sync_disabled)
+                else -> stringResource(Res.string.watches_ring_ready)
             }
             Column {
                 Text(
@@ -919,7 +1032,7 @@ fun RingItem(
                     is PairableIndexDevice -> {
                         when (ring.pairingState) {
                             is IndexPairingState.Error -> Text(
-                                text = localized("Pairing failure"),
+                                text = stringResource(Res.string.watches_ring_pairing_failure),
                                 color = MaterialTheme.colorScheme.error,
                                 fontSize = 14.sp,
                                 modifier = Modifier.padding(vertical = 3.dp),
@@ -935,7 +1048,7 @@ fun RingItem(
                                         strokeWidth = 2.dp,
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text(localized("Pairing..."))
+                                    Text(stringResource(Res.string.watches_ring_pairing))
                                 }
                             }
 
@@ -993,7 +1106,7 @@ fun RingItem(
                                 },
                                 modifier = Modifier.padding(top = 5.dp)
                             ) {
-                                Text(localized("Pair"))
+                                Text(stringResource(Res.string.watches_ring_pair))
                             }
                         }
                     }
@@ -1018,7 +1131,7 @@ fun RingItem(
                             },
                             modifier = Modifier.padding(top = 5.dp)
                         ) {
-                            Text(localized("Restore firmware"))
+                            Text(stringResource(Res.string.watches_ring_restore_firmware))
                         }
                     }
 
@@ -1031,13 +1144,13 @@ fun RingItem(
                     }
 
                     is DiscoveredIndexDevice if ring.currentImage == IndexImage.Failsafe -> {
-                        Text(localized("Restoring - please wait..."))
+                        Text(stringResource(Res.string.watches_ring_restoring))
                     }
                     else -> {}
                 }
                 if (ring is KnownIndexDevice && !companionApproved && !coreConfig.disableRingBluetoothSync) {
                     Text(
-                        text = localized("Limited background access"),
+                        text = stringResource(Res.string.watches_limited_background_access),
                         color = MaterialTheme.colorScheme.error,
                         fontSize = 14.sp,
                         modifier = Modifier.padding(top = 6.dp),
@@ -1053,7 +1166,7 @@ fun RingItem(
                         },
                         modifier = Modifier.padding(top = 5.dp),
                     ) {
-                        Text(localized("Enable background access"))
+                        Text(stringResource(Res.string.watches_enable_background_access))
                     }
                 }
             }
@@ -1069,16 +1182,12 @@ fun RingItem(
         M3Dialog(
             onDismissRequest = { showSyncDisabledDialog = false },
             icon = { Icon(Icons.Default.SwitchAccount, null) },
-            title = { Text("Bluetooth Sync Disabled") },
+            title = { Text(stringResource(Res.string.watches_ring_bluetooth_sync_disabled)) },
             buttons = {
-                TextButton(onClick = { showSyncDisabledDialog = false }) { Text("OK") }
+                TextButton(onClick = { showSyncDisabledDialog = false }) { Text(stringResource(UtilRes.string.ok)) }
             },
         ) {
-            Text(
-                "Bluetooth sync is disabled for this profile, so an Index 01 can't be paired here.\n\n" +
-                        "Switch to your primary profile to pair, or if you're not using multiple profiles " +
-                        "on this phone, turn off \"Disable Bluetooth Sync\" in Index settings."
-            )
+            Text(stringResource(Res.string.watches_ring_sync_disabled_body))
         }
     }
 
@@ -1088,15 +1197,15 @@ fun RingItem(
             onDismissRequest = { showRingAlreadyPairedDialog = false },
             title = {
                 if (platform.isIOS) {
-                    Text(localized("Pairing issue detected"))
+                    Text(stringResource(Res.string.watches_ring_pairing_issue_detected))
                 } else {
-                    Text(localized("Device already paired"))
+                    Text(stringResource(Res.string.watches_ring_device_already_paired))
                 }
             },
             icon = {
                 Icon(
                     imageVector = Icons.Default.Error,
-                    contentDescription = localized("Error"),
+                    contentDescription = stringResource(UtilRes.string.error),
                     tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(40.dp)
                 )
@@ -1106,16 +1215,16 @@ fun RingItem(
                     horizontalAlignment = Alignment.Start,
                 ) {
                     if (platform.isIOS) {
-                        Text(localized("This device is having trouble pairing. Please follow the instructions below to recover it:"))
+                        Text(stringResource(Res.string.watches_ring_ios_trouble_pairing))
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(localized("1. Go to Settings > Bluetooth"))
-                        Text(localized("2. Find e.g. 'Pebble Index ABC' in the list of devices"))
-                        Text(localized("3. If it's there, tap the info icon and choose \"Forget This Device\". If it's not there, continue.", "3. 기기가 있으면 정보 버튼을 누르고 이 기기 지우기를 선택하십시오. 없다면 다음 단계로 넘어가십시오."))
-                        Text(localized("4. Reset the ring by pressing the button in an 'SOS' sequence as shown below."))
+                        Text(stringResource(Res.string.watches_ring_ios_step1))
+                        Text(stringResource(Res.string.watches_ring_ios_step2))
+                        Text(stringResource(Res.string.watches_ring_ios_step3))
+                        Text(stringResource(Res.string.watches_ring_ios_step4))
                     } else {
-                        Text(localized("This device is already paired to another phone."))
+                        Text(stringResource(Res.string.watches_ring_paired_to_other_phone))
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(localized("Please reset the ring by pressing the button in an 'SOS' sequence as shown below, then try pairing again."))
+                        Text(stringResource(Res.string.watches_ring_reset_and_retry))
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     PressPatternDot(
@@ -1123,19 +1232,19 @@ fun RingItem(
                         size = 30.dp,
                         modifier = Modifier.align(Alignment.CenterHorizontally)
                     )
-                    Text(localized("Short (3 times) LONG (1 second, 3 times) short (3 times)"), modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp) )
-                    Text(localized("You'll see the light flash red green blue repeatedly when successful."), modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp) )
+                    Text(stringResource(Res.string.watches_sos_pattern), modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp) )
+                    Text(stringResource(Res.string.watches_sos_success), modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp) )
                     val uriHandler = LocalUriHandler.current
                     TextButton(
                         onClick = { uriHandler.openUri("https://help.repebble.com/en/articles/15724430-hard-resets-how-to-fix-most-problems-on-index-01") },
                         modifier = Modifier.align(Alignment.CenterHorizontally),
                     ) {
-                        Text(localized("Need more help? View detailed instructions"))
+                        Text(stringResource(Res.string.watches_need_more_help))
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showRingAlreadyPairedDialog = false }) { Text(localized("OK")) }
+                TextButton(onClick = { showRingAlreadyPairedDialog = false }) { Text(stringResource(UtilRes.string.ok)) }
             },
         )
     }
@@ -1151,7 +1260,7 @@ private fun RingMenu(ring: KnownIndexDevice) {
 
     Box {
         IconButton(onClick = { showMenu = !showMenu }) {
-            Icon(Icons.Default.MoreVert, contentDescription = localized("More options"))
+            Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.watches_more_options))
         }
         DropdownMenu(
             expanded = showMenu,
@@ -1171,16 +1280,16 @@ private fun RingMenu(ring: KnownIndexDevice) {
     if (showRemoveDialog) {
         AlertDialog(
             onDismissRequest = { showRemoveDialog = false },
-            title = { Text(localized("Remove ${ring.name}?", "${ring.name}을(를) 제거하시겠습니까?")) },
-            text = { Text(localized("Are you sure?")) },
+            title = { Text(stringResource(Res.string.watches_remove_device_title, ring.name)) },
+            text = { Text(stringResource(Res.string.watches_are_you_sure)) },
             confirmButton = {
                 TextButton(onClick = {
                     ring.remove()
                     showRemoveDialog = false
-                }) { Text(localized("Remove")) }
+                }) { Text(stringResource(UtilRes.string.remove)) }
             },
             dismissButton = {
-                TextButton(onClick = { showRemoveDialog = false }) { Text(localized("Cancel")) }
+                TextButton(onClick = { showRemoveDialog = false }) { Text(stringResource(UtilRes.string.cancel)) }
             },
         )
     }
@@ -1212,7 +1321,7 @@ private fun NicknameDialog(watch: KnownPebbleDevice, onDismissRequest: () -> Uni
 
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        title = { Text(localized("Rename")) },
+        title = { Text(stringResource(Res.string.watches_rename)) },
         text = {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1236,7 +1345,7 @@ private fun NicknameDialog(watch: KnownPebbleDevice, onDismissRequest: () -> Uni
                                 textFieldValue = TextFieldValue(watch.name)
                             },
                         ) {
-                            Icon(Icons.Default.Cancel, contentDescription = localized("Remove Nickname"))
+                            Icon(Icons.Default.Cancel, contentDescription = stringResource(Res.string.watches_remove_nickname))
                         }
                     }
                 }
@@ -1250,12 +1359,12 @@ private fun NicknameDialog(watch: KnownPebbleDevice, onDismissRequest: () -> Uni
                 },
                 enabled = nickname != watch.nickname
             ) {
-                Text(localized("Save"))
+                Text(stringResource(UtilRes.string.save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismissRequest) {
-                Text(localized("Back"))
+                Text(stringResource(UtilRes.string.back))
             }
         }
     )
@@ -1306,21 +1415,27 @@ fun PebbleDevice.stateText(
     val installingState = when (firmwareUpdateState) {
         is FirmwareUpdater.FirmwareUpdateStatus.InProgress -> {
             val progress by firmwareUpdateState.progress.collectAsState()
-            localized(" - Updating to PebbleOS ${firmwareUpdateState.update.version.stringVersion} (${(progress * 100).toInt()}%)", " - PebbleOS ${firmwareUpdateState.update.version.stringVersion} 업데이트 중 (${(progress * 100).toInt()}%)")
+            stringResource(Res.string.watches_state_updating_progress, firmwareUpdateState.update.version.stringVersion, (progress * 100).toInt())
         }
 
-        is FirmwareUpdater.FirmwareUpdateStatus.NotInProgress.ErrorStarting -> localized(" - Error starting update: ${firmwareUpdateState.error.message()}", " - 업데이트 시작 오류: ${firmwareUpdateState.error.message()}")
+        is FirmwareUpdater.FirmwareUpdateStatus.NotInProgress.ErrorStarting -> {
+            val error = when (firmwareUpdateState.error) {
+                FirmwareUpdateErrorStarting.ErrorDownloading -> stringResource(Res.string.watches_fw_error_download)
+                FirmwareUpdateErrorStarting.ErrorParsingPbz -> stringResource(Res.string.watches_fw_error_parse)
+            }
+            stringResource(Res.string.watches_state_error_starting, error)
+        }
         is FirmwareUpdater.FirmwareUpdateStatus.NotInProgress.Idle -> when (languagePackInstallState) {
-            is LanguagePackInstallState.Installing -> localized(" - installing language pack: ${languagePackInstallState.language}", " - 언어팩 설치 중: ${languagePackInstallState.language}")
-            is LanguagePackInstallState.Idle -> ""
-            is LanguagePackInstallState.Downloading -> localized(" - downloading language pack: ${languagePackInstallState.language}", " - 언어팩 다운로드 중: ${languagePackInstallState.language}")
+            is LanguagePackInstallState.Installing -> stringResource(Res.string.watches_state_installing_language, languagePackInstallState.language)
+            is LanguagePackInstallState.Idle -> null
+            is LanguagePackInstallState.Downloading -> stringResource(Res.string.watches_state_downloading_language, languagePackInstallState.language)
         }
         is FirmwareUpdater.FirmwareUpdateStatus.WaitingForReboot -> if (firmwareUpdateState.viaPrf) {
-            localized(" - Rebooting watch into recovery to install ${firmwareUpdateState.update.version.stringVersion}", " - ${firmwareUpdateState.update.version.stringVersion} 설치를 위해 복구 모드로 다시 시작하는 중")
+            stringResource(Res.string.watches_state_rebooting_recovery_install, firmwareUpdateState.update.version.stringVersion)
         } else {
-            localized(" - Rebooting watch to finish update to ${firmwareUpdateState.update.version.stringVersion}", " - ${firmwareUpdateState.update.version.stringVersion} 업데이트를 마치고 다시 시작하는 중")
+            stringResource(Res.string.watches_state_rebooting_finish, firmwareUpdateState.update.version.stringVersion)
         }
-        is FirmwareUpdater.FirmwareUpdateStatus.WaitingToStart -> localized(" - Updating to PebbleOS ${firmwareUpdateState.update.version.stringVersion}", " - PebbleOS ${firmwareUpdateState.update.version.stringVersion} 업데이트 중")
+        is FirmwareUpdater.FirmwareUpdateStatus.WaitingToStart -> stringResource(Res.string.watches_state_updating, firmwareUpdateState.update.version.stringVersion)
     }
     val reversePpogState = when {
         !coreConfig.showWatchConnectionDebugInfo -> ""
@@ -1328,32 +1443,32 @@ fun PebbleDevice.stateText(
         else -> ""
     }
     val stateText = when (this) {
-        is ConnectedPebbleDevice -> localized("Connected$reversePpogState$installingState", "연결됨$reversePpogState$installingState")
-        is ConnectedPebbleDeviceInRecovery -> localized("Connected (Factory)$reversePpogState$installingState", "연결됨(복구 모드)$reversePpogState$installingState")
+        is ConnectedPebbleDevice -> withDetail(stringResource(Res.string.watches_state_connected) + reversePpogState, installingState)
+        is ConnectedPebbleDeviceInRecovery -> withDetail(stringResource(Res.string.watches_state_connected_factory) + reversePpogState, installingState)
         is ConnectingPebbleDevice -> {
             val reboot = rebootingForFirmwareUpdate
             val connectingState =
                 when {
                 reboot != null -> {
-                    val rebooting = if (reboot.viaPrf) {
-                        localized("Rebooting into recovery to update", "업데이트를 위해 복구 모드로 다시 시작")
-                    } else {
-                        localized("Rebooting after update", "업데이트 후 다시 시작")
-                    }
-                    "$rebooting - ${if (negotiating) localized("Negotiating") else localized("Waiting", "대기 중")}"
+                    val rebooting = if (reboot.viaPrf) stringResource(Res.string.watches_state_rebooting_recovery_update) else stringResource(Res.string.watches_state_rebooting_after_update)
+                    withDetail(rebooting, if (negotiating) stringResource(Res.string.watches_state_negotiating) else stringResource(Res.string.watches_state_waiting))
                 }
 
-                negotiating -> localized("Negotiating")
-                else -> localized("Connecting")
+                negotiating -> stringResource(Res.string.watches_state_negotiating)
+                else -> stringResource(Res.string.watches_state_connecting)
             }
             "$connectingState$reversePpogState"
         }
 
-        is KnownPebbleDevice, is DiscoveredPebbleDevice -> localized("Disconnected")
-        is DisconnectingPebbleDevice -> localized("Disconnecting")
+        is KnownPebbleDevice, is DiscoveredPebbleDevice -> stringResource(Res.string.watches_state_disconnected)
+        is DisconnectingPebbleDevice -> stringResource(Res.string.watches_state_disconnecting)
     }
     return stateText
 }
+
+@Composable
+private fun withDetail(state: String, detail: String?): String =
+    if (detail == null) state else stringResource(Res.string.watches_state_detail, state, detail)
 
 private fun PebbleDevice.reversePpogVersion(): ReversePpogVersion? =
     when (this) {
@@ -1373,6 +1488,8 @@ expect fun postTestNotification(appContext: AppContext)
 expect fun openSystemBluetoothSettings(appContext: AppContext)
 
 expect fun ImageBitmap.toPngBytes(): ByteArray
+
+expect fun PebbleBitmap.toImageBitmap(): ImageBitmap
 
 @Composable
 fun WatchItem(
@@ -1416,7 +1533,7 @@ fun WatchMenu(watch: PebbleDevice, navBarNav: NavBarNav) {
 
     Box {
         IconButton(onClick = { showMenu = !showMenu }) {
-            Icon(Icons.Default.MoreVert, contentDescription = localized("More options"))
+            Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.watches_more_options))
         }
         DropdownMenu(
             expanded = showMenu,
@@ -1462,7 +1579,7 @@ fun WatchMenu(watch: PebbleDevice, navBarNav: NavBarNav) {
                     )
 
                     DropdownMenuItem(
-                        text = { Text(localized("Checking for updates...")) },
+                        text = { Text(stringResource(Res.string.watches_checking_updates)) },
                         leadingIcon = {
                             Icon(
                                 Icons.Outlined.Autorenew,
@@ -1475,7 +1592,7 @@ fun WatchMenu(watch: PebbleDevice, navBarNav: NavBarNav) {
                     )
                 } else {
                     DropdownMenuItem(
-                        text = { Text(localized("Check for Updates")) },
+                        text = { Text(stringResource(Res.string.watches_check_updates)) },
                         leadingIcon = {
                             Icon(Icons.Outlined.Autorenew, contentDescription = null)
                         },
@@ -1505,8 +1622,8 @@ fun WatchMenu(watch: PebbleDevice, navBarNav: NavBarNav) {
                 val languagePackRepository: LanguagePackRepository = koinInject()
                 val languagePackInstalled = watch.languagePackInstalled(languagePackRepository)
                 val languageText = when  {
-                    languagePackInstalled.isNullOrBlank() -> "Language"
-                    else -> "Language: $languagePackInstalled"
+                    languagePackInstalled.isNullOrBlank() -> stringResource(Res.string.watches_language)
+                    else -> stringResource(Res.string.watches_language_installed, languagePackInstalled)
                 }
                 DropdownMenuItem(
                     text = { Text(languageText) },
@@ -1523,7 +1640,7 @@ fun WatchMenu(watch: PebbleDevice, navBarNav: NavBarNav) {
                 )
 
                 DropdownMenuItem(
-                    text = { Text(localized("Screenshot")) },
+                    text = { Text(stringResource(Res.string.watches_screenshot)) },
                     leadingIcon = {
                         Icon(
                             Icons.Outlined.Image,
@@ -1538,7 +1655,7 @@ fun WatchMenu(watch: PebbleDevice, navBarNav: NavBarNav) {
 
                 if (watch.watchInfo.platform.isCoreDevice()) {
                     DropdownMenuItem(
-                        text = { Text(localized("Battery Life")) },
+                        text = { Text(stringResource(Res.string.watches_battery_life)) },
                         leadingIcon = {
                             Icon(
                                 Icons.Default.BatteryFull,
@@ -1556,7 +1673,7 @@ fun WatchMenu(watch: PebbleDevice, navBarNav: NavBarNav) {
 
             if (watch is KnownPebbleDevice) {
                 DropdownMenuItem(
-                    text = { Text(localized("Rename")) },
+                    text = { Text(stringResource(Res.string.watches_rename)) },
                     leadingIcon = {
                         Icon(
                             Icons.Outlined.DriveFileRenameOutline,
@@ -1570,7 +1687,7 @@ fun WatchMenu(watch: PebbleDevice, navBarNav: NavBarNav) {
                 )
 
                 DropdownMenuItem(
-                    text = { Text(localized("Remove")) },
+                    text = { Text(stringResource(UtilRes.string.remove)) },
                     leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
                     onClick = {
                         showMenu = false
@@ -1589,7 +1706,7 @@ fun WatchMenu(watch: PebbleDevice, navBarNav: NavBarNav) {
                 val active by watch.devConnectionActive.collectAsState()
                 val canUseDevConnection = user?.isAnonymousUser == false || config.watchConfig.lanDevConnection
                 DropdownMenuItem(
-                    text = { Text(localized("Dev Connection")) },
+                    text = { Text(stringResource(Res.string.watches_dev_connection)) },
                     leadingIcon = { Icon(Icons.Outlined.DeveloperBoard, contentDescription = null) },
                     trailingIcon = { Switch(
                         checked = active,
@@ -1610,7 +1727,7 @@ fun WatchMenu(watch: PebbleDevice, navBarNav: NavBarNav) {
                 val error by watch.devConnectionError.collectAsState()
                 if (!active && error != null) {
                     Text(
-                        text = localized("Dev connection failed: $error", "개발자 연결 실패: $error"),
+                        text = stringResource(Res.string.watches_dev_connection_failed, error.toString()),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
@@ -1651,7 +1768,7 @@ fun WatchMenu(watch: PebbleDevice, navBarNav: NavBarNav) {
                                 .fillMaxWidth()
                         ) {
                             Text(
-                                text = localized("Connected to CloudPebble"),
+                                text = stringResource(Res.string.watches_connected_cloudpebble),
                                 style = MaterialTheme.typography.labelMedium,
                             )
                         }
@@ -1807,7 +1924,7 @@ fun WatchMenu(watch: PebbleDevice, navBarNav: NavBarNav) {
                         .fillMaxWidth()
                 ) {
                     Text(
-                        text = localized("Serial: $serial", "일련번호: $serial"),
+                        text = stringResource(Res.string.watches_serial, serial),
                         style = MaterialTheme.typography.labelMedium,
                     )
                 }
@@ -1928,19 +2045,19 @@ fun WatchMenu(watch: PebbleDevice, navBarNav: NavBarNav) {
     if (showForgetDialog && watch is KnownPebbleDevice) {
         AlertDialog(
             onDismissRequest = { showForgetDialog = false },
-            title = { Text(localized("Remove ${watch.displayName()}?", "${watch.displayName()}을(를) 제거하시겠습니까?")) },
-            text = { Text(localized("Are you sure?")) },
+            title = { Text(stringResource(Res.string.watches_remove_device_title, watch.displayName())) },
+            text = { Text(stringResource(Res.string.watches_are_you_sure)) },
             confirmButton = {
                 TextButton(onClick = {
                     logger.d { "forget: ${watch.identifier}" }
                     watch.forget()
                     showForgetDialog = false
-                }) { Text(localized("Remove")) }
+                }) { Text(stringResource(UtilRes.string.remove)) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     showForgetDialog = false
-                }) { Text(localized("Cancel")) }
+                }) { Text(stringResource(UtilRes.string.cancel)) }
             }
         )
     }
@@ -2018,7 +2135,7 @@ private fun NotificationDialog(
                         timestamp = Clock.System.now(),
                         parentId = Uuid.NIL,
                     ) {
-                        layout = TimelineItem.Layout.GenericNotification
+                        layout = TimelineItemLayout.GenericNotification
                         attributes {
                             title { content.title }
                             body { content.body }
@@ -2026,7 +2143,7 @@ private fun NotificationDialog(
                             content.color?.let { backgroundColor { it.toPebbleColor() } }
                         }
                         actions {
-                            action(TimelineItem.Action.Type.Generic) {
+                            action(TimelineActionType.Generic) {
                                 attributes {
                                     title { localized("Test") }
                                 }
@@ -2050,7 +2167,7 @@ private fun NotificationDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(localized("Cancel"))
+                Text(stringResource(UtilRes.string.cancel))
             }
         }
     )
@@ -2065,7 +2182,7 @@ fun ScreenshotDialog(watch: ConnectedPebble.Screenshot, onDismissRequest: () -> 
 
     suspend fun takeScreenshot() {
         screenshot = null
-        screenshot = watch.takeScreenshot()
+        screenshot = watch.takeScreenshot()?.toImageBitmap()
         logger.v { "screenshot = $screenshot" }
     }
 
@@ -2075,7 +2192,7 @@ fun ScreenshotDialog(watch: ConnectedPebble.Screenshot, onDismissRequest: () -> 
 
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        title = { Text(localized("Screenshot")) },
+        title = { Text(stringResource(Res.string.watches_screenshot)) },
         text = {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -2100,7 +2217,7 @@ fun ScreenshotDialog(watch: ConnectedPebble.Screenshot, onDismissRequest: () -> 
                         val width = height / screenshot.height * screenshot.width
                         Image(
                             bitmap = screenshot,
-                            contentDescription = localized("Screenshot"),
+                            contentDescription = stringResource(Res.string.watches_screenshot),
                             modifier = Modifier.height(height).width(width),
                         )
                     }
@@ -2110,7 +2227,7 @@ fun ScreenshotDialog(watch: ConnectedPebble.Screenshot, onDismissRequest: () -> 
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         PebbleElevatedButton(
-                            text = localized("Bug Report"),
+                            text = stringResource(Res.string.watches_bug_report),
                             onClick = {
                                 nextBugReportContext.nextContext = null
                                 scope.launch {
@@ -2139,7 +2256,7 @@ fun ScreenshotDialog(watch: ConnectedPebble.Screenshot, onDismissRequest: () -> 
 
                         val platformShareLauncher = koinInject<PlatformShareLauncher>()
                         PebbleElevatedButton(
-                            text = localized("Share"),
+                            text = stringResource(Res.string.watches_share),
                             onClick = {
                                 platformShareLauncher.shareImage(
                                     screenshot,
@@ -2156,7 +2273,7 @@ fun ScreenshotDialog(watch: ConnectedPebble.Screenshot, onDismissRequest: () -> 
         },
         confirmButton = {
             TextButton(onClick = onDismissRequest) {
-                Text(localized("Back"))
+                Text(stringResource(UtilRes.string.back))
             }
         },
     )
@@ -2168,10 +2285,10 @@ private fun WatchColorIndicator(color: WatchColor?) {
     val round = color?.platform == WatchType.CHALK || color?.platform == WatchType.GABBRO
     val shape = if (round) CircleShape else RoundedCornerShape(6.dp)
     val modifier = if (round) Modifier.size(16.dp) else Modifier.size(width = 13.dp, height = 17.dp)
-    val accent = color?.accentColor
+    val accent = color?.accentColor?.let { Color(it) }
     Box(
         modifier
-            .background(color?.color ?: MaterialTheme.colorScheme.surfaceVariant, shape)
+            .background(color?.color?.let { Color(it) } ?: MaterialTheme.colorScheme.surfaceVariant, shape)
             .border(
                 if (accent != null) 2.5.dp else 1.dp,
                 accent ?: MaterialTheme.colorScheme.outline,
@@ -2252,7 +2369,7 @@ fun WatchDetails(
             if (devConnectionActive) {
                 Icon(
                     imageVector = Icons.Outlined.DeveloperBoard,
-                    contentDescription = localized("Developer connection active"),
+                    contentDescription = stringResource(Res.string.watches_dev_connection_active),
                     modifier = Modifier.size(18.dp).padding(end = 5.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2276,7 +2393,7 @@ fun WatchDetails(
                 ) {
                     Icon(
                         imageVector = batteryLevel.batteryIcon(),
-                        contentDescription = localized("Battery"),
+                        contentDescription = stringResource(Res.string.watches_battery),
                         modifier = Modifier.size(18.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -2304,7 +2421,7 @@ fun WatchDetails(
         if (showFirmwareUpdateConfirmDialog) {
             AlertDialog(
                 onDismissRequest = { showFirmwareUpdateConfirmDialog = false },
-                title = { Text(localized("Install PebbleOS ${firmwareUpdateAvailable.version.stringVersion}", "PebbleOS ${firmwareUpdateAvailable.version.stringVersion} 설치")) },
+                title = { Text(stringResource(Res.string.watches_install_pebbleos, firmwareUpdateAvailable.version.stringVersion)) },
                 text = {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
                         FirmwareReleaseNotes(firmwareUpdateAvailable.notes)
@@ -2314,20 +2431,20 @@ fun WatchDetails(
                     TextButton(onClick = {
                         showFirmwareUpdateConfirmDialog = false
                         firmwareUpdater.updateFirmware(firmwareUpdateAvailable, FirmwareUpdateTrigger.Ui)
-                    }) { Text(localized("Install")) }
+                    }) { Text(stringResource(UtilRes.string.install)) }
                 },
-                dismissButton = { TextButton(onClick = { showFirmwareUpdateConfirmDialog = false }) { Text(localized("Cancel")) } }
+                dismissButton = { TextButton(onClick = { showFirmwareUpdateConfirmDialog = false }) { Text(stringResource(UtilRes.string.cancel)) } }
             )
         }
         PebbleElevatedButton(
-            text = localized("Update PebbleOS"),
+            text = stringResource(Res.string.watches_update_pebbleos),
             onClick = {
                 logger.d { "Starting firmware update from watches screen" }
                 showFirmwareUpdateConfirmDialog = true
             },
             enabled = bluetoothState.enabled(),
             icon = Icons.Default.SystemUpdateAlt,
-            contentDescription = localized("Update PebbleOS"),
+            contentDescription = stringResource(Res.string.watches_update_pebbleos),
             primaryColor = true,
             modifier = Modifier.padding(vertical = 5.dp),
         )
@@ -2352,7 +2469,7 @@ fun WatchDetails(
     if (watch is KnownPebbleDevice && !companionApproved && !coreConfig.disableCompanionDeviceManager) {
         val uiContext = rememberUiContext()
         PebbleElevatedButton(
-            text = localized("Enable background access"),
+            text = stringResource(Res.string.watches_enable_background_access),
             onClick = {
                 if (uiContext == null) return@PebbleElevatedButton
                 scope.launch {
@@ -2377,46 +2494,36 @@ fun WatchDetails(
         ConnectionFailureGuidanceButton(
             appContext = appContext,
             pebbleFeatures = pebbleFeatures,
-            buttonText = localized("Error Pairing"),
-            dialogTitle = localized("Error Pairing"),
-            dialogText = localized("Please go to system bluetooth settings, and unpair this device."),
+            buttonText = stringResource(Res.string.watches_error_pairing),
+            dialogTitle = stringResource(Res.string.watches_error_pairing),
+            dialogText = stringResource(Res.string.watches_error_pairing_body),
         )
     }
     if (watch !is CommonConnectedDevice && failureInfo?.reason == ConnectionFailureReason.ClassicConnectionFailed && failureInfo.times >= 5) {
         ConnectionFailureGuidanceButton(
             appContext = appContext,
             pebbleFeatures = pebbleFeatures,
-            buttonText = localized("Connection failing"),
-            dialogTitle = localized("Can't connect to watch"),
-            dialogText = localized("Make sure your watch is powered on and nearby. ") +
-                    localized("If it still won't connect, open Bluetooth settings, ") +
-                    "remove (\"Forget\") this watch, and also unpair the phone " +
-                    "in watch settings (Settings > Bluetooth), then accept the new pairing request.",
+            buttonText = stringResource(Res.string.watches_connection_failing),
+            dialogTitle = stringResource(Res.string.watches_cant_connect_title),
+            dialogText = stringResource(Res.string.watches_cant_connect_body),
         )
     }
     if (watch !is CommonConnectedDevice && failureInfo?.reason == ConnectionFailureReason.PeripheralNotFound && failureInfo.times >= PERIPHERAL_NOT_FOUND_MAX_ATTEMPTS) {
         ConnectionFailureGuidanceButton(
             appContext = appContext,
             pebbleFeatures = pebbleFeatures,
-            buttonText = localized("Can't find watch", "시계를 찾을 수 없음"),
-            dialogTitle = localized("Can't find watch", "시계를 찾을 수 없음"),
-            dialogText = localized(
-                "Your phone can't find this watch. Forget it in this app, remove (\"Forget\") it " +
-                    "in your phone's Bluetooth settings, then pair it again.",
-                "휴대폰에서 이 시계를 찾을 수 없어요. 이 앱에서 시계를 지우고 휴대폰의 Bluetooth 설정에서도 " +
-                    "시계를 삭제한 다음 다시 페어링하세요.",
-            ),
+            buttonText = stringResource(Res.string.watches_cant_find_watch),
+            dialogTitle = stringResource(Res.string.watches_cant_find_watch),
+            dialogText = stringResource(Res.string.watches_cant_find_watch_body),
         )
     }
     if (watch !is CommonConnectedDevice && failureInfo?.reason == ConnectionFailureReason.MalformedConnectivityStatus) {
         ConnectionFailureGuidanceButton(
             appContext = appContext,
             pebbleFeatures = pebbleFeatures,
-            buttonText = localized("Error Connecting - Restart Your Watch"),
-            dialogTitle = localized("Restart your watch"),
-            dialogText = localized("Your watch needs to be restarted before it can connect. ") +
-                    localized("Press and hold the back button (top-left) for about 15 seconds ") +
-                    localized("until the watch restarts, then try connecting again."),
+            buttonText = stringResource(Res.string.watches_error_restart_button),
+            dialogTitle = stringResource(Res.string.watches_restart_title),
+            dialogText = stringResource(Res.string.watches_restart_body),
             showBluetoothSettingsLink = false,
         )
     }
@@ -2424,7 +2531,7 @@ fun WatchDetails(
         Box(modifier = Modifier.weight(1f)) {
             if (watch is ActiveDevice) {
                 PebbleElevatedButton(
-                    text = localized("Disconnect"),
+                    text = stringResource(UtilRes.string.disconnect),
                     onClick = { watch.disconnect() },
                     enabled = bluetoothState.enabled() && !firmwareUpdateInProgress,
                     primaryColor = false,
@@ -2434,7 +2541,7 @@ fun WatchDetails(
                 val uiContext = rememberUiContext()
                 if (uiContext != null) {
                     PebbleElevatedButton(
-                        text = localized("Connect"),
+                        text = stringResource(UtilRes.string.connect),
                         onClick = {
                             scope.launch {
                                 companionDevice.registerDevice(watch.identifier, uiContext)
@@ -2473,13 +2580,13 @@ private fun ConnectionFailureGuidanceButton(
                     TextButton(onClick = {
                         openSystemBluetoothSettings(appContext)
                         showDialog = false
-                    }) { Text(localized("Open Bluetooth settings")) }
+                    }) { Text(stringResource(Res.string.watches_open_bt_settings)) }
                 } else {
-                    TextButton(onClick = { showDialog = false }) { Text(localized("OK")) }
+                    TextButton(onClick = { showDialog = false }) { Text(stringResource(UtilRes.string.ok)) }
                 }
             },
             dismissButton = if (canDeepLink) {
-                { TextButton(onClick = { showDialog = false }) { Text(localized("Cancel")) } }
+                { TextButton(onClick = { showDialog = false }) { Text(stringResource(UtilRes.string.cancel)) } }
             } else null,
         )
     }

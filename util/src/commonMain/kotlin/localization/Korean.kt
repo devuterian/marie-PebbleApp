@@ -27,6 +27,17 @@ internal fun clockTimeForLanguage(hour: Int, minute: Int, language: String): Str
     return if (language == "ko") "$meridiem $clock" else "$clock $meridiem"
 }
 
+internal fun hourForLanguage(hour: Int, language: String): String {
+    val normalizedHour = ((hour % 24) + 24) % 24
+    val hour12 = if (normalizedHour % 12 == 0) 12 else normalizedHour % 12
+    val isMorning = normalizedHour < 12
+    return if (language == "ko") {
+        "${if (isMorning) "오전" else "오후"} ${hour12}시"
+    } else {
+        "$hour12 ${if (isMorning) "AM" else "PM"}"
+    }
+}
+
 internal fun translateUi(english: String, language: String): String = if (language == "ko") korean[english] ?: english else english
 
 private val korean = mapOf(

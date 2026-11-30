@@ -33,6 +33,16 @@ import coredevices.ui.PebbleElevatedButton
 import io.rebble.libpebblecommon.packets.blobdb.TimelineIcon
 import io.rebble.libpebblecommon.packets.blobdb.TimelineIcon.Companion.key
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import coreapp.pebble.generated.resources.Res
+import coreapp.pebble.generated.resources.icon_picker_search
+import coreapp.pebble.generated.resources.icon_picker_icon
+import coreapp.pebble.generated.resources.icon_picker_default
+import coreapp.pebble.generated.resources.icon_picker_select_icon
+import coreapp.util.generated.resources.Res as UtilRes
+import coreapp.util.generated.resources.cancel
+import coreapp.util.generated.resources.none
+import coreapp.util.generated.resources.select
+import org.jetbrains.compose.resources.stringResource
 
 private val logger = Logger.withTag("Icons")
 
@@ -51,7 +61,7 @@ fun IconPickerDialog(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    label = { Text(localized("Search Icons")) },
+                    label = { Text(stringResource(Res.string.icon_picker_search)) },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                     singleLine = true
                 )
@@ -81,7 +91,7 @@ fun IconPickerDialog(
                             onDismissWithoutResult()
                         },
                         content = {
-                            Text(localized("Cancel"))
+                            Text(stringResource(UtilRes.string.cancel))
                         },
                         modifier = Modifier.weight(1f),
                     )
@@ -90,7 +100,7 @@ fun IconPickerDialog(
                             onIconSelected(null)
                         },
                         content = {
-                            Text(localized("None"))
+                            Text(stringResource(UtilRes.string.none))
                         },
                         modifier = Modifier.weight(1f),
                     )
@@ -129,24 +139,24 @@ fun SelectIconOrNone(
     }
     ListItem(
         headlineContent = {
-            Text(localized("Icon"))
+            Text(stringResource(Res.string.icon_picker_icon))
         },
         supportingContent = {
             Column {
                 currentIcon?.let { icon ->
                     IconImage(icon, modifier = Modifier.size(45.dp))
                 }
-                Text(currentIcon?.name ?: localized("Default"))
+                Text(currentIcon?.name ?: stringResource(Res.string.icon_picker_default))
             }
         },
         trailingContent = {
             PebbleElevatedButton(
-                text = localized("Select"),
+                text = stringResource(UtilRes.string.select),
                 onClick = {
                     showIconChooser = true
                 },
                 icon = Icons.Default.AppShortcut,
-                contentDescription = localized("Select icon"),
+                contentDescription = stringResource(Res.string.icon_picker_select_icon),
                 primaryColor = true,
                 modifier = Modifier.padding(8.dp),
             )

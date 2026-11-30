@@ -2,6 +2,10 @@ package coredevices.ring.external.indexwebhook
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import coreapp.ring.generated.resources.Res
+import coreapp.ring.generated.resources.webhook_vm_remove_failed
+import coreapp.ring.generated.resources.webhook_vm_save_failed
+import org.jetbrains.compose.resources.getString
 import coredevices.ring.service.button.RingGesture
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -121,7 +125,7 @@ class IndexWebhookSettingsViewModel(
                 webhookPreferences.clear(gesture)
                 if (_gesture.value == gesture) closeDialog()
             } catch (_: Exception) {
-                _testState.value = WebhookTestState.Done(false, "Could not remove webhook")
+                _testState.value = WebhookTestState.Done(false, getString(Res.string.webhook_vm_remove_failed))
             }
         }
     }
@@ -180,7 +184,7 @@ class IndexWebhookSettingsViewModel(
         val url = _urlInput.value.trim().ifBlank { null } ?: return
         if (_signingSecretLoading.value) return
         val signRequests = _signRequestsInput.value
-        val signingSecret = _signingSecretInput.value.takeIf { signRequests }
+        val signingSecret = _signingSecretInput.value.trim().takeIf { signRequests }
         if (signRequests && signingSecret.isNullOrBlank()) return
         _testState.value = WebhookTestState.Sending
         viewModelScope.launch {
@@ -214,7 +218,7 @@ class IndexWebhookSettingsViewModel(
         val url = _urlInput.value.trim().ifBlank { null }
         if (_signingSecretLoading.value || _saving.value) return
         val signRequests = _signRequestsInput.value
-        val signingSecret = _signingSecretInput.value
+        val signingSecret = _signingSecretInput.value.trim()
         if (signRequests && signingSecret.isBlank()) return
         val payloadMode = _payloadModeInput.value
         val clickPayload = _clickPayloadInput.value.trim()
@@ -247,7 +251,7 @@ class IndexWebhookSettingsViewModel(
                 }
                 if (_gesture.value == gesture) closeDialog()
             } catch (_: Exception) {
-                _testState.value = WebhookTestState.Done(false, "Could not save webhook")
+                _testState.value = WebhookTestState.Done(false, getString(Res.string.webhook_vm_save_failed))
             } finally {
                 _saving.value = false
             }

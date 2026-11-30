@@ -73,6 +73,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import coredevices.pebble.rememberLibPebble
@@ -99,27 +100,111 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
-import localization.isKoreanUi
-import localization.localized
+import coreapp.pebble.generated.resources.Res
+import coreapp.pebble.generated.resources.install_review_allow_all
+import coreapp.pebble.generated.resources.install_review_allow_all_required
+import coreapp.pebble.generated.resources.install_review_allowed_automatically_count
+import coreapp.pebble.generated.resources.install_review_automatic_cant_send_data
+import coreapp.pebble.generated.resources.install_review_automatic_settings_allow
+import coreapp.pebble.generated.resources.install_review_it_wants_to
+import coreapp.pebble.generated.resources.install_review_optional_subtitle
+import coreapp.pebble.generated.resources.install_review_replace
+import coreapp.pebble.generated.resources.install_review_replace_message
+import coreapp.pebble.generated.resources.install_review_replace_title
+import coreapp.pebble.generated.resources.install_review_title
+import coreapp.pebble.generated.resources.plugin_collapse
+import coreapp.pebble.generated.resources.plugin_expand
+import coreapp.pebble.generated.resources.plugin_permission_allow
+import coreapp.pebble.generated.resources.plugin_permission_allowed_automatically
+import coreapp.pebble.generated.resources.plugin_permission_allowed_automatically_used
+import coreapp.pebble.generated.resources.plugin_permission_an_app
+import coreapp.pebble.generated.resources.plugin_permission_deny
+import coreapp.pebble.generated.resources.plugin_permission_exfiltrating
+import coreapp.pebble.generated.resources.plugin_permission_exfiltrating_global_internet
+import coreapp.pebble.generated.resources.plugin_permission_exfiltrating_limited
+import coreapp.pebble.generated.resources.plugin_permission_exfiltrating_pebblekit
+import coreapp.pebble.generated.resources.plugin_permission_health_not_enforced
+import coreapp.pebble.generated.resources.plugin_permission_health_not_enforced_explanation
+import coreapp.pebble.generated.resources.plugin_permission_label_beeper_messages
+import coreapp.pebble.generated.resources.plugin_permission_label_calendar
+import coreapp.pebble.generated.resources.plugin_permission_label_contacts
+import coreapp.pebble.generated.resources.plugin_permission_label_control_music
+import coreapp.pebble.generated.resources.plugin_permission_label_find_my_phone
+import coreapp.pebble.generated.resources.plugin_permission_label_global_internet
+import coreapp.pebble.generated.resources.plugin_permission_label_health
+import coreapp.pebble.generated.resources.plugin_permission_label_index_alarms
+import coreapp.pebble.generated.resources.plugin_permission_label_index_notes
+import coreapp.pebble.generated.resources.plugin_permission_label_index_reminders
+import coreapp.pebble.generated.resources.plugin_permission_label_internet
+import coreapp.pebble.generated.resources.plugin_permission_label_internet_domain
+import coreapp.pebble.generated.resources.plugin_permission_label_launch_apps
+import coreapp.pebble.generated.resources.plugin_permission_label_legacy_pebblekit
+import coreapp.pebble.generated.resources.plugin_permission_label_local_network
+import coreapp.pebble.generated.resources.plugin_permission_label_location
+import coreapp.pebble.generated.resources.plugin_permission_label_notifications
+import coreapp.pebble.generated.resources.plugin_permission_label_notifications_from
+import coreapp.pebble.generated.resources.plugin_permission_label_pebblekit_2
+import coreapp.pebble.generated.resources.plugin_permission_label_plugin_defined
+import coreapp.pebble.generated.resources.plugin_permission_label_read_apps
+import coreapp.pebble.generated.resources.plugin_permission_label_read_files
+import coreapp.pebble.generated.resources.plugin_permission_label_read_files_scope
+import coreapp.pebble.generated.resources.plugin_permission_label_read_music
+import coreapp.pebble.generated.resources.plugin_permission_label_read_watch_settings
+import coreapp.pebble.generated.resources.plugin_permission_label_show_notifications
+import coreapp.pebble.generated.resources.plugin_permission_label_timeline
+import coreapp.pebble.generated.resources.plugin_permission_label_watch_microphone
+import coreapp.pebble.generated.resources.plugin_permission_label_write_files
+import coreapp.pebble.generated.resources.plugin_permission_label_write_files_scope
+import coreapp.pebble.generated.resources.plugin_permission_label_write_watch_settings
+import coreapp.pebble.generated.resources.plugin_permission_list_and
+import coreapp.pebble.generated.resources.plugin_permission_not_used_yet
+import coreapp.pebble.generated.resources.plugin_permission_optional
+import coreapp.pebble.generated.resources.plugin_permission_request
+import coreapp.pebble.generated.resources.plugin_permission_required
+import coreapp.pebble.generated.resources.plugin_permission_review
+import coreapp.pebble.generated.resources.plugin_permission_sensitive
+import coreapp.pebble.generated.resources.plugin_permission_sensitive_explanation
+import coreapp.pebble.generated.resources.plugin_permission_used
+import coreapp.pebble.generated.resources.plugin_permission_why
+import coreapp.pebble.generated.resources.plugin_permission_why_title
+import coreapp.pebble.generated.resources.plugin_permissions_legacy_access_health
+import coreapp.pebble.generated.resources.plugin_permissions_legacy_access_internet
+import coreapp.pebble.generated.resources.plugin_permissions_legacy_access_location
+import coreapp.pebble.generated.resources.plugin_permissions_legacy_access_notifications
+import coreapp.pebble.generated.resources.plugin_permissions_legacy_access_phone_apps
+import coreapp.pebble.generated.resources.plugin_permissions_legacy_access_timeline
+import coreapp.pebble.generated.resources.plugin_permissions_legacy_asks
+import coreapp.pebble.generated.resources.plugin_permissions_legacy_explanation
+import coreapp.pebble.generated.resources.plugin_permissions_legacy_has_access
+import coreapp.pebble.generated.resources.plugin_permissions_none
+import coreapp.pebble.generated.resources.plugin_permissions_not_installed
+import coreapp.pebble.generated.resources.plugin_permissions_title
+import coreapp.pebble.generated.resources.plugin_permissions_title_legacy
+import coreapp.util.generated.resources.Res as UtilRes
+import coreapp.util.generated.resources.cancel
+import coreapp.util.generated.resources.install
+import coreapp.util.generated.resources.ok
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.StringResource
 
 @Composable
 fun ReplaceAppDialog(replaced: ReplacedApp, onAnswer: (replace: Boolean) -> Unit) {
     AlertDialog(
         onDismissRequest = { onAnswer(false) },
-        title = { Text(localized("Replace ${replaced.title}?", "${replaced.title} 앱을 바꿀까요?")) },
+        title = { Text(stringResource(Res.string.install_review_replace_title, replaced.title)) },
         text = {
             Text(
-                localized(
-"${replaced.title} is installed from ${replaced.installedFrom}. This copy is from " +
-                    "${replaced.newFrom}, and may not be from the same developer.\n\n" +
-                    "Replacing it erases everything the installed app has stored, including its settings, " +
-                    "sign-ins and permissions, on this phone and on connected watches.",
-"${replaced.title} 앱은 ${replaced.installedFrom}에서 설치했어요. 이 사본은 ${replaced.newFrom}에서 받은 것이라 같은 개발자가 만든 게 아닐 수도 있어요.\n\n바꾸면 설치된 앱이 저장한 설정, 로그인 정보, 권한 등 모든 데이터가 이 휴대폰과 연결된 시계에서 지워져요.",
-)
+                stringResource(
+                    Res.string.install_review_replace_message,
+                    replaced.title,
+                    replaced.installedFrom,
+                    replaced.newFrom,
+                )
             )
         },
-        confirmButton = { TextButton(onClick = { onAnswer(true) }) { Text(localized("Replace", "바꾸기")) } },
-        dismissButton = { TextButton(onClick = { onAnswer(false) }) { Text(localized("Cancel", "취소")) } },
+        confirmButton = { TextButton(onClick = { onAnswer(true) }) { Text(stringResource(Res.string.install_review_replace)) } },
+        dismissButton = { TextButton(onClick = { onAnswer(false) }) { Text(stringResource(UtilRes.string.cancel)) } },
     )
 }
 
@@ -137,7 +222,7 @@ fun InstallReviewDialog(review: InstallReview, onAnswer: (Map<String, Boolean>?)
         // The default width leaves a permission row too little room.
         properties = DialogProperties(usePlatformDefaultWidth = false),
         modifier = Modifier.padding(horizontal = 16.dp),
-        title = { Text(localized("Install ${review.appName}?", "${review.appName} 앱을 설치할까요?")) },
+        title = { Text(stringResource(Res.string.install_review_title, review.appName)) },
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -178,16 +263,21 @@ fun InstallReviewDialog(review: InstallReview, onAnswer: (Map<String, Boolean>?)
                 if (review.describesRequired) {
                     val (required, optional) = toReview.partition(review::isRequired)
                     if (required.isNotEmpty()) {
-                        Group(localized("Required", "필수"), required, automatic = false)
-                        if (optional.isNotEmpty()) AllowAll(localized("Allow all required", "필수 권한 모두 허용"), required)
+                        Group(stringResource(Res.string.plugin_permission_required), required, automatic = false)
+                        if (optional.isNotEmpty()) AllowAll(stringResource(Res.string.install_review_allow_all_required), required)
                     }
                     if (optional.isNotEmpty()) {
-                        Group(localized("Optional", "선택"), optional, automatic = false, subtitle = localized("Decide now, or when ${review.appName} first uses them.", "지금 정하거나 ${review.appName} 앱이 처음 쓸 때 정할 수 있어요."))
+                        Group(
+                            stringResource(Res.string.plugin_permission_optional),
+                            optional,
+                            automatic = false,
+                            subtitle = stringResource(Res.string.install_review_optional_subtitle, review.appName),
+                        )
                     }
                 } else if (toReview.isNotEmpty()) {
-                    Group(localized("It wants to", "요청한 권한"), toReview, automatic = false)
+                    Group(stringResource(Res.string.install_review_it_wants_to), toReview, automatic = false)
                 }
-                if (toReview.isNotEmpty()) AllowAll(localized("Allow all", "모두 허용"), toReview)
+                if (toReview.isNotEmpty()) AllowAll(stringResource(Res.string.install_review_allow_all), toReview)
                 if (review.automatic.isNotEmpty()) {
                     var expanded by remember(review) { mutableStateOf(false) }
                     Column {
@@ -196,14 +286,14 @@ fun InstallReviewDialog(review: InstallReview, onAnswer: (Map<String, Boolean>?)
                             modifier = Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(start = 4.dp),
                         ) {
                             Text(
-                                localized("Allowed automatically (${review.automatic.size})", "자동 허용됨(${review.automatic.size})"),
+                                stringResource(Res.string.install_review_allowed_automatically_count, review.automatic.size),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.weight(1f),
                             )
                             Icon(
                                 if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                                contentDescription = if (expanded) localized("Collapse", "접기") else localized("Expand", "펼치기"),
+                                contentDescription = stringResource(if (expanded) Res.string.plugin_collapse else Res.string.plugin_expand),
                             )
                         }
                         if (expanded) {
@@ -211,7 +301,7 @@ fun InstallReviewDialog(review: InstallReview, onAnswer: (Map<String, Boolean>?)
                                 null,
                                 review.automatic.requiredFirst(defined, { it }, review::isRequired),
                                 automatic = true,
-                                subtitle = automaticExplanation(review.appName, policy, review.automatic),
+                                subtitle = stringResource(automaticExplanation(policy, review.automatic), review.appName),
                             )
                         }
                     }
@@ -225,18 +315,16 @@ fun InstallReviewDialog(review: InstallReview, onAnswer: (Map<String, Boolean>?)
                     onAnswer((review.toReview + review.automatic).mapNotNull { key -> decisionOf(key)?.let { key to it } }.toMap())
                 },
                 enabled = review.toReview.filter(review::needsAnswer).all { decisionOf(it) != null },
-            ) { Text(localized("Install", "설치")) }
+            ) { Text(stringResource(UtilRes.string.install)) }
         },
-        dismissButton = { TextButton(onClick = { onAnswer(null) }) { Text(localized("Cancel", "취소")) } },
+        dismissButton = { TextButton(onClick = { onAnswer(null) }) { Text(stringResource(UtilRes.string.cancel)) } },
     )
 }
 
 // Health can also be allowed because the app was built before the SDK checked it.
-private fun automaticExplanation(appName: String, policy: PermissionPolicy, keys: List<String>) = when {
-    policy == PermissionPolicy.NeverAsk || PluginPermissions.HEALTH in keys ->
-        localized("You don't need to do anything here: your settings allow these. Deny any you'd rather $appName didn't use.", "여기서는 따로 할 일이 없어요. 지금 설정에서 이 권한들을 허용해요. ${appName} 앱이 쓰지 않았으면 하는 권한은 거부할 수 있어요.")
-    else ->
-        localized("You don't need to do anything here. $appName can't send data off your phone, so these are allowed under your current settings. Deny any you'd rather it didn't use.", "여기서는 따로 할 일이 없어요. ${appName} 앱은 휴대폰 밖으로 데이터를 보낼 수 없어서 지금 설정에서 이 권한들을 허용해요. 쓰지 않았으면 하는 권한은 거부할 수 있어요.")
+private fun automaticExplanation(policy: PermissionPolicy, keys: List<String>) = when {
+    policy == PermissionPolicy.NeverAsk || PluginPermissions.HEALTH in keys -> Res.string.install_review_automatic_settings_allow
+    else -> Res.string.install_review_automatic_cant_send_data
 }
 
 /** The label shares its line with the control; the reason and [status] get the width below it. */
@@ -273,17 +361,25 @@ internal fun PermissionRow(
                 if (required) RequiredTag()
                 when (permissionKind(key, defined)) {
                     PermissionKind.Exfiltrating ->
-                        KindInfo(Icons.Outlined.Info, localized("Sends data off your phone", "휴대폰 밖으로 데이터 전송"), exfiltratingExplanation(key))
+                        KindInfo(
+                            Icons.Outlined.Info,
+                            stringResource(Res.string.plugin_permission_exfiltrating),
+                            stringResource(exfiltratingExplanation(key)),
+                        )
                     PermissionKind.Dangerous ->
-                        KindInfo(Icons.Filled.Warning, localized("Sensitive", "민감한 권한"), localized("Sensitive permissions always need your approval, whatever your settings.", "민감한 권한은 설정과 관계없이 항상 승인이 필요해요."))
+                        KindInfo(
+                            Icons.Filled.Warning,
+                            stringResource(Res.string.plugin_permission_sensitive),
+                            stringResource(Res.string.plugin_permission_sensitive_explanation),
+                        )
                     else -> {}
                 }
                 if (permissionOf(key) == PluginPermissions.HEALTH) {
                     lastConnectedWatch()?.takeUnless { enforcesHealth(it.runningFwVersion) }?.let { watch ->
                         KindInfo(
                             Icons.Filled.Warning,
-                            localized("Not enforced on ${watch.displayName()}", "${watch.displayName()}에서는 적용 안 됨"),
-                            localized("${watch.displayName()} can't restrict health data, so apps can read it whatever you choose here.", "${watch.displayName()} 시계는 건강 데이터 접근을 막을 수 없어서, 여기서 어떻게 정하든 앱이 건강 데이터를 읽을 수 있어요."),
+                            stringResource(Res.string.plugin_permission_health_not_enforced, watch.displayName()),
+                            stringResource(Res.string.plugin_permission_health_not_enforced_explanation, watch.displayName()),
                         )
                     }
                 }
@@ -318,7 +414,7 @@ internal fun PermissionRow(
 @Composable
 private fun RequiredTag() {
     Text(
-        localized("Required", "필수"),
+        stringResource(Res.string.plugin_permission_required),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(start = 6.dp)
@@ -362,7 +458,7 @@ internal fun ReasonInfoButton(title: String, reason: String, modifier: Modifier 
 private fun ReasonIcon(title: String, modifier: Modifier) {
     Icon(
         Icons.AutoMirrored.Outlined.HelpOutline,
-        contentDescription = localized("Why $title", "${title} 요청 이유"),
+        contentDescription = stringResource(Res.string.plugin_permission_why_title, title),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,
     )
@@ -374,7 +470,7 @@ private fun ReasonDialog(title: String, reason: String, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = { Text(reason, modifier = Modifier.verticalScroll(rememberScrollState())) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(localized("OK", "확인")) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(UtilRes.string.ok)) } },
     )
 }
 
@@ -400,7 +496,7 @@ private fun KindInfo(icon: ImageVector, title: String, explanation: String) {
             onDismissRequest = { explaining = false },
             title = { Text(title) },
             text = { Text(explanation) },
-            confirmButton = { TextButton(onClick = { explaining = false }) { Text(localized("OK", "확인")) } },
+            confirmButton = { TextButton(onClick = { explaining = false }) { Text(stringResource(UtilRes.string.ok)) } },
         )
     }
 }
@@ -423,11 +519,9 @@ internal fun <T> List<T>.requiredFirst(
 ) = sortedWith(compareByDescending<T> { required(it) }.thenBy { kindRank(key(it), defined) })
 
 private fun exfiltratingExplanation(key: String) = when (permissionOf(key)) {
-    PluginPermissions.GLOBAL_INTERNET ->
-        localized("Allow this app to connect to any site on the internet, because it was built before the permissions system was created.", "권한 시스템이 생기기 전에 만든 앱이라 인터넷의 모든 사이트에 연결하도록 허용해요.")
-    PluginPermissions.LEGACY_PEBBLEKIT, PluginPermissions.PEBBLEKIT_2 ->
-        localized("This allows the app to send data to its phone app, which can send it anywhere.", "허용하면 앱이 휴대폰 앱으로 데이터를 보낼 수 있고, 휴대폰 앱은 그 데이터를 어디로든 보낼 수 있어요.")
-    else -> localized("This allows the app to send data off your device - limited to the specified location", "허용하면 앱이 기기 밖으로 데이터를 보낼 수 있어요. 보낼 수 있는 곳은 지정된 위치로 제한돼요")
+    PluginPermissions.GLOBAL_INTERNET -> Res.string.plugin_permission_exfiltrating_global_internet
+    PluginPermissions.LEGACY_PEBBLEKIT, PluginPermissions.PEBBLEKIT_2 -> Res.string.plugin_permission_exfiltrating_pebblekit
+    else -> Res.string.plugin_permission_exfiltrating_limited
 }
 
 private fun permissionIcon(key: String, defined: Map<String, PluginDefinedPermission>): ImageVector = when (permissionOf(key)) {
@@ -455,36 +549,50 @@ private fun permissionIcon(key: String, defined: Map<String, PluginDefinedPermis
     else -> if (permissionKind(key, defined) == PermissionKind.Exfiltrating) Icons.Filled.CloudUpload else Icons.Filled.Extension
 }
 
-/** Completes "<app> wants to". */
-fun permissionLabel(key: String, defined: Map<String, PluginDefinedPermission>): String = when (permissionOf(key)) {
-    PluginPermissions.INTERNET -> domainOf(key)?.let { localized("Connect to $it", "${it}에 연결") } ?: localized("Connect to any website", "모든 웹사이트에 연결")
-    PluginPermissions.LOCAL_NETWORK -> localized("Connect to devices on your local network", "로컬 네트워크의 기기에 연결")
-    PluginPermissions.GLOBAL_INTERNET -> localized("Connect to any website or local device", "모든 웹사이트나 로컬 기기에 연결")
-    PluginPermissions.LOCATION -> localized("Use your location", "위치 사용")
-    PluginPermissions.WATCH_MICROPHONE -> localized("Use your watch microphone", "시계 마이크 사용")
-    PluginPermissions.HEALTH -> localized("Read your health data", "건강 데이터 읽기")
-    PluginPermissions.NOTIFICATIONS -> packageOf(key)?.let { localized("Read your notifications from $it", "${it} 알림 읽기") } ?: localized("Read all your notifications", "모든 알림 읽기")
-    PluginPermissions.CALENDAR -> localized("Read your calendar", "캘린더 읽기")
-    PluginPermissions.CONTACTS -> localized("Read your contacts", "연락처 읽기")
-    PluginPermissions.TIMELINE -> localized("Add pins to your timeline", "타임라인에 핀 추가")
-    PluginPermissions.SHOW_NOTIFICATIONS -> localized("Show notifications on your watch", "시계에 알림 표시")
-    PluginPermissions.READ_WATCH_SETTINGS -> localized("Read your watch settings", "시계 설정 읽기")
-    PluginPermissions.WRITE_WATCH_SETTINGS -> localized("Change your watch settings", "시계 설정 변경")
-    PluginPermissions.READ_MUSIC -> localized("See what music is playing", "재생 중인 음악 보기")
-    PluginPermissions.CONTROL_MUSIC -> localized("Control music playback", "음악 재생 제어")
-    PluginPermissions.READ_APPS -> localized("See which apps and watchfaces you have", "설치된 앱과 워치페이스 보기")
-    PluginPermissions.LAUNCH_APPS -> localized("Launch apps on your watch", "시계에서 앱 실행")
-    PluginPermissions.FIND_MY_PHONE -> localized("Ring your phone to find it", "벨을 울려 휴대폰 찾기")
-    PluginPermissions.SET_INDEX_ALARMS -> localized("Set alarms and timers on your phone via Index", "Index로 휴대폰 알람과 타이머 설정")
-    PluginPermissions.SEND_MESSAGES_BEEPER -> localized("Send messages to your contacts through Index & Beeper", "Index와 Beeper로 연락처에 메시지 보내기")
-    PluginPermissions.WRITE_INDEX_NOTES -> localized("Save Index notes for you", "Index 메모 저장")
-    PluginPermissions.WRITE_INDEX_REMINDERS -> localized("Add Index reminders and list items for you", "Index 리마인더와 목록 항목 추가")
-    PluginPermissions.READ_FILES -> fileScopeOf(key)?.let { localized("Read '${fileScopeLabel(it)}' in device storage", "기기 저장공간의 '${fileScopeLabel(it)}' 읽기") } ?: localized("Read files from device storage you permit", "허용한 기기 저장공간 파일 읽기")
-    PluginPermissions.WRITE_FILES -> fileScopeOf(key)?.let { localized("Read & write to '${fileScopeLabel(it)}' in device storage", "기기 저장공간의 '${fileScopeLabel(it)}' 읽기 및 쓰기") } ?: localized("Read & write to files in device storage you permit", "허용한 기기 저장공간 파일 읽기 및 쓰기")
-    PluginPermissions.LEGACY_PEBBLEKIT -> localized("Broadcast messages to every app on your phone (legacy PebbleKit)", "휴대폰의 모든 앱에 메시지 보내기(이전 PebbleKit)")
-    PluginPermissions.PEBBLEKIT_2 -> localized("Exchange messages with ${packageOf(key)}", "${packageOf(key)} 앱과 메시지 주고받기")
-    else -> defined[key]?.let { localized("${it.label} (via ${it.pluginName})", "${it.label}(${it.pluginName} 제공)") } ?: key
+private class PermissionLabel(val resource: StringResource, vararg val args: Any)
+
+/** Null when [key] is unknown, which is then shown as is. */
+private fun permissionLabelResource(key: String, defined: Map<String, PluginDefinedPermission>): PermissionLabel? = when (permissionOf(key)) {
+    PluginPermissions.INTERNET -> domainOf(key)?.let { PermissionLabel(Res.string.plugin_permission_label_internet_domain, it) }
+        ?: PermissionLabel(Res.string.plugin_permission_label_internet)
+    PluginPermissions.LOCAL_NETWORK -> PermissionLabel(Res.string.plugin_permission_label_local_network)
+    PluginPermissions.GLOBAL_INTERNET -> PermissionLabel(Res.string.plugin_permission_label_global_internet)
+    PluginPermissions.LOCATION -> PermissionLabel(Res.string.plugin_permission_label_location)
+    PluginPermissions.WATCH_MICROPHONE -> PermissionLabel(Res.string.plugin_permission_label_watch_microphone)
+    PluginPermissions.HEALTH -> PermissionLabel(Res.string.plugin_permission_label_health)
+    PluginPermissions.NOTIFICATIONS -> packageOf(key)?.let { PermissionLabel(Res.string.plugin_permission_label_notifications_from, it) }
+        ?: PermissionLabel(Res.string.plugin_permission_label_notifications)
+    PluginPermissions.CALENDAR -> PermissionLabel(Res.string.plugin_permission_label_calendar)
+    PluginPermissions.CONTACTS -> PermissionLabel(Res.string.plugin_permission_label_contacts)
+    PluginPermissions.TIMELINE -> PermissionLabel(Res.string.plugin_permission_label_timeline)
+    PluginPermissions.SHOW_NOTIFICATIONS -> PermissionLabel(Res.string.plugin_permission_label_show_notifications)
+    PluginPermissions.READ_WATCH_SETTINGS -> PermissionLabel(Res.string.plugin_permission_label_read_watch_settings)
+    PluginPermissions.WRITE_WATCH_SETTINGS -> PermissionLabel(Res.string.plugin_permission_label_write_watch_settings)
+    PluginPermissions.READ_MUSIC -> PermissionLabel(Res.string.plugin_permission_label_read_music)
+    PluginPermissions.CONTROL_MUSIC -> PermissionLabel(Res.string.plugin_permission_label_control_music)
+    PluginPermissions.READ_APPS -> PermissionLabel(Res.string.plugin_permission_label_read_apps)
+    PluginPermissions.LAUNCH_APPS -> PermissionLabel(Res.string.plugin_permission_label_launch_apps)
+    PluginPermissions.FIND_MY_PHONE -> PermissionLabel(Res.string.plugin_permission_label_find_my_phone)
+    PluginPermissions.SET_INDEX_ALARMS -> PermissionLabel(Res.string.plugin_permission_label_index_alarms)
+    PluginPermissions.SEND_MESSAGES_BEEPER -> PermissionLabel(Res.string.plugin_permission_label_beeper_messages)
+    PluginPermissions.WRITE_INDEX_NOTES -> PermissionLabel(Res.string.plugin_permission_label_index_notes)
+    PluginPermissions.WRITE_INDEX_REMINDERS -> PermissionLabel(Res.string.plugin_permission_label_index_reminders)
+    PluginPermissions.READ_FILES -> fileScopeOf(key)?.let { PermissionLabel(Res.string.plugin_permission_label_read_files_scope, fileScopeLabel(it)) }
+        ?: PermissionLabel(Res.string.plugin_permission_label_read_files)
+    PluginPermissions.WRITE_FILES -> fileScopeOf(key)?.let { PermissionLabel(Res.string.plugin_permission_label_write_files_scope, fileScopeLabel(it)) }
+        ?: PermissionLabel(Res.string.plugin_permission_label_write_files)
+    PluginPermissions.LEGACY_PEBBLEKIT -> PermissionLabel(Res.string.plugin_permission_label_legacy_pebblekit)
+    PluginPermissions.PEBBLEKIT_2 -> PermissionLabel(Res.string.plugin_permission_label_pebblekit_2, packageOf(key).toString())
+    else -> defined[key]?.let { PermissionLabel(Res.string.plugin_permission_label_plugin_defined, it.label, it.pluginName) }
 }
+
+/** Completes "<app> wants to". */
+@Composable
+fun permissionLabel(key: String, defined: Map<String, PluginDefinedPermission>): String =
+    permissionLabelResource(key, defined)?.let { stringResource(it.resource, *it.args) } ?: key
+
+suspend fun permissionLabelText(key: String, defined: Map<String, PluginDefinedPermission>): String =
+    permissionLabelResource(key, defined)?.let { getString(it.resource, *it.args) } ?: key
 
 /** The tail of a picked entry: `Documents/Notes` out of a SAF uri or an iOS path. */
 internal fun fileScopeLabel(scope: String): String {
@@ -499,14 +607,23 @@ internal fun rememberPluginPermissions(): Map<String, PluginDefinedPermission> {
     return remember { libPebble.pluginPermissions() }.collectAsState(emptyMap()).value
 }
 
-fun requestLabels(keys: List<String>, defined: Map<String, PluginDefinedPermission>): List<String> =
-    keys.map { permissionLabel(it, defined).replaceFirstChar { c -> c.lowercase() } }
+// German capitalises nouns, so a label's first letter can't be lowercased mid-sentence.
+private fun String.asRequest() = if (Locale.current.language == "de") this else replaceFirstChar { c -> c.lowercase() }
 
-fun requestSummary(labels: List<String>, korean: Boolean = isKoreanUi()): String =
-    if (labels.size <= 1) labels.joinToString() else labels.dropLast(1).joinToString() + (if (korean) ", " else " and ") + labels.last()
+suspend fun requestLabels(keys: List<String>, defined: Map<String, PluginDefinedPermission>): List<String> =
+    keys.map { permissionLabelText(it, defined).asRequest() }
 
-fun requestSummary(keys: List<String>, defined: Map<String, PluginDefinedPermission>): String =
-    requestSummary(requestLabels(keys, defined))
+internal inline fun joinRequests(labels: List<String>, and: (String, String) -> String): String =
+    if (labels.size <= 1) labels.joinToString() else and(labels.dropLast(1).joinToString(), labels.last())
+
+suspend fun requestSummary(keys: List<String>, defined: Map<String, PluginDefinedPermission>): String =
+    joinRequests(requestLabels(keys, defined)) { rest, last -> getString(Res.string.plugin_permission_list_and, rest, last) }
+
+@Composable
+private fun requestSummaryText(keys: List<String>, defined: Map<String, PluginDefinedPermission>): String =
+    joinRequests(keys.map { permissionLabel(it, defined).asRequest() }) { rest, last ->
+        stringResource(Res.string.plugin_permission_list_and, rest, last)
+    }
 
 @Composable
 fun PendingPermissionRequests(onReview: (Uuid) -> Unit) {
@@ -530,19 +647,23 @@ fun PendingPermissionRequests(onReview: (Uuid) -> Unit) {
             Card(onClick = { onReview(appUuid) }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Column(modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp)) {
                     Text(
-                        localized("${appName ?: "An app"} wants to ${requestSummary(keys, defined)}", "${appName ?: "앱"}에서 권한을 요청해요: ${requestSummary(keys, defined)}"),
+                        stringResource(
+                            Res.string.plugin_permission_request,
+                            appName ?: stringResource(Res.string.plugin_permission_an_app),
+                            requestSummaryText(keys, defined),
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    reason?.let { ReasonText(appName ?: localized("Why", "이유"), it) }
+                    reason?.let { ReasonText(appName ?: stringResource(Res.string.plugin_permission_why), it) }
                     Row(modifier = Modifier.align(Alignment.End)) {
                         if (keys.size == 1) {
                             fun answer(granted: Boolean) = scope.launch {
                                 libPebble.setPermissionDecisions(appUuid, mapOf(keys.single() to granted))
                             }
-                            TextButton(onClick = { answer(false) }) { Text(localized("Deny", "거부")) }
-                            TextButton(onClick = { answer(true) }) { Text(localized("Allow", "허용")) }
+                            TextButton(onClick = { answer(false) }) { Text(stringResource(Res.string.plugin_permission_deny)) }
+                            TextButton(onClick = { answer(true) }) { Text(stringResource(Res.string.plugin_permission_allow)) }
                         } else {
-                            TextButton(onClick = { onReview(appUuid) }) { Text(localized("Review", "검토")) }
+                            TextButton(onClick = { onReview(appUuid) }) { Text(stringResource(Res.string.plugin_permission_review)) }
                         }
                     }
                 }
@@ -577,10 +698,12 @@ fun AppPermissionsSection(appUuid: Uuid, collapsible: Boolean = true) {
     val statuses = (loaded ?: return).statuses
     if (statuses.isNullOrEmpty()) {
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text(localized("Permissions", "권한"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 4.dp))
+            Text(stringResource(Res.string.plugin_permissions_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 4.dp))
             Text(
-                if (statuses == null) localized("Shown once the app has been installed on your watch.", "시계에 앱을 설치하면 표시돼요.")
-                else localized("This app doesn't use any permissions.", "이 앱은 권한을 사용하지 않아요."),
+                stringResource(
+                    if (statuses == null) Res.string.plugin_permissions_not_installed
+                    else Res.string.plugin_permissions_none
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -590,7 +713,7 @@ fun AppPermissionsSection(appUuid: Uuid, collapsible: Boolean = true) {
     val scope = rememberCoroutineScope()
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         // A legacy app's are collapsed, and never hidden while a request waits for an answer.
-        val title = if (legacy) localized("Permissions (Legacy App)", "권한(이전 앱)") else localized("Permissions", "권한")
+        val title = stringResource(if (legacy) Res.string.plugin_permissions_title_legacy else Res.string.plugin_permissions_title)
         if (collapsible) {
             val open = (legacy && statuses.any { it.status == PermissionStatus.Waiting }) || (expandedByUser ?: !legacy)
             SectionHeader(title, open) { expandedByUser = !open }
@@ -600,11 +723,7 @@ fun AppPermissionsSection(appUuid: Uuid, collapsible: Boolean = true) {
         }
         if (legacy) {
             Text(
-                localized(
-"Apps built before permissions existed can use these by default. To be asked first, turn on " +
-                    "\"Ask before older apps use permissions\" in Settings.",
-"권한 시스템이 생기기 전에 만든 앱은 기본적으로 이 권한을 쓸 수 있어요. 먼저 물어보게 하려면 설정에서 \"오래된 앱이 권한을 쓰기 전에 묻기\"를 켜 주세요.",
-),
+                stringResource(Res.string.plugin_permissions_legacy_explanation),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 4.dp),
@@ -613,10 +732,14 @@ fun AppPermissionsSection(appUuid: Uuid, collapsible: Boolean = true) {
         @Composable
         fun StatusRow(row: AppPermissionStatus, inGroups: Boolean) {
             val lastUsedAtMs = row.lastUsedAtMs
-            val used = if (lastUsedAtMs == null) localized("Not used yet", "아직 사용 안 함") else localized("Used ${relativeTime(Instant.fromEpochMilliseconds(lastUsedAtMs))}", "${relativeTime(Instant.fromEpochMilliseconds(lastUsedAtMs))} 사용")
+            val used = if (lastUsedAtMs == null) {
+                stringResource(Res.string.plugin_permission_not_used_yet)
+            } else {
+                stringResource(Res.string.plugin_permission_used, relativeTime(Instant.fromEpochMilliseconds(lastUsedAtMs)))
+            }
             val automatic = row.status == PermissionStatus.AllowedAutomatically
-            // Grouped, localized("Allowed automatically", "자동 허용됨") is the group's title.
-            val note = if (automatic && !inGroups) localized("Allowed automatically · $used", "자동 허용됨 · ${used}") else used
+            // Grouped, "Allowed automatically" is the group's title.
+            val note = if (automatic && !inGroups) stringResource(Res.string.plugin_permission_allowed_automatically_used, used) else used
             val decide = { granted: Boolean ->
                 val decisions = buildMap {
                     put(row.permission, granted)
@@ -661,14 +784,14 @@ fun AppPermissionsSection(appUuid: Uuid, collapsible: Boolean = true) {
             val (required, optional) = asked.partition { it.required == true }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (required.isNotEmpty()) {
-                    CardGroup(localized("Required", "필수"), required.sortedBy { kindRank(it.permission, defined) }) { StatusRow(it, inGroups = true) }
+                    CardGroup(stringResource(Res.string.plugin_permission_required), required.sortedBy { kindRank(it.permission, defined) }) { StatusRow(it, inGroups = true) }
                 }
                 if (optional.isNotEmpty()) {
-                    CardGroup(localized("Optional", "선택"), optional.sortedBy { kindRank(it.permission, defined) }) { StatusRow(it, inGroups = true) }
+                    CardGroup(stringResource(Res.string.plugin_permission_optional), optional.sortedBy { kindRank(it.permission, defined) }) { StatusRow(it, inGroups = true) }
                 }
                 if (automatic.isNotEmpty()) {
                     CardGroup(
-                        localized("Allowed automatically", "자동 허용됨"),
+                        stringResource(Res.string.plugin_permission_allowed_automatically),
                         automatic.requiredFirst(defined, { it.permission }, { it.required == true }),
                     ) { StatusRow(it, inGroups = true) }
                 }
@@ -689,7 +812,7 @@ internal fun SectionHeader(title: String, open: Boolean, onToggle: () -> Unit) {
         Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(bottom = 4.dp))
         Icon(
             if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-            contentDescription = if (open) localized("Collapse", "접기") else localized("Expand", "펼치기"),
+            contentDescription = stringResource(if (open) Res.string.plugin_collapse else Res.string.plugin_expand),
         )
     }
 }
@@ -708,7 +831,10 @@ private fun List<AppPermissionStatus>.deniesBareFilePermission(bare: String): Bo
 /** Nothing is selected while [granted] is null, except that an [automatic] grant shows Allow faded. */
 @Composable
 private fun DecisionChoice(granted: Boolean?, enabled: Boolean = true, automatic: Boolean = false, onDecide: (Boolean) -> Unit) {
-    val options = listOf(Triple(false, Icons.Filled.Close, localized("Deny", "거부")), Triple(true, Icons.Filled.Check, localized("Allow", "허용")))
+    val options = listOf(
+        Triple(false, Icons.Filled.Close, stringResource(Res.string.plugin_permission_deny)),
+        Triple(true, Icons.Filled.Check, stringResource(Res.string.plugin_permission_allow)),
+    )
     val implied = granted == null && automatic
     val impliedColors = SegmentedButtonDefaults.colors(
         activeContainerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f),
@@ -744,14 +870,14 @@ fun StorePermissionsSection(requested: RequestedPermissions) {
     if (keys.isEmpty()) return
     var open by remember(requested) { mutableStateOf(true) }
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        SectionHeader(localized("Permissions", "권한"), open) { open = !open }
+        SectionHeader(stringResource(Res.string.plugin_permissions_title), open) { open = !open }
         if (!open) return@Column
         if (requested.declared == null) {
-            val access = keys.map(::legacyAccessName).distinct().joinToString()
+            val access = keys.map(::legacyAccessName).distinct().map { stringResource(it) }.joinToString()
             val text = if (config.watchConfig.askLegacyAppsForPermissions) {
-                localized("Built before permissions: asks before using $access", "권한 시스템 이전 앱: ${access} 사용 전에 물어봐요")
+                stringResource(Res.string.plugin_permissions_legacy_asks, access)
             } else {
-                localized("Built before permissions: has access to $access", "권한 시스템 이전 앱: ${access} 사용 가능")
+                stringResource(Res.string.plugin_permissions_legacy_has_access, access)
             }
             Text(text, style = MaterialTheme.typography.bodyMedium)
         } else {
@@ -768,8 +894,8 @@ fun StorePermissionsSection(requested: RequestedPermissions) {
             if (declared.describesRequired()) {
                 val (required, optional) = sorted.partition(declared::isRequired)
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (required.isNotEmpty()) CardGroup(localized("Required", "필수"), required) { ListingRow(it) }
-                    if (optional.isNotEmpty()) CardGroup(localized("Optional", "선택"), optional) { ListingRow(it) }
+                    if (required.isNotEmpty()) CardGroup(stringResource(Res.string.plugin_permission_required), required) { ListingRow(it) }
+                    if (optional.isNotEmpty()) CardGroup(stringResource(Res.string.plugin_permission_optional), optional) { ListingRow(it) }
                 }
             } else {
                 CardGroup(null, sorted) { ListingRow(it) }
@@ -779,12 +905,12 @@ fun StorePermissionsSection(requested: RequestedPermissions) {
 }
 
 private fun legacyAccessName(key: String) = when (permissionOf(key)) {
-    PluginPermissions.GLOBAL_INTERNET -> localized("the internet", "인터넷")
-    PluginPermissions.LOCATION -> localized("location", "위치")
-    PluginPermissions.TIMELINE -> localized("timeline pins", "타임라인 핀")
-    PluginPermissions.SHOW_NOTIFICATIONS -> localized("watch notifications", "시계 알림")
-    PluginPermissions.HEALTH -> localized("health data", "건강 데이터")
-    else -> localized("phone apps", "휴대폰 앱")
+    PluginPermissions.GLOBAL_INTERNET -> Res.string.plugin_permissions_legacy_access_internet
+    PluginPermissions.LOCATION -> Res.string.plugin_permissions_legacy_access_location
+    PluginPermissions.TIMELINE -> Res.string.plugin_permissions_legacy_access_timeline
+    PluginPermissions.SHOW_NOTIFICATIONS -> Res.string.plugin_permissions_legacy_access_notifications
+    PluginPermissions.HEALTH -> Res.string.plugin_permissions_legacy_access_health
+    else -> Res.string.plugin_permissions_legacy_access_phone_apps
 }
 
 /** A dot for anything waiting for an answer; "!" if something the app needs is among it. */

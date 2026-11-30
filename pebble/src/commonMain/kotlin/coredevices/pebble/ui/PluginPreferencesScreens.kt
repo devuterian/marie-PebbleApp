@@ -84,6 +84,32 @@ import localization.localized
 import org.koin.compose.koinInject
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import coreapp.pebble.generated.resources.Res
+import coreapp.pebble.generated.resources.plugin_complication_nothing
+import coreapp.pebble.generated.resources.plugin_complication_source
+import coreapp.pebble.generated.resources.plugin_complication_title
+import coreapp.pebble.generated.resources.plugin_complication_which
+import coreapp.pebble.generated.resources.plugin_complication_which_currently
+import coreapp.pebble.generated.resources.plugin_complications_about
+import coreapp.pebble.generated.resources.plugin_complications_empty_slot
+import coreapp.pebble.generated.resources.plugin_complications_header
+import coreapp.pebble.generated.resources.plugin_complications_info
+import coreapp.pebble.generated.resources.plugin_complications_reorder
+import coreapp.pebble.generated.resources.plugin_complications_reset
+import coreapp.pebble.generated.resources.plugin_complications_reset_confirm
+import coreapp.pebble.generated.resources.plugin_complications_reset_message
+import coreapp.pebble.generated.resources.plugin_complications_reset_title
+import coreapp.pebble.generated.resources.plugin_complications_title
+import coreapp.pebble.generated.resources.plugin_preferred_sources_automatic_named
+import coreapp.pebble.generated.resources.plugin_preferred_sources_explanation
+import coreapp.pebble.generated.resources.plugin_preferred_sources_title
+import coreapp.util.generated.resources.Res as UtilRes
+import coreapp.util.generated.resources.automatic
+import coreapp.util.generated.resources.cancel
+import coreapp.util.generated.resources.ok
+import coreapp.util.generated.resources.save
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.getString
 
 private data class SourceRef(val category: String, val item: String) {
     val label get() = "${humanize(category)}: ${humanize(item).lowercase()}"
@@ -115,10 +141,10 @@ fun ComplicationsScreen(nav: NavBarNav, topBarParams: TopBarParams) {
             TopBarIconButtonWithToolTip(
                 onClick = { confirmingReset = true },
                 icon = Icons.Default.RestartAlt,
-                description = localized("Reset to defaults", "기본값으로 재설정"),
+                description = stringResource(Res.string.plugin_complications_reset),
             )
         }
-        topBarParams.title(localized("Complications", "컴플리케이션"))
+        topBarParams.title(getString(Res.string.plugin_complications_title))
     }
     val preferences: PreferencesPlugin = koinInject()
     val slots by preferences.complications.collectAsState()
@@ -126,37 +152,24 @@ fun ComplicationsScreen(nav: NavBarNav, topBarParams: TopBarParams) {
     if (confirmingReset) {
         AlertDialog(
             onDismissRequest = { confirmingReset = false },
-            title = { Text(localized("Reset to defaults?", "기본값으로 재설정할까요?")) },
-            text = { Text(localized("Your complication slots will be replaced with the default readings.", "컴플리케이션 슬롯이 기본 항목으로 바뀌어요.")) },
+            title = { Text(stringResource(Res.string.plugin_complications_reset_title)) },
+            text = { Text(stringResource(Res.string.plugin_complications_reset_message)) },
             confirmButton = {
                 TextButton(onClick = {
                     preferences.resetComplications()
                     confirmingReset = false
-                }) { Text(localized("Reset", "재설정")) }
+                }) { Text(stringResource(Res.string.plugin_complications_reset_confirm)) }
             },
-            dismissButton = { TextButton(onClick = { confirmingReset = false }) { Text(localized("Cancel", "취소")) } },
+            dismissButton = { TextButton(onClick = { confirmingReset = false }) { Text(stringResource(UtilRes.string.cancel)) } },
         )
     }
     var showingInfo by remember { mutableStateOf(false) }
     if (showingInfo) {
         AlertDialog(
             onDismissRequest = { showingInfo = false },
-            title = { Text(localized("Complications", "컴플리케이션")) },
-            text = {
-                Text(
-                    localized(
-"Complications are small pieces of information a watchface shows alongside the time, " +
-                        "like the weather, your phone's battery or your next event.\n\n" +
-                        "Instead of each watchface asking you to set these up separately, you choose them once here. " +
-                        "Every watchface can see this list, and the ones that support it fill their complication " +
-                        "slots from it, usually in this order, so put the ones you care about most first.\n\n" +
-                        "Watchfaces have to opt in to using this list. Some don't, and will show their own " +
-                        "choices or have their own settings instead.",
-"컴플리케이션은 날씨, 휴대폰 배터리, 다음 일정처럼 워치페이스가 시간 옆에 보여 주는 작은 정보예요.\n\n워치페이스마다 따로 설정하지 않고 여기서 한 번만 고르면 돼요. 모든 워치페이스가 이 목록을 볼 수 있고, 지원하는 워치페이스는 보통 이 순서대로 슬롯을 채워요. 중요한 걸 맨 위에 두는 게 좋아요.\n\n워치페이스가 이 목록을 쓰도록 만들어져 있어야 해요. 지원하지 않는 워치페이스는 자체 선택지나 설정을 보여 줘요.",
-)
-                )
-            },
-            confirmButton = { TextButton(onClick = { showingInfo = false }) { Text(localized("OK", "확인")) } },
+            title = { Text(stringResource(Res.string.plugin_complications_title)) },
+            text = { Text(stringResource(Res.string.plugin_complications_info)) },
+            confirmButton = { TextButton(onClick = { showingInfo = false }) { Text(stringResource(UtilRes.string.ok)) } },
         )
     }
     editing?.let { position ->
@@ -188,13 +201,13 @@ fun ComplicationsScreen(nav: NavBarNav, topBarParams: TopBarParams) {
                 modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
             ) {
                 Text(
-                    localized("Choose which data you would like watchfaces to display in complication slots, in order", "워치페이스 컴플리케이션 슬롯에 표시할 데이터와 순서를 정할 수 있어요"),
+                    stringResource(Res.string.plugin_complications_header),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = { showingInfo = true }) {
-                    Icon(Icons.Outlined.Info, contentDescription = localized("About complications", "컴플리케이션 정보"))
+                    Icon(Icons.Outlined.Info, contentDescription = stringResource(Res.string.plugin_complications_about))
                 }
             }
         }
@@ -204,7 +217,7 @@ fun ComplicationsScreen(nav: NavBarNav, topBarParams: TopBarParams) {
                 val reading = rememberReadings(source).getOrNull(slot?.index ?: 0)
                 ListItem(
                     leadingContent = { Text("${position + 1}", style = MaterialTheme.typography.titleMedium) },
-                    headlineContent = { Text(slot?.let { humanize(it.property) } ?: localized("Empty", "비어 있음")) },
+                    headlineContent = { Text(slot?.let { humanize(it.property) } ?: stringResource(Res.string.plugin_complications_empty_slot)) },
                     supportingContent = source?.let {
                         { Text(listOfNotNull(it.label, reading?.name()).joinToString(" · ")) }
                     },
@@ -218,7 +231,7 @@ fun ComplicationsScreen(nav: NavBarNav, topBarParams: TopBarParams) {
                                     onDragStopped = { hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureEnd) },
                                 ),
                             ) {
-                                Icon(Icons.Default.DragHandle, contentDescription = localized("Reorder", "순서 변경"))
+                                Icon(Icons.Default.DragHandle, contentDescription = stringResource(Res.string.plugin_complications_reorder))
                             }
                         }
                     },
@@ -270,17 +283,17 @@ private fun ComplicationEditor(slot: ComplicationSlot?, onSave: (ComplicationSlo
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(localized("Complication", "컴플리케이션")) },
+        title = { Text(stringResource(Res.string.plugin_complication_title)) },
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             ) {
                 Picker(
-                    label = localized("Source", "제공처"),
+                    label = stringResource(Res.string.plugin_complication_source),
                     options = listOf<SourceRef?>(null) + served,
                     selected = source,
-                    text = { it?.label ?: localized("Nothing", "없음") },
+                    text = { it?.label ?: stringResource(Res.string.plugin_complication_nothing) },
                     onSelect = {
                         source = it
                         index = 0
@@ -289,12 +302,12 @@ private fun ComplicationEditor(slot: ComplicationSlot?, onSave: (ComplicationSlo
                 )
                 if (readings.size > 1 || index > 0) {
                     Picker(
-                        label = localized("Which", "항목"),
+                        label = stringResource(Res.string.plugin_complication_which),
                         options = readings.indices.toList().ifEmpty { listOf(index) },
                         selected = index,
                         text = { i ->
                             val name = readings.getOrNull(i)?.name()
-                            if (name == null) ordinal(i + 1) else localized("${ordinal(i + 1)} (currently: $name)", "${ordinal(i + 1)}(현재: ${name})")
+                            if (name == null) ordinal(i + 1) else stringResource(Res.string.plugin_complication_which_currently, ordinal(i + 1), name)
                         },
                         onSelect = { index = it },
                     )
@@ -319,9 +332,9 @@ private fun ComplicationEditor(slot: ComplicationSlot?, onSave: (ComplicationSlo
         confirmButton = {
             TextButton(onClick = {
                 onSave(source?.let { ref -> chosenProperty?.let { ComplicationSlot(ref.category, ref.item, index, it) } })
-            }) { Text(localized("Save", "저장")) }
+            }) { Text(stringResource(UtilRes.string.save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(localized("Cancel", "취소")) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UtilRes.string.cancel)) } },
     )
 }
 
@@ -396,7 +409,7 @@ private fun <T> Picker(
     label: String,
     options: List<T>,
     selected: T,
-    text: (T) -> String,
+    text: @Composable (T) -> String,
     onSelect: (T) -> Unit,
     enabled: Boolean = true,
 ) {
@@ -430,7 +443,7 @@ fun PreferredSourcesScreen(nav: NavBarNav, topBarParams: TopBarParams) {
     LaunchedEffect(Unit) {
         topBarParams.searchAvailable(null)
         topBarParams.actions {}
-        topBarParams.title(localized("Preferred sources", "기본 제공처"))
+        topBarParams.title(getString(Res.string.plugin_preferred_sources_title))
     }
     val libPebble = rememberLibPebble()
     val preferred by libPebble.preferredSourcePlugins.collectAsState()
@@ -438,7 +451,7 @@ fun PreferredSourcesScreen(nav: NavBarNav, topBarParams: TopBarParams) {
     LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item {
             Text(
-                localized("When more than one plugin offers the same thing, apps that don't ask for a particular one get the plugin chosen here.", "같은 데이터를 제공하는 플러그인이 여러 개면, 특정 플러그인을 지정하지 않은 앱은 여기서 고른 플러그인을 써요."),
+                stringResource(Res.string.plugin_preferred_sources_explanation),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -453,11 +466,16 @@ fun PreferredSourcesScreen(nav: NavBarNav, topBarParams: TopBarParams) {
                     Box {
                         TextButton(onClick = { expanded = true }) {
                             // With no choice made, the plugin that answers is the automatic one.
-                            Text(chosen?.name ?: "${localized(localized("Automatic", "자동"), "자동")} (${remember(preferred) { libPebble.sourcePlugin(ref.category, ref.item)?.name }})")
+                            Text(
+                                chosen?.name ?: stringResource(
+                                    Res.string.plugin_preferred_sources_automatic_named,
+                                    remember(preferred) { libPebble.sourcePlugin(ref.category, ref.item)?.name }.toString(),
+                                )
+                            )
                         }
                         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                             DropdownMenuItem(
-                                text = { Text(localized("Automatic", "자동")) },
+                                text = { Text(stringResource(UtilRes.string.automatic)) },
                                 onClick = {
                                     libPebble.setPreferredSourcePlugin(ref.category, ref.item, null)
                                     expanded = false
