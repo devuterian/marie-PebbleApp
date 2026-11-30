@@ -2816,6 +2816,28 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     },
                     show = { pebbleFeatures.supportsMusic() },
                 ),
+                basicSettingsToggleItem(
+                    title = SettingsText(localized("Look up album art online", "앨범 아트를 온라인에서 찾기")),
+                    description = SettingsText(
+                        localized(
+                            "Shows album art in the watch's music app. Sends the track title and artist to Apple (iTunes Search)",
+                            "시계 음악 앱에 앨범 아트를 표시합니다. 곡 제목과 아티스트를 Apple(iTunes Search)로 전송합니다",
+                        ),
+                    ),
+                    topLevelType = TopLevelType.Phone,
+                    section = Section.Music,
+                    checked = libPebbleConfig.watchConfig.lookUpAlbumArtOnline,
+                    onCheckChanged = {
+                        libPebble.updateConfig(
+                            libPebbleConfig.copy(
+                                watchConfig = libPebbleConfig.watchConfig.copy(
+                                    lookUpAlbumArtOnline = it
+                                )
+                            )
+                        )
+                    },
+                    show = { pebbleFeatures.supportsOnlineAlbumArtLookup() },
+                ),
             ) + watchPrefs
         }
 
