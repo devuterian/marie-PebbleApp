@@ -183,7 +183,7 @@ internal fun CalendarEvent.toTimelinePin(
         headings.add(watchText("Calendar", "캘린더"))
         paragraphs.add(calendar.name)
 
-        tinyIcon { TimelineIcon.TimelineCalendar }
+        tinyIcon { TimelineIcon.fromCode(calendar.iconCode) ?: TimelineIcon.TimelineCalendar }
         title { title }
         if (!location.isNullOrBlank()) {
             location { location }
