@@ -1229,6 +1229,8 @@ Data charges may apply, Wi-Fi is recommended.</string>
     <string name="watch_pref_timezone_source_is_manual">Timezone configured manually</string>
     <string name="watch_pref_timezone_source_is_manual_desc">Manually configure a time zone on the watch (instead of automatically using the time zone of the phone)</string>
     <string name="watch_pref_clock24h">24h clock</string>
+    <string name="watch_pref_charge_limit">Charge Limit</string>
+    <string name="watch_pref_charge_limit_desc">Stop charging at this level to extend battery lifespan. The watch runs from USB power once it is reached.</string>
     <string name="watch_pref_standby_mode">Standby Mode</string>
     <string name="watch_pref_standby_mode_desc">Watch will disable bluetooth when not in use (i.e. no movement is detected), to save power</string>
     <string name="watch_pref_left_handed_mode">Left-handed Mode</string>

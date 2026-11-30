@@ -592,6 +592,18 @@ internal enum class ActivityInsightsStyle(override val code: UByte, override val
     Playful(1u, "Playful"),
 }
 
+// The watch accepts 0 (off) or a limit between 50 and 95.
+internal enum class ChargeLimitLevel(override val code: UByte, override val displayName: String) : WatchPrefEnum {
+    Off(0u, "Off"),
+    Limit50(50u, "50%"),
+    Limit60(60u, "60%"),
+    Limit70(70u, "70%"),
+    Limit80(80u, "80%"),
+    Limit85(85u, "85%"),
+    Limit90(90u, "90%"),
+    Limit95(95u, "95%"),
+}
+
 public enum class EnumWatchPref(
     override val id: String,
     override val displayName: String,
@@ -777,6 +789,12 @@ public enum class EnumWatchPref(
         displayName = "Insights Style",
         defaultValue = ActivityInsightsStyle.Standard,
         options = ActivityInsightsStyle.entries,
+    ),
+    ChargeLimit(
+        id = "chargeLimitPct",
+        displayName = "Charge Limit",
+        defaultValue = ChargeLimitLevel.Off,
+        options = ChargeLimitLevel.entries,
     ),
     ;
 

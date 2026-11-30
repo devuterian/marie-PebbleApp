@@ -980,6 +980,8 @@
     <string name="watch_pref_timezone_source_is_manual">시간대 직접 설정</string>
     <string name="watch_pref_timezone_source_is_manual_desc">휴대폰의 시간대를 자동으로 따르는 대신 시계의 시간대를 직접 설정합니다</string>
     <string name="watch_pref_clock24h">24시간제</string>
+    <string name="watch_pref_charge_limit">충전 제한</string>
+    <string name="watch_pref_charge_limit_desc">설정한 충전량에서 충전을 멈춰 배터리 수명을 늘립니다. 제한에 도달하면 시계가 USB 전원으로 동작합니다.</string>
     <string name="watch_pref_standby_mode">대기 모드</string>
     <string name="watch_pref_standby_mode_desc">사용하지 않을 때(움직임이 감지되지 않을 때) 시계가 블루투스를 꺼서 전력을 절약합니다</string>
     <string name="watch_pref_left_handed_mode">왼손 모드</string>

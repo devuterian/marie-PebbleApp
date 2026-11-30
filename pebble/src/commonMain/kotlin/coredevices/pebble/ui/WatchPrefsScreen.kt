@@ -118,6 +118,8 @@ import coreapp.pebble.generated.resources.watch_pref_calendar_aware_quiet_time_d
 import coreapp.pebble.generated.resources.watch_pref_calendar_aware_quiet_time
 import coreapp.pebble.generated.resources.watch_pref_backlight_touch_desc
 import coreapp.pebble.generated.resources.watch_pref_backlight_touch
+import coreapp.pebble.generated.resources.watch_pref_charge_limit
+import coreapp.pebble.generated.resources.watch_pref_charge_limit_desc
 import coreapp.pebble.generated.resources.watch_pref_backlight_timeout_ms
 import coreapp.pebble.generated.resources.watch_pref_backlight_preset_desc
 import coreapp.pebble.generated.resources.watch_pref_backlight_preset
@@ -424,6 +426,7 @@ internal val WATCH_PREF_LAYOUT: List<PrefLayout> = listOf(
     PrefLayout(EnumWatchPref.InsightsStyle, Section.Health, SettingsGroup.Insights, name = Res.string.watch_pref_insights_style, description = Res.string.watch_pref_insights_style_desc),
 
     PrefLayout(BoolWatchPref.StandbyMode, Section.Other, name = Res.string.watch_pref_standby_mode, description = Res.string.watch_pref_standby_mode_desc),
+    PrefLayout(EnumWatchPref.ChargeLimit, Section.Other, name = Res.string.watch_pref_charge_limit, description = Res.string.watch_pref_charge_limit_desc),
 )
 
 private val LAYOUT = WATCH_PREF_LAYOUT.associateBy { it.pref }
