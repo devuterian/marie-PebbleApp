@@ -44,6 +44,13 @@ import coreapp.pebble.generated.resources.watch_pref_option_medium_low
 import coreapp.pebble.generated.resources.watch_pref_option_no_vibe
 import coreapp.pebble.generated.resources.watch_pref_option_nudge_nudge
 import coreapp.pebble.generated.resources.watch_pref_option_off
+import coreapp.pebble.generated.resources.watch_pref_option_percent_50
+import coreapp.pebble.generated.resources.watch_pref_option_percent_60
+import coreapp.pebble.generated.resources.watch_pref_option_percent_70
+import coreapp.pebble.generated.resources.watch_pref_option_percent_80
+import coreapp.pebble.generated.resources.watch_pref_option_percent_85
+import coreapp.pebble.generated.resources.watch_pref_option_percent_90
+import coreapp.pebble.generated.resources.watch_pref_option_percent_95
 import coreapp.pebble.generated.resources.watch_pref_option_other
 import coreapp.pebble.generated.resources.watch_pref_option_overlay
 import coreapp.pebble.generated.resources.watch_pref_option_playful
@@ -124,6 +131,13 @@ internal val WATCH_PREF_OPTION_LABELS: Map<String, StringResource> = mapOf(
     "Blinding" to Res.string.watch_pref_option_blinding,
     "Tap" to Res.string.watch_pref_option_tap,
     "Off" to Res.string.watch_pref_option_off,
+    "50%" to Res.string.watch_pref_option_percent_50,
+    "60%" to Res.string.watch_pref_option_percent_60,
+    "70%" to Res.string.watch_pref_option_percent_70,
+    "80%" to Res.string.watch_pref_option_percent_80,
+    "85%" to Res.string.watch_pref_option_percent_85,
+    "90%" to Res.string.watch_pref_option_percent_90,
+    "95%" to Res.string.watch_pref_option_percent_95,
     "Bright" to Res.string.watch_pref_option_bright,
     "Standard" to Res.string.watch_pref_option_standard,
     "Dim" to Res.string.watch_pref_option_dim,

@@ -177,7 +177,19 @@ internal fun LibPebbleNotification.toEntity(
     decision = decision,
     channelId = channelId,
     people = people.map { it.lookupKey },
+    itemId = uuid.takeIf { decision == NotificationDecision.SendToWatch },
+    messageKey = messageKey,
+    imageAspect = imageAspect?.toInt(),
 )
+
+internal fun LibPebbleNotification.wasSentAs(sent: NotificationEntity): Boolean =
+    packageName == sent.pkg &&
+            title == sent.title &&
+            body == sent.body &&
+            messageKey == sent.messageKey &&
+            imageAspect?.toInt() == sent.imageAspect &&
+            // Without a message to identify, only a replay of the same post is the same notification.
+            (messageKey != null || timestamp.asMillisecond() == sent.timestamp)
 
 internal fun NotificationResult.notification(): LibPebbleNotification? = when (this) {
     is NotificationResult.Extracted -> notification

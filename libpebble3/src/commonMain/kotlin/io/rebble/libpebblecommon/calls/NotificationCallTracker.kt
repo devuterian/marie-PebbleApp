@@ -12,7 +12,7 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * A call notification posted by the calling app. It is ringing while it offers an answer action.
  */
-data class NotificationCall(
+internal data class NotificationCall(
     val contactName: String?,
     val contactNumber: String?,
     val ringing: Boolean,
@@ -22,7 +22,7 @@ data class NotificationCall(
  * Drives [Call] state from call notifications, for apps whose calls never reach the system
  * telephony or Telecom stack. Calls that stack reports are left alone.
  */
-class NotificationCallTracker(
+internal class NotificationCallTracker(
     private val currentCall: MutableStateFlow<Call?>,
     private val answer: () -> Unit,
     private val end: () -> Unit,
