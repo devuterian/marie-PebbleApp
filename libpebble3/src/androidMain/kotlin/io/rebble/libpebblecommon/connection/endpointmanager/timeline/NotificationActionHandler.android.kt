@@ -1,6 +1,5 @@
 package io.rebble.libpebblecommon.connection.endpointmanager.timeline
 
-import io.rebble.libpebblecommon.util.watchText
 import android.app.ActivityOptions
 import android.app.PendingIntent
 import android.app.RemoteInput
@@ -15,9 +14,12 @@ import io.rebble.libpebblecommon.database.entity.BaseAction
 import io.rebble.libpebblecommon.database.entity.MuteState
 import io.rebble.libpebblecommon.io.rebble.libpebblecommon.notification.AndroidPebbleNotificationListenerConnection
 import io.rebble.libpebblecommon.io.rebble.libpebblecommon.notification.LibPebbleNotificationAction
+import io.rebble.libpebblecommon.io.rebble.libpebblecommon.notification.LibPebbleNotificationAction.SemanticAction
 import io.rebble.libpebblecommon.packets.blobdb.TimelineAttribute
 import io.rebble.libpebblecommon.packets.blobdb.TimelineIcon
 import io.rebble.libpebblecommon.packets.blobdb.TimelineItem
+import io.rebble.libpebblecommon.util.systemLanguage
+import io.rebble.libpebblecommon.util.watchText
 import io.rebble.libpebblecommon.services.blobdb.TimelineActionResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -39,7 +41,7 @@ internal class AndroidNotificationActionHandler(
             return TimelineActionResult(
                 success = false,
                 icon = TimelineIcon.ResultFailed,
-                title = watchText("Failed", "실패했어요")
+                title = "Failed"
             )
         }
     }
@@ -119,11 +121,7 @@ internal class AndroidNotificationActionHandler(
                 return errorResponse()
             }
         logger.d { "handleReply() actionIntent result code: $resultCode" }
-        return TimelineActionResult(
-            success = true,
-            icon = TimelineIcon.ResultSent,
-            title = watchText("Replied", "답장했어요")
-        )
+        return repliedResult()
     }
 
     private suspend fun handleGeneric(notificationAction: LibPebbleNotificationAction): TimelineActionResult {
@@ -132,11 +130,7 @@ internal class AndroidNotificationActionHandler(
             return errorResponse()
         }
         logger.d { "handleGeneric() actionIntent result code: $resultCode" }
-        return TimelineActionResult(
-            success = true,
-            icon = TimelineIcon.GenericConfirmation,
-            title = watchText("Complete", "완료했어요")
-        )
+        return notificationAction.genericActionResult()
     }
 
     private suspend fun handleDismiss(itemId: Uuid): TimelineActionResult {
@@ -144,7 +138,7 @@ internal class AndroidNotificationActionHandler(
         return TimelineActionResult(
             success = true,
             icon = TimelineIcon.ResultDismissed,
-            title = watchText("Dismissed", "알림을 지웠어요")
+            title = "Dismissed"
         )
     }
 
@@ -156,7 +150,7 @@ internal class AndroidNotificationActionHandler(
         return TimelineActionResult(
             success = true,
             icon = TimelineIcon.ResultMute,
-            title = watchText("Muted", "알림을 껐어요")
+            title = "Muted"
         )
     }
 
@@ -170,7 +164,7 @@ internal class AndroidNotificationActionHandler(
         return TimelineActionResult(
             success = true,
             icon = TimelineIcon.ResultMute,
-            title = watchText("Muted", "알림을 껐어요")
+            title = "Muted"
         )
     }
 
@@ -231,6 +225,40 @@ internal class AndroidNotificationActionHandler(
             } else {
                 intent.send(actionContext, 0, fillIntent, callback, null)
             }
+        }
+    }
+}
+
+private fun repliedResult(language: String = systemLanguage()) = TimelineActionResult(
+    success = true,
+    icon = TimelineIcon.ResultSent,
+    title = watchText("Replied", "답장했어요", language),
+)
+
+internal fun LibPebbleNotificationAction.genericActionResult(language: String = systemLanguage()): TimelineActionResult {
+    fun result(icon: TimelineIcon, title: String) = TimelineActionResult(
+        success = true,
+        icon = icon,
+        title = title,
+    )
+
+    return when (semanticAction) {
+        SemanticAction.Reply -> repliedResult(language)
+        SemanticAction.MarkAsRead -> result(TimelineIcon.NotificationGoogleInbox, watchText("Marked as read", "읽음으로 표시했어요", language))
+        SemanticAction.MarkAsUnread -> result(TimelineIcon.GenericEmail, watchText("Marked as unread", "읽지 않음으로 표시했어요", language))
+        SemanticAction.Delete -> result(TimelineIcon.ResultDeleted, watchText("Deleted", "삭제했어요", language))
+        SemanticAction.Archive -> result(TimelineIcon.GenericConfirmation, watchText("Archived", "보관했어요", language))
+        SemanticAction.Mute -> result(TimelineIcon.ResultMute, watchText("Muted", "음소거했어요", language))
+        SemanticAction.Unmute -> result(TimelineIcon.ResultUnmute, watchText("Unmuted", "음소거를 해제했어요", language))
+        SemanticAction.ThumbsUp -> result(TimelineIcon.ThumbsUp, watchText("Liked", "좋아요를 눌렀어요", language))
+        // The firmware has no thumbs-down result icon.
+        SemanticAction.ThumbsDown -> result(TimelineIcon.GenericConfirmation, watchText("Disliked", "싫어요를 눌렀어요", language))
+        SemanticAction.Call -> result(TimelineIcon.DuringPhoneCall, watchText("Calling", "전화를 거는 중이에요", language))
+        SemanticAction.None -> if (title.trim().equals("Like", ignoreCase = true)) {
+            // Some apps only provide the label instead of a semantic action.
+            result(TimelineIcon.ThumbsUp, watchText("Liked", "좋아요를 눌렀어요", language))
+        } else {
+            result(TimelineIcon.GenericConfirmation, watchText("Complete", "완료했어요", language))
         }
     }
 }
