@@ -128,4 +128,6 @@
         <item quantity="one">%1$dd ago</item>
         <item quantity="other">%1$dd ago</item>
     </plurals>
+    <string name="dynamic_theme">Dynamic Theme</string>
+    <string name="dynamic_theme_description">Apply dynamic colors from your wallpaper to the chosen theme</string>
 </resources>

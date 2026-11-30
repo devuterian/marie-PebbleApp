@@ -383,6 +383,8 @@ import coreapp.pebble.generated.resources.wispr_flow_logo_white
 import coreapp.util.generated.resources.Res as UtilRes
 import coreapp.util.generated.resources.automatic
 import coreapp.util.generated.resources.cancel
+import coreapp.util.generated.resources.dynamic_theme
+import coreapp.util.generated.resources.dynamic_theme_description
 import coreapp.util.generated.resources.ok
 import coredevices.CoreBackgroundSync
 import coredevices.EnableExperimentalDevices
@@ -468,6 +470,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import theme.CoreAppTheme
 import theme.ThemeProvider
 import theme.currentColorScheme
+import theme.supportsDynamicTheme
 import kotlin.math.roundToLong
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
@@ -768,6 +771,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
     val themeProvider: ThemeProvider = koinInject()
     val settings: Settings = koinInject()
     val currentTheme by themeProvider.theme.collectAsState()
+    val dynamicColor by themeProvider.dynamicColor.collectAsState()
     val pebbleFeatures = koinInject<PebbleFeatures>()
     val pebbleAccount = koinInject<PebbleAccount>()
     val loggedIn by pebbleAccount.loggedIn.collectAsState()
@@ -994,6 +998,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
             watchPrefs,
             rebbleVoiceAvailable,
             platformSttAvailable,
+            currentTheme,
+            dynamicColor,
             anyWatchSupportsFiveMinHrm,
             anyWatchNeedsPhoneSideDnd,
             healthPlatformAvailable,
@@ -1153,6 +1159,19 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     keywords = "tabs navigation health notifications devices apps index",
                     action = { nav.navigateTo(PebbleNavBarRoutes.NavBarTabsRoute) },
                 ) },
+                basicSettingsToggleItem(
+                    id = "dynamic_color",
+                    title = SettingsText(UtilRes.string.dynamic_theme),
+                    description = SettingsText(UtilRes.string.dynamic_theme_description),
+                    keywords = "dynamic theme color wallpaper material you",
+                    topLevelType = TopLevelType.Phone,
+                    section = Section.General,
+                    checked = dynamicColor,
+                    onCheckChanged = {
+                        themeProvider.setDynamicColor(it)
+                    },
+                    show = { supportsDynamicTheme() },
+                ),
                 basicSettingsToggleItem(
                     id = SettingsIds.HealthImperialUnits,
                     title = SettingsText(Res.string.settings_imperial_units),
