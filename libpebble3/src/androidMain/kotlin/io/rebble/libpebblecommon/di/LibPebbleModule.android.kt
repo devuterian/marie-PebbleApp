@@ -107,6 +107,7 @@ internal actual val platformModule: Module = module {
         delayBleDisconnections = true,
         supportsBtClassic = true,
         supportsGattAutoConnect = true,
+        republishGattServicesOnPpogInitTimeout = true,
     ) }
 
     scope<ConnectionScope> {

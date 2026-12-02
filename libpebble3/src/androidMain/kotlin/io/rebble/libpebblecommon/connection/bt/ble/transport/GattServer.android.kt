@@ -313,8 +313,16 @@ internal actual class GattServer(
             )
     }
 
+    @SuppressLint("MissingPermission")
     actual fun unregisterDevice(identifier: PebbleBleIdentifier) {
-        callback.registeredDevices.remove(identifier.macAddress)
+        val removed = callback.registeredDevices.remove(identifier.macAddress)
+        if (removed != null) {
+            try {
+                server.cancelConnection(removed.device)
+            } catch (e: SecurityException) {
+                logger.d("error cancelling gatt server connection", e)
+            }
+        }
     }
 
     @SuppressLint("MissingPermission")

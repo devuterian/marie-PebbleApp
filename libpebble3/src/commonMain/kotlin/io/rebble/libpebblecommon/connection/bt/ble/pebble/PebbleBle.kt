@@ -65,9 +65,10 @@ internal class PebbleBle(
 
             is GattConnectionResult.Success -> result.client
         }
-        // Force a refresh of the OS GATT cache (not used, but an option later if we don't find a
-        // better way to do this).
-//        device.refreshServicesNative()
+        if (lastError == ConnectionFailureReason.TimeoutInitializingPpog) {
+            logger.d("refreshing GATT services cache after PPoG init timeout")
+            device.refreshServicesNative()
+        }
         val discovered = device.discoverServices()
         logger.d("services = ${device.services}")
 
@@ -196,9 +197,10 @@ internal class PebbleBle(
                 // forward-PPoG for this connection and let the phone's own
                 // GATT server carry the session.
                 logger.w(
-                    "reversed PPoG setup failed (likely stale iOS GATT cache); falling back to forward",
+                    "reversed PPoG setup failed (likely stale GATT cache); refreshing cache and falling back to forward",
                     e
                 )
+                device.refreshServicesNative()
                 if (!gattServerManager.registerDevice(identifier, pPoGStream.inboundPPoGBytesChannel)) {
                     return PebbleConnectionResult.Failed(ConnectionFailureReason.RegisterGattServer)
                 }
