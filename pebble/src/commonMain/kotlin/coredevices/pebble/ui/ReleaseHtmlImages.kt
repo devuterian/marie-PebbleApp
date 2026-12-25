@@ -32,7 +32,7 @@ internal fun normalizeReleaseImages(content: String): String {
     }
     visit(root)
     val result = StringBuilder(content)
-    replacements.sortedByDescending { it.first }.forEach { (start, end, replacement) -> result.replace(start, end, replacement) }
+    replacements.sortedByDescending { it.first }.forEach { (start, end, replacement) -> result.setRange(start, end, replacement) }
     return result.toString()
 }
 
