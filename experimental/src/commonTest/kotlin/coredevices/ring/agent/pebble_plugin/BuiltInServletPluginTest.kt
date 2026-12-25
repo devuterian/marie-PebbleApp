@@ -135,7 +135,7 @@ class BuiltInServletPluginTest {
     }
 
     @Test
-    fun `a successful call answers with a toast, or the raw result when there is none`() = runTest {
+    fun `a successful call answers with a toast or the raw result when there is none`() = runTest {
         val alarm = RecordingTool("set_alarm", ToolCallResult("Alarm created", SemanticResult.AlarmCreation(LocalTime(8, 0))))
         val list = RecordingTool("create_list_item", ToolCallResult("{}", SemanticResult.ListItemCreation("milk", listUsed = "Shopping")))
         val plain = RecordingTool("do_thing", OK)
@@ -147,7 +147,7 @@ class BuiltInServletPluginTest {
     }
 
     @Test
-    fun `a failed call becomes an error, recoverable ones as invalid arguments`() = runTest {
+    fun `failed calls return errors with recoverable failures mapped to invalid arguments`() = runTest {
         val badArgs = RecordingTool(
             "parse",
             ToolCallResult("{}", SemanticResult.GenericFailure("Could not parse time", llmRecoverable = true)),

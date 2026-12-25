@@ -24,7 +24,7 @@ class WeatherIconsTest {
     }
 
     @Test
-    fun `an icon is the glyph alone, in one colour`() {
+    fun `an icon is the glyph alone in one colour`() {
         val icon = WeatherIcons.icon(WeatherPlugin.ICON_SUN, 24)
         assertEquals(0, icon.alphaAt(0, 0), "the corner is empty")
         assertEquals(0x3, icon.alphaAt(12, 12), "the sun is opaque")
@@ -32,7 +32,7 @@ class WeatherIconsTest {
     }
 
     @Test
-    fun `every condition renders, including one nobody has a glyph for`() {
+    fun `every condition renders even without a glyph`() {
         val names = listOf(
             WeatherPlugin.ICON_SUN, WeatherPlugin.ICON_PARTLY_CLOUDY, WeatherPlugin.ICON_CLOUDY,
             WeatherPlugin.ICON_LIGHT_RAIN, WeatherPlugin.ICON_HEAVY_RAIN,

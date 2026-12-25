@@ -62,7 +62,7 @@ class PluginActionsTest {
     ).metadata
 
     @Test
-    fun `destination actions are not agent actions, but send_to_agent is`() {
+    fun `destination actions are not agent actions but send_to_agent is`() {
         assertEquals(listOf("create_todo"), things.agentActions().map { it.name })
         assertEquals(emptyList(), notes.agentActions())
         assertEquals(listOf("send_to_agent"), claude.agentActions().map { it.name })
@@ -89,7 +89,7 @@ class PluginActionsTest {
     }
 
     @Test
-    fun `the servlet plugins never reach the agent list, which has them as servlets`() {
+    fun `the agent list includes servlet plugins only as servlets`() {
         assertTrue(clock.offers(PluginGrant.Actions))
         assertEquals(listOf(things), listOf(clock, things).forAgent())
     }

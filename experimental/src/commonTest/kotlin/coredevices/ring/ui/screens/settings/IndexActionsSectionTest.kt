@@ -131,7 +131,7 @@ class IndexActionsSectionTest {
     }
 
     @Test
-    fun `row subtitles say not connected, then hold to reconfigure`() {
+    fun `row subtitles say not connected then hold to reconfigure`() {
         val connected = DestinationItem.Installed(Notion, "Notion", connected = true, hasLockerPage = false)
         val inStore = DestinationItem.InStore(StorePlugin(FakePlugin(name = "Things").metadata, configurable = false))
 
@@ -199,7 +199,7 @@ class IndexActionsSectionTest {
     )
 
     @Test
-    fun `only the built-in feed, iPhone Reminders and plugins are offered`() {
+    fun `only the built-in feed and iPhone Reminders and plugins are offered`() {
         val plugin = PblPluginIntegrationProvider.forPlugin(thingsPlugin(IntegrationSupport.Note).metadata, FakePlugins())!!
         val all = listOf(Index, Notion, Obsidian, GoogleTasks, IosReminders, Tasker, plugin)
 
