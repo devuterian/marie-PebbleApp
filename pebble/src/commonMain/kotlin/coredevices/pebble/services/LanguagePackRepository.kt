@@ -18,13 +18,14 @@ import io.rebble.libpebblecommon.connection.PebbleDevice
 import io.rebble.libpebblecommon.connection.PebbleIdentifier
 import io.rebble.libpebblecommon.connection.endpointmanager.FirmwareUpdater.FirmwareUpdateStatus
 import io.rebble.libpebblecommon.connection.endpointmanager.InstalledLanguagePack
-import io.rebble.libpebblecommon.connection.endpointmanager.LanguagePackInstallState
 import io.rebble.libpebblecommon.locker.getLockerPBWCacheDirectory
 import io.rebble.libpebblecommon.metadata.WatchHardwarePlatform
+import io.rebble.libpebblecommon.packets.MAX_LANGUAGE_PACKS
 import io.rebble.libpebblecommon.packets.ProtocolCapsFlag
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -33,10 +34,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -121,13 +120,13 @@ class LanguagePackRepository(
                     // Lets a firmware update start first: they can't share PutBytes.
                     delay(3.minutes)
                     val current = watches.first().firstOrNull { it.identifier == watch.identifier }
-                    if (current is ConnectedPebbleDevice) autoUpdate(current, watches)
+                    if (current is ConnectedPebbleDevice) autoUpdate(current)
                 }
             }
         }
     }
 
-    private suspend fun autoUpdate(watch: ConnectedPebbleDevice, watches: Flow<List<PebbleDevice>>) {
+    private suspend fun autoUpdate(watch: ConnectedPebbleDevice) {
         if (watch.firmwareUpdateState !is FirmwareUpdateStatus.NotInProgress) return
         val manifest = manifest.filterNotNull().first()
         val available = languagePacksForWatch(manifest, watch)
@@ -140,26 +139,26 @@ class LanguagePackRepository(
                     val installed = watch.installedLanguagePack ?: return
                     val update = updateFor(installed.isoLocal, installed.version) ?: return
                     logger.i { "Auto-updating ${installed.isoLocal} v${installed.version} to v${update.version}" }
-                    watch.installLanguagePack(prepareDownload(update), update.displayName())
+                    install(watch, update, activate = true)
                     return
                 }
-                for (pack in watch.listLanguagePacks().filter { it.hasTranslation }) {
+                var installed = watch.listLanguagePacks()
+                for (pack in installed.filter { it.hasTranslation }) {
+                    if (installed.size >= MAX_LANGUAGE_PACKS) return
                     val update = updateFor(pack.locale, pack.version) ?: continue
                     logger.i { "Auto-updating ${pack.locale} v${pack.version} to v${update.version}" }
-                    val path = prepareDownload(update)
-                    // The watch adds a same-locale pack to a new slot.
-                    if (!watch.removeLanguagePack(pack)) {
-                        logger.w { "Couldn't remove ${pack.locale} to update it" }
-                        continue
-                    }
-                    watch.installLanguagePack(path, update.displayName(), activate = pack.isActive)
-                    val stillConnected = withTimeoutOrNull(5.minutes) {
-                        watches.map { devices ->
-                            devices.firstOrNull { it.identifier == watch.identifier } as? ConnectedPebbleDevice
-                        }.dropWhile { it?.languagePackInstallState is LanguagePackInstallState.Idle }
-                            .first { it == null || it.languagePackInstallState is LanguagePackInstallState.Idle }
-                    }
-                    if (stillConnected == null) return
+                    val transfer = install(watch, update, activate = pack.isActive) ?: return
+                    withTimeoutOrNull(5.minutes) { transfer.join() } ?: return
+                    if (transfer.isCancelled) return
+                    val after = watch.listLanguagePacks()
+                    val added = after.singleOrNull { candidate -> installed.none { it.slot == candidate.slot } } ?: return
+                    if (!added.readable || !added.hasTranslation) return
+                    if (!update.matchesReplacement(added.locale, added.version, added.isActive, pack.isActive)) return
+                    val old = after.singleOrNull {
+                        it.slot == pack.slot && it.locale == pack.locale && it.version == pack.version && !it.isActive
+                    } ?: return
+                    if (!watch.removeLanguagePack(old)) return
+                    installed = after - old
                 }
             }
         } catch (e: CancellationException) {
@@ -169,15 +168,14 @@ class LanguagePackRepository(
         }
     }
 
-    suspend fun prepareDownload(pack: LanguagePack): Path = withContext(Dispatchers.IO) {
-        withTimeout(30.seconds) {
-            val bytes = downloadBytes(pack.file, pack.size)
-            pack.verify(bytes)
-            val directory = getLockerPBWCacheDirectory(appContext)
-            SystemFileSystem.createDirectories(directory)
-            val path = Path(directory, "language.pbl")
+    suspend fun install(watch: ConnectedPebbleDevice, pack: LanguagePack, activate: Boolean): Job? = withContext(Dispatchers.IO) {
+        val bytes = withTimeout(30.seconds) { downloadBytes(pack.file, pack.size) }
+        pack.verify(bytes)
+        val directory = getLockerPBWCacheDirectory(appContext)
+        SystemFileSystem.createDirectories(directory)
+        startLanguagePackTransfer(Path(directory, languagePackFileName())) { path ->
             SystemFileSystem.sink(path).buffered().use { it.write(bytes) }
-            path
+            watch.installLanguagePack(path, pack.displayName(), activate)
         }
     }
 
@@ -204,6 +202,25 @@ class LanguagePackRepository(
             ?: "${installed.isoLocal} (v${installed.version})"
     }
 }
+
+internal fun languagePackFileName(): String = "language-${Uuid.random()}.pbl"
+
+internal suspend fun startLanguagePackTransfer(path: Path, start: suspend (Path) -> Job?): Job? {
+    var transfer: Job? = null
+    try {
+        transfer = start(path)
+        return transfer
+    } finally {
+        val cleanup = {
+            runCatching { SystemFileSystem.delete(path, mustExist = false) }
+                .onFailure { Logger.w(it) { "Could not delete temporary language pack" } }
+        }
+        if (transfer == null) cleanup() else transfer.invokeOnCompletion { cleanup() }
+    }
+}
+
+internal fun LanguagePack.matchesReplacement(locale: String, version: Int, active: Boolean, wasActive: Boolean): Boolean =
+    canonicalLocale(isoLocal) == canonicalLocale(locale) && this.version == version && active == wasActive
 
 /** Only to a published pack, which replaces any legacy pack even with a lower version. */
 internal fun languagePackUpdate(available: List<LanguagePack>, locale: String, version: Int): LanguagePack? =

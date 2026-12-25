@@ -16,8 +16,9 @@ actual fun readNameFromContentUri(appContext: AppContext, uri: Uri): String? = u
 actual fun writeFile(
     appContext: AppContext,
     uri: Uri,
+    fileName: String,
 ): Path? {
-    val fileToWrite = getTempFilePath(appContext, "sideloaded_file")
+    val fileToWrite = getTempFilePath(appContext, fileName)
     val nsUrl = NSURL(string = uri.toString())
     val securityScoped = nsUrl.startAccessingSecurityScopedResource()
     if (!securityScoped) {

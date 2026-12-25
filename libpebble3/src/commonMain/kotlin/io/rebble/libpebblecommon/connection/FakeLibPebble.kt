@@ -91,6 +91,7 @@ import io.rebble.libpebblecommon.weather.WeatherLocationData
 import io.rebble.libpebblecommon.web.LockerEntry
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -891,8 +892,7 @@ internal class FakeConnectedDevice(
 
     override suspend fun removeLanguagePack(pack: WatchLanguagePack): Boolean = false
 
-    override fun installLanguagePack(path: Path, name: String, activate: Boolean) {
-    }
+    override fun installLanguagePack(path: Path, name: String, activate: Boolean): Job? = null
 
     override fun installLanguagePack(url: String, name: String, activate: Boolean) {
     }

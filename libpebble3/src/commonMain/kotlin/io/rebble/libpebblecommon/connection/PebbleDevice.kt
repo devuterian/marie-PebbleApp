@@ -20,6 +20,7 @@ import io.rebble.libpebblecommon.protocolhelpers.PebblePacket
 import io.rebble.libpebblecommon.services.WatchInfo
 import io.rebble.libpebblecommon.services.appmessage.AppMessageData
 import io.rebble.libpebblecommon.services.appmessage.AppMessageResult
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.io.files.Path
@@ -230,7 +231,7 @@ public object ConnectedPebble {
         public suspend fun setActiveLanguage(pack: WatchLanguagePack?): Boolean
         public suspend fun listLanguagePacks(): List<WatchLanguagePack>
         public suspend fun removeLanguagePack(pack: WatchLanguagePack): Boolean
-        public fun installLanguagePack(path: Path, name: String, activate: Boolean = true)
+        public fun installLanguagePack(path: Path, name: String, activate: Boolean = true): Job?
         public fun installLanguagePack(url: String, name: String, activate: Boolean = true)
     }
 

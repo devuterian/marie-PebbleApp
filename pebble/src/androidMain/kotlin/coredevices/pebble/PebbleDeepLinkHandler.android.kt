@@ -41,7 +41,8 @@ actual fun readNameFromContentUri(appContext: AppContext, uri: Uri): String? {
 
 actual fun writeFile(
     appContext: AppContext,
-    uri: Uri
+    uri: Uri,
+    fileName: String,
 ): Path? {
     val stream = try {
         appContext.context.contentResolver.openInputStream(uri.toAndroidUri())
@@ -53,7 +54,7 @@ actual fun writeFile(
         logger.e { "writeFile: stream is null" }
         return null
     }
-    val fileToWrite = getTempFilePath(appContext, "sideloaded_file")
+    val fileToWrite = getTempFilePath(appContext, fileName)
     stream.asSource().buffered().use { source ->
         SystemFileSystem.sink(fileToWrite).use { sink ->
             source.transferTo(sink)

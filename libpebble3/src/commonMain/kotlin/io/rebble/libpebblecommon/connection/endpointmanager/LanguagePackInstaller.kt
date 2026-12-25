@@ -15,6 +15,7 @@ import io.rebble.libpebblecommon.protocolhelpers.PebblePacket
 import io.rebble.libpebblecommon.services.WatchInfo
 import io.rebble.libpebblecommon.web.FirmwareDownloader
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -30,6 +32,8 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.files.SystemTemporaryDirectory
+import kotlin.uuid.Uuid
 import kotlin.coroutines.cancellation.CancellationException
 
 internal interface LanguagePackInstaller {
@@ -125,8 +129,8 @@ internal class RealLanguagePackInstaller(
         installLanguagePackInternal(null, url, name, activate)
     }
 
-    override fun installLanguagePack(path: Path, name: String, activate: Boolean) {
-        installLanguagePackInternal(path, null, name, activate)
+    override fun installLanguagePack(path: Path, name: String, activate: Boolean): Job? {
+        return installLanguagePackInternal(path, null, name, activate)
     }
 
     private fun installLanguagePackInternal(
@@ -134,23 +138,26 @@ internal class RealLanguagePackInstaller(
         url: String?,
         name: String,
         activate: Boolean,
-    ) {
-        if (_state.value !is LanguagePackInstallState.Idle) {
-            return
-        }
+    ): Job? {
+        val previous = _state.value as? LanguagePackInstallState.Idle ?: return null
+        if (!_state.compareAndSet(previous, LanguagePackInstallState.Downloading(name))) return null
         val addToExisting = multiplePacks
-        val previousLanguage = (_state.value as? LanguagePackInstallState.Idle)?.activeLanguage
+        val previousLanguage = previous.activeLanguage
         fun idle(error: String? = null): LanguagePackInstallState.Idle {
             error?.let { errorTracker.reportError(UserFacingError.FailedToInstallLanguagePack(it)) }
             return LanguagePackInstallState.Idle(activeLanguage = previousLanguage)
         }
         val progressFlow = MutableStateFlow(0.0f)
-        _state.value = LanguagePackInstallState.Downloading(name)
-        connectionCoroutineScope.launch {
+        return connectionCoroutineScope.launch {
             val path = when {
                 sideloadPath != null -> sideloadPath
                 url != null -> {
-                    val downloadedPath = firmwareDownloader.downloadFirmware(url, "pbl")
+                    val temporary = Path(SystemTemporaryDirectory, "language-${Uuid.random()}.pbl")
+                    coroutineContext.job.invokeOnCompletion {
+                        runCatching { SystemFileSystem.delete(temporary, mustExist = false) }
+                            .onFailure { logger.w(it) { "Could not delete temporary language pack" } }
+                    }
+                    val downloadedPath = firmwareDownloader.downloadFirmware(url, "pbl", temporary)
                     if (downloadedPath == null) {
                         _state.value = idle("Failed to download language pack")
                         return@launch

@@ -25,10 +25,9 @@ internal class FirmwareDownloader(
     private val logger = Logger.withTag("FirmwareDownloader")
     private val fwDir = getLockerPBWCacheDirectory(appContext)
 
-    suspend fun downloadFirmware(url: String, type: String): Path? {
+    suspend fun downloadFirmware(url: String, type: String, path: Path = Path(fwDir, "download.$type")): Path? {
         logger.d { "downloadFirmware: $url" }
         return withTimeoutOr(30.seconds, {
-            val path = Path(fwDir, "download.$type")
             SystemFileSystem.delete(path, mustExist = false)
             val response = try {
                 httpClient.get(url)

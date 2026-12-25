@@ -440,8 +440,7 @@ private fun LanguagePackPickerDialog(
                     preparing = true
                     scope.launch {
                         try {
-                            val path = languagePackRepository.prepareDownload(lp)
-                            watch.installLanguagePack(path, lp.displayName(), activate)
+                            checkNotNull(languagePackRepository.install(watch, lp, activate))
                             onInstallStarted()
                         } catch (e: TimeoutCancellationException) {
                             error = getString(Res.string.langpack_error_timeout)

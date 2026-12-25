@@ -10,6 +10,8 @@ import coredevices.pebble.account.PebbleAccount
 import coredevices.pebble.firmware.FirmwareUpdateUiTracker
 import coredevices.pebble.services.PEBBLE_FEED_URL
 import coredevices.pebble.services.REBBLE_FEED_URL
+import coredevices.pebble.services.languagePackFileName
+import coredevices.pebble.services.startLanguagePackTransfer
 import coredevices.pebble.ui.NavBarRoute
 import coredevices.pebble.ui.PebbleNavBarRoutes
 import coredevices.pebble.ui.Section
@@ -49,7 +51,7 @@ import org.jetbrains.compose.resources.getString
 
 expect fun readNameFromContentUri(appContext: AppContext, uri: Uri): String?
 
-expect fun writeFile(appContext: AppContext, uri: Uri): Path?
+expect fun writeFile(appContext: AppContext, uri: Uri, fileName: String = "sideloaded_file"): Path?
 
 interface PebbleDeepLinkHandler {
     val initialLockerSync: StateFlow<Boolean>
@@ -222,22 +224,24 @@ class RealPebbleDeepLinkHandler(
 
     private fun handleLanguagePack(uri: Uri, name: String): Boolean {
         logger.v { "handleLanguagePack() $uri" }
-        val file = writeFile(context, uri)
+        val file = writeFile(context, uri, languagePackFileName())
         if (file == null) {
             logger.w { "handleLanguagePack: couldn't write file" }
             GlobalScope.launch { _snackBarMessages.tryEmit(getString(Res.string.deeplink_langpack_load_failed)) }
             return false
         }
         GlobalScope.launch {
-            val connectedWatch =
-                libPebble.watches.first().filterIsInstance<ConnectedPebble.Language>().firstOrNull()
-            if (connectedWatch == null) {
-                logger.w { "handleLanguagePack: no connected watch" }
-                _snackBarMessages.tryEmit(getString(Res.string.deeplink_langpack_no_watch))
-                return@launch
+            startLanguagePackTransfer(file) {
+                val connectedWatch =
+                    libPebble.watches.first().filterIsInstance<ConnectedPebble.Language>().firstOrNull()
+                if (connectedWatch == null) {
+                    logger.w { "handleLanguagePack: no connected watch" }
+                    _snackBarMessages.tryEmit(getString(Res.string.deeplink_langpack_no_watch))
+                    return@startLanguagePackTransfer null
+                }
+                _snackBarMessages.tryEmit(getString(Res.string.deeplink_langpack_installing))
+                connectedWatch.installLanguagePack(file, name)
             }
-            _snackBarMessages.tryEmit(getString(Res.string.deeplink_langpack_installing))
-            connectedWatch.installLanguagePack(file, name)
         }
         return true
     }

@@ -1,6 +1,13 @@
 package coredevices.pebble.services
 
 import io.rebble.libpebblecommon.metadata.WatchHardwarePlatform
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.test.runTest
+import kotlinx.io.buffered
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.files.SystemTemporaryDirectory
+import kotlinx.io.readByteArray
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
@@ -8,6 +15,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class LanguagePackRepositoryTest {
     private val json = Json { ignoreUnknownKeys = true }
@@ -62,6 +70,35 @@ class LanguagePackRepositoryTest {
         assertNull(languagePackUpdate(available, "de_DE", 16))
         assertNull(languagePackUpdate(available, "he_IL", 1))
         assertNull(languagePackUpdate(available, "fr_FR", 1))
+    }
+
+    @Test
+    fun concurrentTransfersKeepSeparateFilesUntilCompletion() = runTest {
+        val first = Path(SystemTemporaryDirectory, languagePackFileName())
+        val second = Path(SystemTemporaryDirectory, languagePackFileName())
+        val job = Job()
+        startLanguagePackTransfer(first) { path ->
+            SystemFileSystem.sink(path).buffered().use { it.write(byteArrayOf(1)) }
+            job
+        }
+        startLanguagePackTransfer(second) { path ->
+            SystemFileSystem.sink(path).buffered().use { it.write(byteArrayOf(2)) }
+            null
+        }
+        assertFalse(SystemFileSystem.exists(second))
+        assertEquals(1.toByte(), SystemFileSystem.source(first).buffered().use { it.readByteArray().single() })
+        job.complete()
+        assertFalse(SystemFileSystem.exists(first))
+    }
+
+    @Test
+    fun replacementRequiresExpectedLocaleVersionAndActivation() {
+        val update = legacy("ko_KR")
+        assertTrue(update.matchesReplacement("ko-KR", 38, active = true, wasActive = true))
+        assertTrue(update.matchesReplacement("ko_KR", 38, active = false, wasActive = false))
+        assertFalse(update.matchesReplacement("ko_KR", 38, active = false, wasActive = true))
+        assertFalse(update.matchesReplacement("ko_KR", 37, active = true, wasActive = true))
+        assertFalse(update.matchesReplacement("de_DE", 38, active = true, wasActive = true))
     }
 
     @Test
