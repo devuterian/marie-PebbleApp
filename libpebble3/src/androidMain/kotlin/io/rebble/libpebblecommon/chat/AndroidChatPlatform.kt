@@ -46,7 +46,7 @@ internal class AndroidChatPlatform(
         _availability.value = currentAvailability()
     }
 
-    /** Succeeds once the radio confirms every part, or if it doesn't answer in time (the message may still be queued). */
+    /** Succeeds only when the radio confirms every part. */
     override suspend fun send(number: String, text: String): Boolean {
         refresh()
         if (!granted(Manifest.permission.SEND_SMS)) return false
@@ -70,18 +70,16 @@ internal class AndroidChatPlatform(
                 PendingIntent.getBroadcast(context, it, Intent(action).setPackage(context.packageName), PendingIntent.FLAG_IMMUTABLE)
             })
             sms.sendMultipartTextMessage(number, null, parts, sentIntents, null)
-            var failure: Int? = null
-            withTimeoutOrNull(SEND_WAIT) {
+            return withTimeoutOrNull(SEND_WAIT) {
                 repeat(parts.size) {
                     val result = results.receive()
                     if (result != Activity.RESULT_OK) {
-                        failure = result
-                        return@withTimeoutOrNull
+                        logger.w { "SMS not sent: result $result" }
+                        return@withTimeoutOrNull false
                     }
                 }
-            }
-            failure?.let { logger.w { "SMS not sent: result $it" } }
-            return failure == null
+                true
+            } ?: false
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
