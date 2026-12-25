@@ -6,6 +6,7 @@ on:
 
 jobs:
   publish-swift:
+    if: ${{ !startsWith(github.event.release.tag_name, 'marie-ver') }}
     runs-on: macos-latest
     steps:
       - name: Setup JDK
@@ -65,6 +66,7 @@ jobs:
           git push origin swiftpm-${{ github.event.release.tag_name }}
 
   publish-maven:
+    if: ${{ !startsWith(github.event.release.tag_name, 'marie-ver') }}
     runs-on: macos-latest
 
     steps:
