@@ -10,6 +10,10 @@ import coreapp.ring.generated.resources.index_notif_answered
 import coreapp.ring.generated.resources.index_notif_assistant_complete
 import coreapp.ring.generated.resources.index_notif_calendar_added
 import coreapp.ring.generated.resources.index_notif_email_to_me
+import coreapp.ring.generated.resources.index_notif_elsewhere_text
+import coreapp.ring.generated.resources.index_notif_elsewhere_title
+import coreapp.ring.generated.resources.index_notif_reset_text
+import coreapp.ring.generated.resources.index_notif_reset_title
 import coreapp.ring.generated.resources.index_notif_evicted_text
 import coreapp.ring.generated.resources.index_notif_evicted_title
 import coreapp.ring.generated.resources.index_notif_legacy_text
@@ -801,14 +805,10 @@ internal fun pairingNotificationEvents(events: Flow<RingEvent>, hold: Duration):
             emit(event)
         }
 
-internal fun staleBondRemovedNotification(ringWasReset: Boolean): GenericNotification = GenericNotification(
+internal suspend fun staleBondRemovedNotification(ringWasReset: Boolean): GenericNotification = GenericNotification(
     id = PAIRING_ISSUE_NOTIFICATION_ID,
-    title = if (ringWasReset) "Index 01 was reset" else "Index 01 paired elsewhere",
-    contentText = if (ringWasReset) {
-        "Your Index 01 was reset. Open the app to pair it again."
-    } else {
-        "Your Index 01 is now paired to another phone."
-    },
+    title = getString(if (ringWasReset) Res.string.index_notif_reset_title else Res.string.index_notif_elsewhere_title),
+    contentText = getString(if (ringWasReset) Res.string.index_notif_reset_text else Res.string.index_notif_elsewhere_text),
     deepLink = IndexNotificationManager.DEEP_LINK_URI,
 )
 

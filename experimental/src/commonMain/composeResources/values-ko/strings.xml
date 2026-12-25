@@ -344,6 +344,10 @@
     <string name="index_notif_send_to">%1$s에게 보내기</string>
     <string name="index_notif_no_audio_title">오디오가 감지되지 않음</string>
     <string name="index_notif_no_audio_text">Index 01 녹음에서 음성이 감지되지 않았습니다.</string>
+    <string name="index_notif_reset_title">Index 01 초기화됨</string>
+    <string name="index_notif_reset_text">앱을 열고 Index 01을 다시 연결하십시오.</string>
+    <string name="index_notif_elsewhere_title">Index 01이 다른 휴대전화에 연결됨</string>
+    <string name="index_notif_elsewhere_text">Index 01이 다른 휴대전화에 연결되었습니다.</string>
     <string name="index_notif_pairing_title">Index 01 연결 문제</string>
     <string name="index_notif_pairing_text">Index 01을 정상적으로 사용하려면 다시 연결해야 합니다. 눌러서 자세히 확인해 주십시오.</string>
     <string name="index_notif_evicted_title">Index 01 녹음 일부 손실</string>

@@ -405,6 +405,10 @@
     <string name="index_notif_send_to">Send to %1$s</string>
     <string name="index_notif_no_audio_title">No audio detected</string>
     <string name="index_notif_no_audio_text">No speech was detected in your Index 01 recording.</string>
+    <string name="index_notif_reset_title">Index 01 was reset</string>
+    <string name="index_notif_reset_text">Your Index 01 was reset. Open the app to pair it again.</string>
+    <string name="index_notif_elsewhere_title">Index 01 paired elsewhere</string>
+    <string name="index_notif_elsewhere_text">Your Index 01 is now paired to another phone.</string>
     <string name="index_notif_pairing_title">Index 01 Pairing Issue</string>
     <string name="index_notif_pairing_text">Your Index 01 requires re-pairing to function correctly. Tap for info.</string>
     <string name="index_notif_evicted_title">Some Index 01 recordings were lost</string>
