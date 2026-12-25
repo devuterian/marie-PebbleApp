@@ -128,7 +128,7 @@ class MessagesReplyMatcherTest {
     @Test
     fun groupFromRecipientRecords() {
         val key = "sms://open?groupid=chat123456789|"
-        val people = "\u001e+14155550101\n+14155550199\u001d\n\u001e\u001dsam@example.com"
+        val people = "\u001e+14155550101\u001d\n\u001e\u001dsam@example.com"
         val recipients = MessagesReplyMatcher.replyRecipients(
             sender = "Alex",
             group = "Friends",
@@ -137,6 +137,16 @@ class MessagesReplyMatcherTest {
             messages = listOf(groupMessage(key, "Friends", "Alex", "hi all", people)),
         )
         assertEquals(listOf("+14155550101", "sam@example.com"), recipients)
+    }
+
+    @Test
+    fun ambiguousOrInvalidGroupContactsFailClosed() {
+        val key = "sms://open?groupid=chat123456789|"
+        val first = "\u001e+14155550101\u001d\u001e"
+        assertNull(MessagesReplyMatcher.groupHandles(key, first + "+14155550102\n+14155550199\u001d"))
+        assertNull(MessagesReplyMatcher.groupHandles(key, first + "\u001dsam@example.com\nother@example.com"))
+        assertNull(MessagesReplyMatcher.groupHandles(key, first + "+14155550102\u001dsam@example.com"))
+        assertNull(MessagesReplyMatcher.groupHandles(key, first + "invalid\u001d"))
     }
 
     @Test

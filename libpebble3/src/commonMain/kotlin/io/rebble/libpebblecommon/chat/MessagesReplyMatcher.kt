@@ -103,8 +103,7 @@ internal object MessagesReplyMatcher {
     }
 
     /**
-     * Everyone in a group conversation: its `addresses=` list, else one handle per person in [recipients]
-     * (first phone number, else first email).
+     * Everyone in a group conversation: its `addresses=` list, else one unambiguous handle per person in [recipients].
      */
     internal fun groupHandles(rawKey: String, recipients: String): List<String>? {
         val key = clean(rawKey)
@@ -117,7 +116,7 @@ internal object MessagesReplyMatcher {
         val handles = people.map { person ->
             val phones = person.substringBefore(KIND_SEP).lines().map { it.trim() }.filter { it.isNotEmpty() }
             val emails = person.substringAfter(KIND_SEP, "").lines().map { it.trim() }.filter { it.isNotEmpty() }
-            phones.firstOrNull() ?: emails.firstOrNull() ?: return null
+            (phones + emails).distinct().singleOrNull()?.takeIf(::isHandle) ?: return null
         }
         return handles.takeIf { it.size >= 2 }
     }
