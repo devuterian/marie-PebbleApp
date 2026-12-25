@@ -8,11 +8,9 @@ import coredevices.indexai.data.entity.ConversationMessageDocument
 import coredevices.indexai.data.entity.MessageContentPart
 import coredevices.indexai.data.entity.MessageRole
 import coredevices.indexai.data.entity.ToolCall
-import coredevices.ring.BuildKonfig
 import coredevices.ring.agent.CoarseLocation
 import coredevices.ring.agent.ToolDeclaration
 import io.ktor.client.request.accept
-import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
@@ -357,11 +355,7 @@ class NenyaClientImpl(config: ApiConfig): NenyaClient, ApiClient(config.version)
                 client.post("$baseUrl$path") {
                     contentType(ContentType.Application.Json)
                     accept(ContentType.Application.Json)
-                    if (BuildKonfig.NENYA_DEBUG_TOKEN.isNotEmpty()) {
-                        bearerAuth(BuildKonfig.NENYA_DEBUG_TOKEN)
-                    } else {
-                        firebaseAuth()
-                    }
+                    firebaseAuth()
                     setBody(body)
                 }
             } catch (e: Exception) {

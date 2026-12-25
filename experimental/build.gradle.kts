@@ -2,7 +2,6 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
-import java.util.Properties
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -272,22 +271,11 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
-val properties = Properties().apply {
-    try {
-        load(rootDir.resolve("local.properties").reader())
-    } catch (e: Exception) {
-        println("local.properties file not found")
-    }
-}
-
 buildkonfig {
     packageName = "coredevices.ring"
     defaultConfigs {
         buildConfigField(FieldSpec.Type.STRING, "NENYA_URL", "https://nenya.repebble.com")
         buildConfigField(FieldSpec.Type.STRING, "NOTION_OAUTH_BACKEND_URL", "https://index-oauth.repebble.com")
-        buildConfigField(FieldSpec.Type.STRING, "NENYA_DEBUG_TOKEN", System.getenv("NENYA_DEBUG_TOKEN") ?: properties.getProperty("NENYA_DEBUG_TOKEN") ?: "")
-
-        buildConfigField(FieldSpec.Type.STRING, "TESTS_NOTION_TOKEN", System.getenv("TESTS_NOTION_TOKEN") ?: properties.getProperty("TESTS_NOTION_TOKEN") ?: "")
     }
 }
 

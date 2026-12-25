@@ -4,7 +4,6 @@ import coredevices.experimentalModule
 import coredevices.firestore.PebbleUser
 import coredevices.firestore.User
 import coredevices.firestore.UsersDao
-import coredevices.ring.BuildKonfig
 import coredevices.ring.agent.integrations.NotionIntegration
 import coredevices.ring.api.ApiConfig
 import coredevices.ring.api.NotionApi
@@ -27,6 +26,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+
+internal expect fun notionTestToken(): String?
 
 class NotionNoteClientIntegrationTest {
 
@@ -83,7 +84,7 @@ class NotionNoteClientIntegrationTest {
         }
 
         override suspend fun getToken(key: String): String? {
-            return BuildKonfig.TESTS_NOTION_TOKEN
+            return notionTestToken()
         }
 
         override suspend fun deleteToken(key: String) {
