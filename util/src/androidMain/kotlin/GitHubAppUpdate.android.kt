@@ -38,6 +38,12 @@ import java.security.MessageDigest
 // Asset names carry the independent app revision, not the firmware release revision.
 data class GitHubAppAsset(val name: String, val url: String, val digest: String, val revision: Int)
 
+internal fun latestAppAsset(results: List<List<GitHubAppAsset>?>): GitHubAppAsset? {
+    val asset = results.filterNotNull().flatten().maxByOrNull { it.revision }
+    check(asset != null || results.all { it != null }) { "Incomplete app release lookup" }
+    return asset
+}
+
 class GitHubAppUpdate(
     private val settings: Settings,
     private val context: Context,
@@ -67,7 +73,7 @@ class GitHubAppUpdate(
             val installed = context.packageManager.getPackageInfo(context.packageName, 0)
             val revision = marieAppRevision(installed.versionName.orEmpty()) ?: 0
             val asset = withContext(Dispatchers.IO) {
-                val results = APP_RELEASE_REPOSITORIES.mapNotNull { repository ->
+                val results = APP_RELEASE_REPOSITORIES.map { repository ->
                     try {
                         latestAssets(repository, includePrereleases, revision)
                     } catch (e: CancellationException) { throw e
@@ -76,8 +82,7 @@ class GitHubAppUpdate(
                         null
                     }
                 }
-                check(results.isNotEmpty()) { "No app release repository responded successfully" }
-                results.flatten().maxByOrNull { it.revision }
+                latestAppAsset(results)
             }
             lastChecks[channel] = now
             state.value = asset?.let { AppUpdateState.UpdateAvailable(AppUpdatePlatformContent(githubAsset = it)) }
