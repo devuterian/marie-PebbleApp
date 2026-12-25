@@ -122,8 +122,8 @@ dependencies {
 androidComponents {
     onVariants { variant ->
         variant.outputs.forEach {
-            it.versionCode.set(gitVersionCode.map { it + 22 })
-            it.versionName.set(gitVersionName.map { "$it-marie-ver024" })
+            it.versionCode.set(gitVersionCode.map { it + 23 })
+            it.versionName.set(gitVersionName.map { "$it-marie-ver025" })
         }
     }
 }
