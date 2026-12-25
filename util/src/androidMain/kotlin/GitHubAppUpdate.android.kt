@@ -67,15 +67,17 @@ class GitHubAppUpdate(
             val installed = context.packageManager.getPackageInfo(context.packageName, 0)
             val revision = marieAppRevision(installed.versionName.orEmpty()) ?: 0
             val asset = withContext(Dispatchers.IO) {
-                APP_RELEASE_REPOSITORIES.flatMap { repository ->
+                val results = APP_RELEASE_REPOSITORIES.mapNotNull { repository ->
                     try {
                         latestAssets(repository, includePrereleases, revision)
                     } catch (e: CancellationException) { throw e
                     } catch (e: Exception) {
                         Logger.w(e) { "Could not read app releases of $repository" }
                         null
-                    } ?: emptyList()
-                }.maxByOrNull { it.revision }
+                    }
+                }
+                check(results.isNotEmpty()) { "No app release repository responded successfully" }
+                results.flatten().maxByOrNull { it.revision }
             }
             lastChecks[channel] = now
             state.value = asset?.let { AppUpdateState.UpdateAvailable(AppUpdatePlatformContent(githubAsset = it)) }
