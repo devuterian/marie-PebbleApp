@@ -28,6 +28,17 @@ room {
     schemaDirectory("schema")
 }
 
+// The Android SQLite artifact only bundles JNI libraries for devices.
+val hostSqlite = configurations.detachedConfiguration(
+    dependencies.create("androidx.sqlite:sqlite-bundled-jvm:${libs.versions.sqlite.get()}@jar")
+)
+afterEvaluate {
+    tasks.named<Test>("testAndroidHostTest") {
+        classpath = hostSqlite + classpath
+        inputs.dir("schema")
+    }
+}
+
 // Non-mac machines cannot build iOS targets, so disable them
 val enableIosTarget = System.getProperty("os.name").contains("mac", ignoreCase = true)
 
