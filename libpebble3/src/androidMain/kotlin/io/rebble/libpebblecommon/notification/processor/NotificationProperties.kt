@@ -11,10 +11,12 @@ internal enum class NotificationProperties(
     val showLocalOnlyNotifications: Boolean = false,
     val allowDuplicates: Boolean = false,
     val useContrastingText: Boolean = false,
+    val conversationTitleHasMessageCount: Boolean = false,
 ) {
     Gmail(pkgName = "com.google.android.gm", color = TimelineColor.Red, icon = TimelineIcon.NotificationGmail),
     GoogleQuickSearchBox(pkgName = "com.google.android.googlequicksearchbox", color = TimelineColor.BlueMoon, icon = null),
-    Whatsapp(pkgName = "com.whatsapp", color = TimelineColor.IslamicGreen, icon = TimelineIcon.NotificationWhatsapp),
+    Whatsapp(pkgName = "com.whatsapp", color = TimelineColor.IslamicGreen, icon = TimelineIcon.NotificationWhatsapp, conversationTitleHasMessageCount = true),
+    WhatsappBusiness(pkgName = "com.whatsapp.w4b", color = TimelineColor.IslamicGreen, icon = TimelineIcon.NotificationWhatsapp, conversationTitleHasMessageCount = true),
     GoogleTalk(pkgName = "com.google.android.talk", color = TimelineColor.JaegerGreen, icon = null),
     AndroidVending(pkgName = "com.android.vending", color = TimelineColor.JaegerGreen, icon = null),
     FacebookMessenger(pkgName = "com.facebook.orca", color = TimelineColor.BlueMoon, icon = TimelineIcon.NotificationFacebookMessenger),
@@ -81,7 +83,7 @@ internal enum class NotificationProperties(
     GooglePhoneDialer(pkgName = "com.google.android.dialer", color = TimelineColor.BlueMoon, icon = TimelineIcon.IncomingPhoneCall),
     Ring(pkgName = "com.ringapp"),
     Zwift(pkgName = "com.zwift.zwiftgame", addShowsUserInterfaceActions = true),
-    Shortwave(pkgName = "com.shortwave.android", addShowsUserInterfaceActions = true),
+    Shortwave(pkgName = "com.shortwave.android", icon = TimelineIcon.GenericEmail, addShowsUserInterfaceActions = true),
     ChatGPT(pkgName = "com.openai.chatgpt", color = TimelineColor.DarkGray, icon = TimelineIcon.NotificationChatGPT, useContrastingText = true),
     NAVER(pkgName = "com.nhn.android.search", color = TimelineColor.JaegerGreen, icon = TimelineIcon.NotificationNAVER, useContrastingText = true),
     NAVERCafe(pkgName = "com.nhn.android.navercafe", color = TimelineColor.JaegerGreen, icon = TimelineIcon.NotificationNAVERCafe, useContrastingText = true),
@@ -99,6 +101,7 @@ internal enum class NotificationProperties(
     NagramXF(pkgName = "fork.risin42.nagramx", color = TimelineColor.VividCerulean, icon = TimelineIcon.NotificationTelegram, useContrastingText = true),
     Aliucord(pkgName = "com.aliucord", color = TimelineColor.Indigo, icon = TimelineIcon.NotificationDiscord, useContrastingText = true),
     Reddit(pkgName = "com.reddit.frontpage", color = TimelineColor.Orange, icon = TimelineIcon.NotificationReddit, useContrastingText = true),
+    Tuta(pkgName = "de.tutao.tutanota", icon = TimelineIcon.GenericEmail),
     ;
 
     companion object {

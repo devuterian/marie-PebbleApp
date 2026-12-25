@@ -5,6 +5,8 @@ import coredevices.HackyPermissionRequesterProvider
 import coredevices.util.Permission
 import io.rebble.libpebblecommon.util.GeolocationPositionResult
 import io.rebble.libpebblecommon.util.SystemGeolocation
+import kotlinx.coroutines.CancellationException
+import kotlin.time.Clock
 import kotlin.math.round
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
@@ -20,8 +22,11 @@ fun locationContext(latitude: Double, longitude: Double): String {
         "Only use this if the request depends on location (e.g. weather or nearby places); otherwise ignore it."
 }
 
+/** A position already rounded by [coarsenCoordinate]. */
+data class CoarseLocation(val latitude: Double, val longitude: Double)
+
 /**
- * Supplies the user's coarse current location as a context line for the AI call
+ * Supplies the user's coarse current location for the AI call
  */
 class LLMLocationProvider(
     private val permissionProvider: HackyPermissionRequesterProvider,
@@ -29,16 +34,32 @@ class LLMLocationProvider(
 ) {
     private val logger = Logger.withTag("AiLocationProvider")
 
-    suspend fun currentLocationContext(): String? {
+    private companion object {
+        val MAX_AGE = 1.hours
+    }
+
+    suspend fun currentLocationContext(): String? =
+        currentLocation()?.let { locationContext(it.latitude, it.longitude) }
+
+    /** The user's location rounded to ~100m, or null without permission or a fix. */
+    suspend fun currentLocation(): CoarseLocation? {
         if (!permissionProvider.get().hasPermission(Permission.Location)) return null
         val result = try {
-            geolocation.getCurrentPosition(maximumAge = 1.hours, timeout = 1.seconds, highAccuracy = false)
+            geolocation.getCurrentPosition(maximumAge = MAX_AGE, timeout = 2.seconds, highAccuracy = false)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             logger.w(e) { "Failed to get current location" }
             null
         } ?: return null
         return when (result) {
-            is GeolocationPositionResult.Success -> locationContext(result.latitude, result.longitude)
+            // Platforms fall back to an arbitrarily old last-known fix when no fresh one arrives.
+            is GeolocationPositionResult.Success -> if (Clock.System.now() - result.timestamp > MAX_AGE) {
+                logger.w { "Ignoring stale location from ${result.timestamp}" }
+                null
+            } else {
+                CoarseLocation(coarsenCoordinate(result.latitude), coarsenCoordinate(result.longitude))
+            }
             is GeolocationPositionResult.Error -> {
                 logger.w { "Failed to get current location: ${result.message}" }
                 null

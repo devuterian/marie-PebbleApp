@@ -11,6 +11,7 @@ import io.rebble.libpebblecommon.io.rebble.libpebblecommon.notification.decideNo
 import io.rebble.libpebblecommon.notification.NotificationDecision.NotSendChannelMuted
 import io.rebble.libpebblecommon.notification.NotificationDecision.NotSendContactMuted
 import io.rebble.libpebblecommon.notification.NotificationDecision.NotSentAppMuted
+import io.rebble.libpebblecommon.notification.NotificationDecision.NotSentAppPaused
 import io.rebble.libpebblecommon.notification.NotificationDecision.NotSentDuplicate
 import io.rebble.libpebblecommon.notification.NotificationDecision.NotSentEmpty
 import io.rebble.libpebblecommon.notification.NotificationDecision.NotSentLocalOnly
@@ -22,6 +23,8 @@ import io.rebble.libpebblecommon.packets.blobdb.TimelineIcon
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -57,6 +60,7 @@ class NotificationDecisionTest {
         name = "Contact",
         muteState = muteState,
         vibePatternName = null,
+        hasPhoneNumber = false,
     )
 
     private fun notification(
@@ -91,6 +95,7 @@ class NotificationDecisionTest {
         appEntry: NotificationAppItem = appEntry(notification.packageName),
         channel: ChannelItem? = null,
         isLocalOnly: Boolean = false,
+        appPaused: Boolean = false,
         isRuleFiltered: Boolean = false,
         alreadySent: Boolean = false,
         screenIsOnAndUnlocked: Boolean = false,
@@ -102,6 +107,7 @@ class NotificationDecisionTest {
         inflightNotifications = inflight,
         notificationConfig = config,
         isLocalOnly = isLocalOnly,
+        appPaused = appPaused,
         isRuleFiltered = { isRuleFiltered },
         alreadySent = { alreadySent },
         screenIsOnAndUnlocked = { screenIsOnAndUnlocked },
@@ -150,6 +156,17 @@ class NotificationDecisionTest {
         val first = notification(body = "Image", messageKey = "1000|Image", imageAspect = null)
         val second = notification(body = "Image", messageKey = "1000|Image", imageAspect = 9u)
         assertEquals(SendToWatch, decide(second, inflight = listOf(first)))
+    }
+
+    @Test
+    fun `only a repost that gains a photo replaces the previous item`() {
+        val textOnly = notification(body = "Image", messageKey = "1000|Image")
+        val withPhoto = notification(body = "Image", messageKey = "1000|Image", imageAspect = 9u)
+        val otherMessage = notification(body = "Image", messageKey = "2000|Image", imageAspect = 9u)
+        assertTrue(withPhoto.addsImageTo(textOnly))
+        assertFalse(textOnly.addsImageTo(withPhoto))
+        assertFalse(withPhoto.addsImageTo(withPhoto))
+        assertFalse(otherMessage.addsImageTo(textOnly))
     }
 
     @Test
@@ -270,5 +287,16 @@ class NotificationDecisionTest {
         val n = notification("coredevices.coreapp", "Test Notification", body = null)
         val config = NotificationConfig(alwaysSendNotifications = false)
         assertEquals(SendToWatch, decide(n, screenIsOnAndUnlocked = true, config = config))
+    }
+
+    @Test
+    fun `paused app is blocked`() = runTest {
+        assertEquals(NotSentAppPaused, decide(notification(), appPaused = true))
+    }
+
+    @Test
+    fun `paused app is sent when ignorePausedApps is off`() = runTest {
+        val config = NotificationConfig(ignorePausedApps = false)
+        assertEquals(SendToWatch, decide(notification(), appPaused = true, config = config))
     }
 }

@@ -1,6 +1,7 @@
 package io.rebble.libpebblecommon.calendar
 
 import co.touchlab.kermit.Logger
+import io.rebble.libpebblecommon.LibPebbleStringsFlow
 import io.rebble.libpebblecommon.SystemAppIDs.CALENDAR_APP_UUID
 import io.rebble.libpebblecommon.WatchConfigFlow
 import io.rebble.libpebblecommon.connection.Calendar
@@ -38,6 +39,7 @@ internal class PhoneCalendarSyncer(
     private val timelineReminderDao: TimelineReminderRealDao,
     private val watchConfig: WatchConfigFlow,
     private val vibePatternDao: VibePatternDao,
+    private val strings: LibPebbleStringsFlow,
 ) : Calendar {
     private val logger = Logger.withTag("PhoneCalendarSyncer")
     private val syncTrigger = MutableSharedFlow<Unit>()
@@ -64,6 +66,7 @@ internal class PhoneCalendarSyncer(
                                 calendarPins,
                                 calendarReminders,
                                 calendarShowDeclinedEvents,
+                                calendarPinColors,
                                 overrideCalendarVibePattern,
                             )
                         }
@@ -71,6 +74,9 @@ internal class PhoneCalendarSyncer(
                     .distinctUntilChanged()
                     .drop(1)
                     .collect { requestSync() }
+            }
+            libPebbleCoroutineScope.launch {
+                strings.flow.drop(1).collect { requestSync() }
             }
         }
     }
@@ -104,6 +110,7 @@ internal class PhoneCalendarSyncer(
         val pinsEnabled = watchConfig.value.calendarPins
         val remindersEnabled = watchConfig.value.calendarReminders
         val showDeclinedEvents = watchConfig.value.calendarShowDeclinedEvents
+        val useCalendarColors = watchConfig.value.calendarPinColors
         logger.d("syncDeviceCalendarsToDb remindersEnabled=$remindersEnabled showDeclinedEvents=$showDeclinedEvents")
         val existingCalendars = calendarDao.getAll()
         val calendars = systemCalendar.getCalendars()
@@ -146,14 +153,10 @@ internal class PhoneCalendarSyncer(
                 return@flatMap emptyList()
             }
             val events = systemCalendar.getCalendarEvents(calendar, startDate, endDate)
-                .filter { event ->
-                    if (showDeclinedEvents) return@filter true
-                    val currentUserAttendee = event.attendees.find { it.isCurrentUser }
-                    currentUserAttendee?.attendanceStatus != EventAttendee.AttendanceStatus.Declined
-                }
+                .filter { showDeclinedEvents || !it.declinedByCurrentUser }
             val supportsRsvp = systemCalendar.supportsPinActions()
             events.map { event ->
-                EventAndPin(event, event.toTimelinePin(calendar, supportsRsvp))
+                EventAndPin(event, event.toTimelinePin(calendar, supportsRsvp, useCalendarColors, strings.value))
             }
         }
         val remindersToInsert = mutableListOf<TimelineReminder>()
@@ -220,6 +223,7 @@ internal class PhoneCalendarSyncer(
                 event.toTimelineReminder(
                     event.startTime - reminder.minutesBefore.minutes,
                     pinId,
+                    strings.value,
                     vibePattern,
                 )
             }

@@ -481,6 +481,7 @@ sealed class CommonAppType {
         val configurable: Boolean,
         val sync: Boolean,
         override val order: Int,
+        val hiddenInLauncher: Boolean = false,
     ) : CommonAppType(), CommonAppTypeLocal
 
     data class Store(
@@ -521,6 +522,7 @@ fun LockerWrapper.asCommonApp(
                 configurable = configurable,
                 sync = sync,
                 order = properties.order,
+                hiddenInLauncher = hiddenInLauncher,
             )
 
             is LockerWrapper.SystemApp -> CommonAppType.System(

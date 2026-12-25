@@ -1,5 +1,9 @@
 package io.rebble.libpebblecommon.connection
 
+import io.rebble.libpebblecommon.chat.ChatAvailability
+import io.rebble.libpebblecommon.chat.ChatPhoneNumber
+import io.rebble.libpebblecommon.chat.ChatShortcutTask
+import io.rebble.libpebblecommon.database.entity.ChatContact
 import androidx.paging.PagingSource
 import io.ktor.util.PlatformUtils
 import io.rebble.libpebblecommon.LibPebbleConfig
@@ -137,6 +141,8 @@ public class FakeLibPebble : LibPebble {
     override suspend fun replyToDisplayedNotification(text: String, at: Instant): DisplayedNotificationReplyResult =
         DisplayedNotificationReplyResult.Unsupported
 
+    override fun canReplyToDisplayedNotification(at: Instant): Boolean = false
+
     override suspend fun sendPing(cookie: UInt) {
         // No-op
     }
@@ -229,6 +235,9 @@ public class FakeLibPebble : LibPebble {
 
     override suspend fun setAppOrder(id: Uuid, order: Int) {
 
+    }
+
+    override suspend fun setAppHiddenInLauncher(id: Uuid, hidden: Boolean) {
     }
 
     override suspend fun waitUntilAppSyncedToWatch(
@@ -392,7 +401,11 @@ public class FakeLibPebble : LibPebble {
     override val userFacingErrors: Flow<UserFacingError>
         get() = flow { }
 
-    override fun getContactsWithCounts(searchTerm: String, onlyNotified: Boolean): PagingSource<Int, ContactWithCount> {
+    override fun getContactsWithCounts(
+        searchTerm: String,
+        onlyNotified: Boolean,
+        onlyWithPhoneNumber: Boolean,
+    ): PagingSource<Int, ContactWithCount> {
         return TODO()
     }
 
@@ -414,6 +427,8 @@ public class FakeLibPebble : LibPebble {
     override val analyticsEvents: Flow<AnalyticsEvent>
         get() = flow { }
     override val heartbeatCounterIncrements: Flow<String>
+        get() = flow { }
+    override val heartbeatDurations: Flow<HeartbeatDuration>
         get() = flow { }
     override val healthSettings: Flow<HealthSettings>
         get() = flow { emit(HealthSettings(
@@ -635,6 +650,23 @@ public class FakeLibPebble : LibPebble {
     override suspend fun getTypicalSteps(dayOfWeek: Int): List<Long> = emptyList<Long>()
     override suspend fun getTypicalSleepSeconds(): Long = 0L
     override suspend fun populateDebugHealthData() {}
+
+    override val chatAvailability: StateFlow<ChatAvailability> = MutableStateFlow(ChatAvailability.Ready)
+    override val chatFavourites: Flow<List<ChatContact>> = flowOf(emptyList())
+    override fun addChatFavourite(name: String, number: String) {}
+    override fun removeChatFavourite(id: Uuid) {}
+    override fun reorderChatFavourites(ids: List<Uuid>) {}
+    override suspend fun chatPhoneNumbers(contactLookupKey: String): List<ChatPhoneNumber> = emptyList()
+    override suspend fun sendChatMessage(number: String, text: String): Boolean = true
+    override suspend fun testChatShortcut(): Boolean = true
+    override fun takeChatShortcutTask(): ChatShortcutTask? = null
+    override fun reportChatShortcutResult(
+        taskId: String,
+        success: Boolean,
+        shortcutVersion: Int,
+        conversations: List<String>,
+        messages: List<String>,
+    ) {}
 }
 
 internal fun fakeWatches(): List<PebbleDevice> {

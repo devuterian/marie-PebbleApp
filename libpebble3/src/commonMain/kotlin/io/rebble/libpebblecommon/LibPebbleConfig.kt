@@ -68,6 +68,7 @@ public data class WatchConfig(
     val calendarPins: Boolean = true,
     val calendarReminders: Boolean = true,
     val calendarShowDeclinedEvents: Boolean = false,
+    val calendarPinColors: Boolean = true,
     /**
      * Name of the vibe pattern used for every calendar reminder; the watch's own default when null.
      */
@@ -182,6 +183,8 @@ public data class NotificationConfig(
     val answerCallsFromWatchOnSpeaker: Boolean = false,
     /** Drop DND-silenced notifications for watches which can't receive the RespectPhoneSilence watch pref. */
     val respectDoNotDisturb: Boolean = false,
+    /** Drop notifications from apps paused by Digital Wellbeing (Android 10+). */
+    val ignorePausedApps: Boolean = true,
     /**
      * Default new apps to be enabled (else they will be disabled).
      */
@@ -198,6 +201,8 @@ public data class NotificationConfig(
      * Shown under "Canned messages" in the watch action menu.
      */
     val cannedResponses: List<String> = listOf("Ok", "Yes", "No", "Call me", "Call you later"),
+    /** Replies offered by the watch's Chat app. */
+    val chatCannedResponses: List<String> = listOf("What's up?", "On the way!", "Ready?", "I'm here.", "Where are you?"),
 )
 
 internal class NotificationConfigFlow(val flow: StateFlow<LibPebbleConfig>) {

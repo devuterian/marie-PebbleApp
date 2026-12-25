@@ -12,6 +12,7 @@ import coreapp.util.generated.resources.permission_description_beeper
 import coreapp.util.generated.resources.permission_description_bluetooth
 import coreapp.util.generated.resources.permission_description_calendar
 import coreapp.util.generated.resources.permission_description_contacts
+import coreapp.util.generated.resources.permission_description_send_sms
 import coreapp.util.generated.resources.permission_description_external_storage
 import coreapp.util.generated.resources.permission_description_location
 import coreapp.util.generated.resources.permission_description_post_notifications
@@ -29,6 +30,7 @@ import coreapp.util.generated.resources.permission_name_beeper
 import coreapp.util.generated.resources.permission_name_bluetooth
 import coreapp.util.generated.resources.permission_name_calendar
 import coreapp.util.generated.resources.permission_name_contacts
+import coreapp.util.generated.resources.permission_name_send_sms
 import coreapp.util.generated.resources.permission_name_external_storage
 import coreapp.util.generated.resources.permission_name_location
 import coreapp.util.generated.resources.permission_name_post_notifications
@@ -69,6 +71,7 @@ fun Permission.name(): String = when (this) {
     Permission.ReadCallLog -> stringResource(Res.string.permission_name_read_call_log)
     Permission.Calendar -> stringResource(Res.string.permission_name_calendar)
     Permission.Contacts -> stringResource(Res.string.permission_name_contacts)
+    Permission.SendSms -> stringResource(Res.string.permission_name_send_sms)
     Permission.ReadPhoneState -> stringResource(Res.string.permission_name_read_phone_state)
     Permission.ReadNotifications -> stringResource(Res.string.permission_name_read_notifications)
     Permission.RecordAudio -> stringResource(Res.string.permission_name_record_audio)
@@ -90,6 +93,7 @@ fun Permission.description(): String = when (this) {
     Permission.ReadCallLog -> stringResource(Res.string.permission_description_read_call_log)
     Permission.Calendar -> stringResource(Res.string.permission_description_calendar)
     Permission.Contacts -> stringResource(Res.string.permission_description_contacts)
+    Permission.SendSms -> stringResource(Res.string.permission_description_send_sms)
     Permission.ReadPhoneState -> stringResource(Res.string.permission_description_read_phone_state)
     Permission.ReadNotifications -> stringResource(Res.string.permission_description_read_notifications)
     Permission.RecordAudio -> stringResource(Res.string.permission_description_record_audio)

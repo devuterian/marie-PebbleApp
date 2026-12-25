@@ -13,6 +13,7 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import io.rebble.libpebblecommon.connection.AppContext
+import io.rebble.libpebblecommon.database.dao.ChatContactRealDao
 import io.rebble.libpebblecommon.database.dao.AppDataUsageDao
 import io.rebble.libpebblecommon.database.dao.CalendarDao
 import io.rebble.libpebblecommon.database.dao.ContactDao
@@ -34,6 +35,11 @@ import io.rebble.libpebblecommon.database.dao.WeatherAppRealDao
 import io.rebble.libpebblecommon.database.entity.AppPrefsEntryDao
 import io.rebble.libpebblecommon.database.entity.AppPrefsEntryEntity
 import io.rebble.libpebblecommon.database.entity.AppPrefsEntrySyncEntity
+import io.rebble.libpebblecommon.database.entity.ChatContactEntity
+import io.rebble.libpebblecommon.database.entity.ChatContactSyncEntity
+import io.rebble.libpebblecommon.database.entity.ChatRepliesEntryDao
+import io.rebble.libpebblecommon.database.entity.ChatRepliesEntryEntity
+import io.rebble.libpebblecommon.database.entity.ChatRepliesEntrySyncEntity
 import io.rebble.libpebblecommon.database.entity.AppDataUsageEntity
 import io.rebble.libpebblecommon.database.entity.CalendarEntity
 import io.rebble.libpebblecommon.database.entity.ContactEntity
@@ -99,11 +105,15 @@ internal const val DATABASE_FILENAME = "libpebble3.db"
         WeatherAppEntrySyncEntity::class,
         AppPrefsEntryEntity::class,
         AppPrefsEntrySyncEntity::class,
+        ChatContactEntity::class,
+        ChatContactSyncEntity::class,
+        ChatRepliesEntryEntity::class,
+        ChatRepliesEntrySyncEntity::class,
         NotificationRuleEntity::class,
         AppDataUsageEntity::class,
         PluginActionLogEntity::class,
     ],
-    version = 56,
+    version = 58,
     autoMigrations = [
         AutoMigration(from = 10, to = 11),
         AutoMigration(from = 11, to = 12),
@@ -151,6 +161,7 @@ internal const val DATABASE_FILENAME = "libpebble3.db"
         AutoMigration(from = 53, to = 54, spec = AutoMigration54::class),
         AutoMigration(from = 54, to = 55),
         AutoMigration(from = 55, to = 56),
+        AutoMigration(from = 57, to = 58),
     ],
     exportSchema = true,
 )
@@ -174,6 +185,8 @@ internal abstract class Database : RoomDatabase() {
     abstract fun watchPrefDao(): WatchPrefRealDao
     abstract fun weatherAppDao(): WeatherAppRealDao
     abstract fun appPrefsDao(): AppPrefsEntryDao
+    abstract fun chatContactDao(): ChatContactRealDao
+    abstract fun chatRepliesDao(): ChatRepliesEntryDao
     abstract fun notificationRuleDao(): NotificationRuleDao
     abstract fun appDataUsageDao(): AppDataUsageDao
     abstract fun pluginActionLogDao(): PluginActionLogDao
@@ -210,9 +223,31 @@ internal val MIGRATION_39_40: Migration = object : Migration(39, 40) {
     }
 }
 
+// Version 56 shipped with notification columns in the fork and hiddenInLauncher upstream.
+internal val MIGRATION_56_58: Migration = object : Migration(56, 58) {
+    override fun migrate(connection: SQLiteConnection) {
+        val upstream = connection.prepare(
+            "SELECT 1 FROM pragma_table_info('LockerEntryEntity') WHERE name = 'hiddenInLauncher'"
+        ).use { it.step() }
+        if (upstream) {
+            connection.execSQL("ALTER TABLE NotificationEntity ADD COLUMN itemId TEXT DEFAULT NULL")
+            connection.execSQL("ALTER TABLE NotificationEntity ADD COLUMN messageKey TEXT DEFAULT NULL")
+            connection.execSQL("ALTER TABLE NotificationEntity ADD COLUMN imageAspect INTEGER DEFAULT NULL")
+            connection.execSQL("CREATE INDEX IF NOT EXISTS index_NotificationEntity_key ON NotificationEntity (`key`)")
+        } else {
+            connection.execSQL("ALTER TABLE LockerEntryEntity ADD COLUMN hiddenInLauncher INTEGER NOT NULL DEFAULT 0")
+        }
+        connection.execSQL("ALTER TABLE ContactEntity ADD COLUMN hasPhoneNumber INTEGER NOT NULL DEFAULT 0")
+        connection.execSQL("CREATE TABLE IF NOT EXISTS ChatContactEntity (recordHashcode INTEGER NOT NULL, deleted INTEGER NOT NULL, sync INTEGER NOT NULL DEFAULT 1, id TEXT NOT NULL, name TEXT NOT NULL, number TEXT NOT NULL, position INTEGER NOT NULL, PRIMARY KEY(id))")
+        connection.execSQL("CREATE TABLE IF NOT EXISTS ChatContactSyncEntity (recordId TEXT NOT NULL, transport TEXT NOT NULL, watchSynchHashcode INTEGER NOT NULL, PRIMARY KEY(recordId, transport), FOREIGN KEY(recordId) REFERENCES ChatContactEntity(id) ON UPDATE CASCADE ON DELETE CASCADE )")
+        connection.execSQL("CREATE TABLE IF NOT EXISTS ChatRepliesEntryEntity (recordHashcode INTEGER NOT NULL, deleted INTEGER NOT NULL, sync INTEGER NOT NULL DEFAULT 1, id TEXT NOT NULL, replies TEXT NOT NULL, PRIMARY KEY(id))")
+        connection.execSQL("CREATE TABLE IF NOT EXISTS ChatRepliesEntrySyncEntity (recordId TEXT NOT NULL, transport TEXT NOT NULL, watchSynchHashcode INTEGER NOT NULL, PRIMARY KEY(recordId, transport), FOREIGN KEY(recordId) REFERENCES ChatRepliesEntryEntity(id) ON UPDATE CASCADE ON DELETE CASCADE )")
+    }
+}
+
 internal fun getRoomDatabase(ctx: AppContext): Database {
     return getDatabaseBuilder(ctx)
-        .addMigrations(MIGRATION_39_40)
+        .addMigrations(MIGRATION_39_40, MIGRATION_56_58)
         .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
         // V7 required a full re-create.
         .fallbackToDestructiveMigrationFrom(dropAllTables = true, 1, 2, 3, 4, 5, 6, 7, 8, 9)

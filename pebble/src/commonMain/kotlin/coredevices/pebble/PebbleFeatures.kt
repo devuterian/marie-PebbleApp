@@ -10,16 +10,17 @@ class PebbleFeatures(
     fun supportsNotificationCountSorting(): Boolean = platform == Platform.Android
     fun supportsNotificationLogging(): Boolean = platform == Platform.Android
     fun supportsNotificationHints(): Boolean = platform == Platform.Android
+    fun supportsPausedAppFiltering(): Boolean = platformSupportsPausedAppFiltering()
     fun supportsPostTestNotification(): Boolean = platform == Platform.Android
     fun supportsDetectingOtherPebbleApps(): Boolean = platform == Platform.Android
     fun supportsBtClassic(): Boolean = platform == Platform.Android
     fun supportsCompanionDeviceManager(): Boolean = platform == Platform.Android
     fun supportsVibePatterns(): Boolean = platform == Platform.Android
     fun supportsLinkingToOsBtSettings(): Boolean = platform == Platform.Android
-    fun supportsForegroundService(): Boolean = platform == Platform.Android
     fun supportsRestartingGattServerAfterBtPowerOn(): Boolean = platform == Platform.IOS
     fun supportsBleAutoConnect(): Boolean = platform == Platform.Android
     fun supportsMusic(): Boolean = platform == Platform.Android
     fun supportsOnlineAlbumArtLookup(): Boolean = platform == Platform.IOS
     fun supportsCentralStateRestoration(): Boolean = platform == Platform.IOS
 }
+internal expect fun platformSupportsPausedAppFiltering(): Boolean

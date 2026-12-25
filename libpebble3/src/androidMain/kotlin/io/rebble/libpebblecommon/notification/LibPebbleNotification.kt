@@ -2,6 +2,7 @@ package io.rebble.libpebblecommon.io.rebble.libpebblecommon.notification
 
 import android.app.Notification.WearableExtender
 import android.service.notification.StatusBarNotification
+import io.rebble.libpebblecommon.LibPebbleStrings
 import io.rebble.libpebblecommon.NotificationConfig
 import io.rebble.libpebblecommon.SystemAppIDs.ANDROID_NOTIFICATIONS_UUID
 import io.rebble.libpebblecommon.database.asMillisecond
@@ -14,6 +15,7 @@ import io.rebble.libpebblecommon.database.entity.buildTimelineNotification
 import io.rebble.libpebblecommon.io.rebble.libpebblecommon.notification.LibPebbleNotificationAction.ActionType
 import io.rebble.libpebblecommon.notification.NotificationDecision
 import io.rebble.libpebblecommon.notification.NotificationImage
+import io.rebble.libpebblecommon.notification.fitGroupTitle
 import io.rebble.libpebblecommon.notification.processor.NotificationProperties
 import io.rebble.libpebblecommon.packets.blobdb.TimelineAttribute
 import io.rebble.libpebblecommon.packets.blobdb.TimelineIcon
@@ -63,6 +65,11 @@ internal data class LibPebbleNotification(
                 imageAspect == other.imageAspect
     }
 
+    /** True if this is [previous] re-posted once its image became available. */
+    fun addsImageTo(previous: LibPebbleNotification): Boolean =
+        imageAspect != null && previous.imageAspect == null &&
+                displayDataEquals(previous.copy(imageAspect = imageAspect))
+
     companion object {
         fun actionsFromStatusBarNotification(
             sbn: StatusBarNotification,
@@ -70,19 +77,23 @@ internal data class LibPebbleNotification(
             channel: ChannelItem?,
             notificationConfig: NotificationConfig,
             notificationProperties: NotificationProperties?,
+            strings: LibPebbleStrings,
         ): List<LibPebbleNotificationAction> {
             val dismissAction = LibPebbleNotificationAction.dismissActionFromNotification(
                 packageName = sbn.packageName,
-                notification = sbn.notification
+                notification = sbn.notification,
+                strings = strings,
             )
             val contentAction = LibPebbleNotificationAction.contentActionFromNotification(
                 packageName = sbn.packageName,
-                notification = sbn.notification
+                notification = sbn.notification,
+                strings = strings,
             )
-            val muteAction = LibPebbleNotificationAction.muteActionFrom(app)
+            val muteAction = LibPebbleNotificationAction.muteActionFrom(app, strings)
             val muteChannelAction = LibPebbleNotificationAction.muteChannelActionFrom(
                 app = app,
                 channel = channel,
+                strings = strings,
             )
             val wearableActions = WearableExtender(sbn.notification).actions
             val actionsToUse = when {
@@ -117,19 +128,20 @@ internal data class LibPebbleNotification(
         parentId = ANDROID_NOTIFICATIONS_UUID,
     ) {
         itemID = uuid
+        val (watchTitle, watchSender) = fitGroupTitle(title, sender)
 
         layout = TimelineItemLayout.GenericNotification
         if (silent) {
             flags { silent() }
         }
         attributes {
-            title?.let {
+            watchTitle?.let {
                 title { it }
             }
             body?.let {
                 body { it }
             }
-            sender?.let {
+            watchSender?.let {
                 sender { it }
             }
             color?.let {

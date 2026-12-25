@@ -1,5 +1,6 @@
 package io.rebble.libpebblecommon.connection.endpointmanager.timeline
 
+import io.rebble.libpebblecommon.LibPebbleStrings
 import io.rebble.libpebblecommon.io.rebble.libpebblecommon.notification.LibPebbleNotificationAction
 import io.rebble.libpebblecommon.io.rebble.libpebblecommon.notification.LibPebbleNotificationAction.ActionType
 import io.rebble.libpebblecommon.io.rebble.libpebblecommon.notification.LibPebbleNotificationAction.SemanticAction
@@ -9,6 +10,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class NotificationActionResultTest {
+    private val strings = LibPebbleStrings()
+
     private data class Case(
         val title: String,
         val semanticAction: SemanticAction,
@@ -19,6 +22,7 @@ class NotificationActionResultTest {
     private fun action(
         title: String = "Action",
         semanticAction: SemanticAction = SemanticAction.None,
+        resultTitle: String? = null,
     ) = LibPebbleNotificationAction(
         packageName = "com.example.app",
         title = title,
@@ -26,6 +30,7 @@ class NotificationActionResultTest {
         pendingIntent = null,
         remoteInput = null,
         type = ActionType.Generic,
+        resultTitle = resultTitle,
     )
 
     @Test
@@ -40,25 +45,35 @@ class NotificationActionResultTest {
             Case("Mute", SemanticAction.Mute, TimelineIcon.ResultMute, "Muted"),
             Case("Unmute", SemanticAction.Unmute, TimelineIcon.ResultUnmute, "Unmuted"),
             Case("Call", SemanticAction.Call, TimelineIcon.DuringPhoneCall, "Calling"),
-            Case("Reply", SemanticAction.Reply, TimelineIcon.ResultSent, "Replied"),
             Case("Open", SemanticAction.None, TimelineIcon.GenericConfirmation, "Complete"),
         )
 
         for (case in cases) {
-            val result = action(case.title, case.semanticAction).genericActionResult("en")
+            val result = action(case.title, case.semanticAction).genericActionResult(strings)
 
-            assertTrue(result.success)
+            assertTrue(result.success, "success for ${case.semanticAction}")
             assertEquals(case.expectedIcon, result.icon, "icon for ${case.semanticAction}")
             assertEquals(case.expectedTitle, result.title, "title for ${case.semanticAction}")
         }
     }
 
+    // A reply action only lands here when it has no free-form input, so it cannot have sent anything.
     @Test
-    fun `like title without semantic action returns liked with thumbs up icon`() {
-        val result = action(title = "  Like  ").genericActionResult("en")
+    fun `reply semantic action reaching the generic path does not report a reply`() {
+        val result = action(title = "Reply", semanticAction = SemanticAction.Reply).genericActionResult(strings)
 
         assertTrue(result.success)
-        assertEquals(TimelineIcon.ThumbsUp, result.icon)
-        assertEquals("Liked", result.title)
+        assertEquals(TimelineIcon.GenericConfirmation, result.icon)
+        assertEquals("Complete", result.title)
+    }
+
+    @Test
+    fun `result title from the action overrides the semantic result`() {
+        val result = action(semanticAction = SemanticAction.Delete, resultTitle = "Starting update")
+            .genericActionResult(strings)
+
+        assertTrue(result.success)
+        assertEquals(TimelineIcon.GenericConfirmation, result.icon)
+        assertEquals("Starting update", result.title)
     }
 }

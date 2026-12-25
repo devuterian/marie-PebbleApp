@@ -1,8 +1,9 @@
 package coredevices.pebble.firmware
 
 import localization.localized
-
 import co.touchlab.kermit.Logger
+import coreapp.pebble.generated.resources.Res
+import coreapp.pebble.generated.resources.firmware_update_watch_result_starting
 import com.russhwolf.settings.Settings
 import coredevices.util.CoreConfigFlow
 import coredevices.util.WatchNotificationAction
@@ -19,13 +20,14 @@ import io.rebble.libpebblecommon.connection.endpointmanager.FirmwareUpdater.Firm
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 
 interface FirmwareUpdateUiTracker {
     fun didFirmwareUpdateCheckFromUi()
     fun shouldUiUpdateCheck(): Boolean
-    fun onConnectedWatch(watch: CommonConnectedDevice)
+    suspend fun onConnectedWatch(watch: CommonConnectedDevice)
     suspend fun updateWatchNow(libPebble: LibPebble, identifier: String)
 }
 
@@ -56,7 +58,7 @@ class RealFirmwareUpdateUiTracker(
         return shouldCheck
     }
 
-    override fun onConnectedWatch(watch: CommonConnectedDevice) {
+    override suspend fun onConnectedWatch(watch: CommonConnectedDevice) {
         if (watch.firmwareUpdateState is FirmwareUpdateStatus.Active) {
             logger.d { "Firmware update in progress; removing notification" }
             removeNotification(watch.identifier.asString)
@@ -66,7 +68,7 @@ class RealFirmwareUpdateUiTracker(
             autoUpdateTargetVersions.remove(watch.identifier)
             notify(
                 title = "PebbleOS updated",
-                body = "${watch.name} was updated to PebbleOS ${watch.runningFwVersion}",
+                body = "${watch.displayName()} was updated to PebbleOS ${watch.runningFwVersion}",
                 key = watch.identifier.asString.hashCode(),
                 identifier = watch.identifier,
                 showUpdateAction = false,
@@ -106,15 +108,16 @@ class RealFirmwareUpdateUiTracker(
         activeNotificationKeys.add(notificationKey)
         notify(
             title = localized("PebbleOS update available", "새 PebbleOS가 나왔습니다"),
-            body = localized("PebbleOS ${update.version.stringVersion} is available for ${watch.name}:\n${update.notes}", "${watch.name} 시계에 PebbleOS ${update.version.stringVersion}을 설치할 수 있습니다:\n${update.notes}"),
+            body = localized("PebbleOS ${update.version.stringVersion} is available for ${watch.displayName()}:\n${update.notes}", "${watch.displayName()} 시계에 PebbleOS ${update.version.stringVersion}을 설치할 수 있습니다:\n${update.notes}"),
             key = notificationKey,
             identifier = watch.identifier,
             showUpdateAction = true,
         )
     }
 
-    private fun notify(title: String, body: String, key: Int, identifier: PebbleIdentifier, showUpdateAction: Boolean) {
-        notifyFirmwareUpdate(appContext, title, body, key, identifier, showUpdateAction)
+    private suspend fun notify(title: String, body: String, key: Int, identifier: PebbleIdentifier, showUpdateAction: Boolean) {
+        val updateResultTitle = getString(Res.string.firmware_update_watch_result_starting)
+        notifyFirmwareUpdate(appContext, title, body, key, identifier, showUpdateAction, updateResultTitle)
         val actions = if (showUpdateAction) {
             listOf(WatchNotificationAction(localized("Update Now", "지금 업데이트"), FIRMWARE_UPDATE_NOW_WATCH_ACTION, identifier.asString))
         } else {
@@ -171,6 +174,7 @@ expect fun notifyFirmwareUpdate(
     key: Int,
     identifier: PebbleIdentifier,
     showUpdateAction: Boolean,
+    updateResultTitle: String,
 )
 
 expect fun removeFirmwareUpdateNotification(appContext: AppContext, key: Int)

@@ -1,6 +1,8 @@
 package coredevices.pebble
 
 import co.touchlab.kermit.Logger
+import coreapp.pebble.generated.resources.Res
+import coreapp.pebble.generated.resources.firmware_update_watch_result_starting
 import com.russhwolf.settings.Settings
 import coredevices.analytics.CoreAnalytics
 import coredevices.analytics.heartbeatWatchConnectGoalName
@@ -38,6 +40,7 @@ import io.rebble.libpebblecommon.connection.LibPebble
 import io.rebble.libpebblecommon.connection.PebbleDevice
 import io.rebble.libpebblecommon.connection.Plugins
 import io.rebble.libpebblecommon.metadata.WatchHardwarePlatform
+import org.jetbrains.compose.resources.getString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
@@ -77,6 +80,7 @@ class PebbleAppDelegate(
     private val permissionRequestNotifier: PermissionRequestNotifier,
     private val bundledAppMigration: BundledAppMigration,
     private val languagePackRepository: LanguagePackRepository,
+    private val libPebbleStringsLoader: LibPebbleStringsLoader,
 ) {
     private val logger = Logger.withTag("PebbleAppDelegate")
 
@@ -87,7 +91,10 @@ class PebbleAppDelegate(
         memfaultChunkQueue.startProcessing(GlobalScope)
         analyticsHeartbeatQueue.startProcessing(GlobalScope)
         permissionsRequester.init()
-        libPebble.setWatchNotificationActionHandler(FIRMWARE_UPDATE_NOW_WATCH_ACTION) { identifier ->
+        libPebble.setWatchNotificationActionHandler(
+            FIRMWARE_UPDATE_NOW_WATCH_ACTION,
+            successTitle = { getString(Res.string.firmware_update_watch_result_starting) },
+        ) { identifier ->
             firmwareUpdateUiTracker.updateWatchNow(libPebble, requireNotNull(identifier))
         }
         permissionRequestNotifier.registerWatchActions()
@@ -100,6 +107,7 @@ class PebbleAppDelegate(
         GlobalScope.launch {
             languagePackRepository.init()
         }
+        libPebbleStringsLoader.init()
         GlobalScope.launch {
             appstoreSourceInitializer.initAppstoreSourcesDB()
             weatherLocationDao.insertDefaultWeatherLocationOnce(settings)
@@ -141,6 +149,11 @@ class PebbleAppDelegate(
                 }
             }
             GlobalScope.launch {
+                libPebble.heartbeatDurations.collect {
+                    analytics.recordHeartbeatDuration(it.name, it.duration)
+                }
+            }
+            GlobalScope.launch {
                 libPebble.watches.mapNotNull { watches ->
                     watches.maxByOrNull { if (it is KnownPebbleDevice) it.lastConnected.epochSeconds else 0 }
                 }.filterIsInstance<KnownPebbleDevice>().distinctUntilChanged().collect { device ->
@@ -154,6 +167,9 @@ class PebbleAppDelegate(
                         device.runningFwVersion
                     )
                 }
+            }
+            GlobalScope.launch {
+                languagePackRepository.autoUpdate(libPebble.watches)
             }
             GlobalScope.launch {
                 // Ticks so that the auto-update window opening is noticed.
@@ -176,7 +192,7 @@ class PebbleAppDelegate(
                             usersDao.updateLastConnectedWatch(watch.serial)
                             batteryChargedNotifier.onBatteryLevel(
                                 watch.identifier,
-                                watch.name,
+                                watch.displayName(),
                                 watch.batteryLevel,
                             )
                         }

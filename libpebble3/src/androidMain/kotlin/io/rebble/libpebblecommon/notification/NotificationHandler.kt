@@ -33,6 +33,7 @@ import io.rebble.libpebblecommon.notification.NotificationDecision
 import io.rebble.libpebblecommon.notification.NotificationDecision.NotSendChannelMuted
 import io.rebble.libpebblecommon.notification.NotificationDecision.NotSendContactMuted
 import io.rebble.libpebblecommon.notification.NotificationDecision.NotSentAppMuted
+import io.rebble.libpebblecommon.notification.NotificationDecision.NotSentAppPaused
 import io.rebble.libpebblecommon.notification.NotificationDecision.NotSentDuplicate
 import io.rebble.libpebblecommon.notification.NotificationDecision.NotSentEmpty
 import io.rebble.libpebblecommon.notification.NotificationDecision.NotSentLocalOnly
@@ -74,23 +75,27 @@ internal class NotificationHandler(
 
     private val verboseLogging: Boolean = true
     private val inflightNotifications = ConcurrentHashMap<String, LibPebbleNotification>()
-    val notificationSendQueue: Channel<LibPebbleNotification> = Channel<LibPebbleNotification>(Channel.BUFFERED)
+    val notificationSendQueue: Channel<NotificationToSend> = Channel<NotificationToSend>(Channel.BUFFERED)
     val notificationDeleteQueue: Channel<Uuid> = Channel<Uuid>(Channel.BUFFERED)
     private val notificationsToProcess = Channel<NotificationToProcess>(Channel.BUFFERED)
     private val _notificationServiceBound = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val notificationServiceBound: SharedFlow<Unit> = _notificationServiceBound.asSharedFlow()
     private var activeNotifications: () -> List<StatusBarNotification>? = { null }
 
+    /** [replaces] is deleted from the watch once [notification] has been sent. */
+    data class NotificationToSend(val notification: LibPebbleNotification, val replaces: Uuid?)
+
     private data class NotificationToProcess(
         val sbn: StatusBarNotification,
         val silent: Boolean,
+        val appPaused: Boolean,
         val isSummaryRecheck: Boolean = false,
     )
 
     fun init(activeNotifications: () -> List<StatusBarNotification>?) {
         this.activeNotifications = activeNotifications
         notificationsToProcess.consumeAsFlow().onEach {
-            val notification = processNotification(it.sbn, it.silent, it.isSummaryRecheck) ?: return@onEach
+            val notification = processNotification(it.sbn, it.silent, it.appPaused, it.isSummaryRecheck) ?: return@onEach
             sendNotification(notification)
         }.launchIn(libPebbleCoroutineScope)
     }
@@ -135,6 +140,7 @@ internal class NotificationHandler(
     private suspend fun processNotification(
         sbn: StatusBarNotification,
         silent: Boolean,
+        appPaused: Boolean,
         isSummaryRecheck: Boolean,
     ): LibPebbleNotification? {
         // Don't even check (or persist) ongoing notifications
@@ -154,7 +160,7 @@ internal class NotificationHandler(
                 }
                 libPebbleCoroutineScope.launch {
                     delay(GROUP_SUMMARY_RECHECK_DELAY)
-                    notificationsToProcess.trySend(NotificationToProcess(sbn, silent, isSummaryRecheck = true)).also {
+                    notificationsToProcess.trySend(NotificationToProcess(sbn, silent, appPaused, isSummaryRecheck = true)).also {
                         if (it.isFailure) {
                             logger.w { "Couldn't write summary recheck to processing queue" }
                         }
@@ -211,7 +217,7 @@ internal class NotificationHandler(
         val channel = appEntry.getChannelFor(sbn)
         val result = extractNotification(sbn, appEntry, channel)
         if (notificationConfig.value.dumpNotificationContent) {
-            sbn.dump(result)
+            sbn.dump(result, silent)
         }
         val notification = when (result) {
             is NotificationResult.Extracted -> result.notification.copy(silent = silent)
@@ -231,6 +237,7 @@ internal class NotificationHandler(
             inflightNotifications = inflightNotifications.values,
             notificationConfig = notificationConfig.value,
             isLocalOnly = sbn.notification.isLocalOnly(),
+            appPaused = appPaused,
             isRuleFiltered = { checkRuleFiltered(appEntry, notification) },
             alreadySent = { findSent(notification) != null },
             screenIsOnAndUnlocked = ::screenIsOnAndUnlocked,
@@ -368,17 +375,18 @@ internal class NotificationHandler(
             image = null,
             imageAspect = notification.imageAspect.takeIf { hasCachedImage == true },
         )
-        inflightNotifications[toSend.key] = toSend
-        notificationSendQueue.trySend(toSend).also {
+        val previous = inflightNotifications.put(toSend.key, toSend)
+        val replaces = previous?.takeIf { toSend.addsImageTo(it) }?.uuid
+        notificationSendQueue.trySend(NotificationToSend(toSend, replaces)).also {
             if (it.isFailure) {
                 logger.w { "Couldn't write notification to send queue" }
             }
         }
     }
 
-    fun handleNotificationPosted(sbn: StatusBarNotification, silent: Boolean) {
+    fun handleNotificationPosted(sbn: StatusBarNotification, silent: Boolean, appPaused: Boolean) {
         logger.d { "onNotificationPosted(${sbn.packageName.obfuscate(privateLogger)})  ($this)" }
-        notificationsToProcess.trySend(NotificationToProcess(sbn, silent)).also {
+        notificationsToProcess.trySend(NotificationToProcess(sbn, silent, appPaused)).also {
             if (it.isFailure) {
                 logger.w { "Couldn't write notification to processing queue" }
             }
@@ -402,7 +410,7 @@ internal class NotificationHandler(
         }
     }
 
-    private fun StatusBarNotification.dump(result: NotificationResult) {
+    private fun StatusBarNotification.dump(result: NotificationResult, silent: Boolean) {
         val wearableExtender = WearableExtender(notification)
         val wearableBundle = notification.extras.getBundle(EXTRA_WEARABLE_BUNDLE)
         logger.v {
@@ -438,6 +446,7 @@ New notification:
 Processed as:
     title = ${result.notification()?.title.obfuscate(privateLogger)}
     body = ${result.notification()?.body.obfuscate(privateLogger)}
+    silent = $silent
         """.trimIndent()
         }
     }
@@ -512,6 +521,7 @@ internal suspend fun decideNotification(
     inflightNotifications: Collection<LibPebbleNotification>,
     notificationConfig: NotificationConfig,
     isLocalOnly: Boolean,
+    appPaused: Boolean,
     isRuleFiltered: suspend () -> Boolean,
     alreadySent: suspend () -> Boolean,
     screenIsOnAndUnlocked: () -> Boolean,
@@ -522,6 +532,7 @@ internal suspend fun decideNotification(
     val allowDuplicates = appEntry.allowDuplicates
     return when {
         isLocalOnly && !showLocalOnlyNotifications -> NotSentLocalOnly
+        appPaused && notificationConfig.ignorePausedApps -> NotSentAppPaused
         anyContactMuted -> NotSendContactMuted
         !anyContactStarred && appEntry.muteState == MuteState.Always -> NotSentAppMuted
         !anyContactStarred && (channel != null && channel.muteState == MuteState.Always) -> NotSendChannelMuted

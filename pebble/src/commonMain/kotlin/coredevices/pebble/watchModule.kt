@@ -67,6 +67,7 @@ import coredevices.pebble.ui.WatchHomeViewModel
 import coredevices.pebble.ui.WatchOnboardingFinished
 import coredevices.pebble.ui.WatchSettingsScreenViewModel
 import coredevices.pebble.weather.OpenWeather25Interceptor
+import coredevices.pebble.weather.TimeoutPlatformGeocoder
 import coredevices.pebble.weather.WeatherFetcher
 import coredevices.pebble.config.ConfigPageSessions
 import coredevices.pebble.config.VisibleConfigPage
@@ -78,7 +79,7 @@ import coredevices.pebble.permissions.PermissionRequestNotifier
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import dev.jordond.compass.geocoder.Geocoder
-import dev.jordond.compass.geocoder.MobileGeocoder
+import dev.jordond.compass.geocoder.mobile.MobilePlatformGeocoder
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
@@ -139,8 +140,10 @@ val watchModule = module {
             get(),
             get(),
             get(),
+            get<LibPebbleStringsLoader>().strings,
         )
     } binds arrayOf(NotificationApps::class, SystemGeolocation::class)
+    singleOf(::LibPebbleStringsLoader)
 
     singleOf(::HostedPluginOAuthApi) bind PluginOAuthApi::class
 
@@ -152,7 +155,7 @@ val watchModule = module {
         }
     } } bind PebbleAccountProvider::class
     // Too many params for singleOf
-    single { PebbleAppDelegate(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { PebbleAppDelegate(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     singleOf(::BundledAppMigration)
     singleOf(::PermissionSettingsSync)
     singleOf(::PermissionDecisionSync)
@@ -169,7 +172,7 @@ val watchModule = module {
     singleOf(::RealFirestoreLocker) bind FirestoreLocker::class
     singleOf(::RealFirestoreKnownWatchesSync) bind FirestoreKnownWatchesSync::class
     singleOf(::RealAppstoreCache) bind AppstoreCache::class
-    single { MobileGeocoder() } bind Geocoder::class
+    single { Geocoder(TimeoutPlatformGeocoder(MobilePlatformGeocoder())) } bind Geocoder::class
     single<HealthDataApi> { get<LibPebble>() }
     // libpebble3 runs an isolated Koin context, so anything it owns reaches the app graph
     // through the LibPebble interface rather than being injected directly.

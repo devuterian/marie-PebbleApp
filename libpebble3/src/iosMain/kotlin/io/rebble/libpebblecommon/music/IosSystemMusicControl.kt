@@ -53,8 +53,6 @@ internal class IosSystemMusicControl(
 
     override val supportsAlbumArt: Boolean = true
 
-    override val albumArtByRequestedTrack: Boolean = true
-
     override suspend fun getAlbumArt(title: String, artist: String, width: Int, height: Int): EncodedImage? {
         if (!watchConfigFlow.value.lookUpAlbumArtOnline) return null
         val bytes = albumArtLookup.artwork(title, artist, maxOf(width, height)) ?: return null

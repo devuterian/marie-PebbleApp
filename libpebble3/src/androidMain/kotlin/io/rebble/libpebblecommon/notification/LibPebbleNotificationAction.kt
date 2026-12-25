@@ -1,17 +1,19 @@
 package io.rebble.libpebblecommon.io.rebble.libpebblecommon.notification
 
-import io.rebble.libpebblecommon.util.watchText
 import android.app.Notification
 import android.app.Notification.Action
 import android.app.PendingIntent
 import android.app.RemoteInput
 import android.os.Build
+import io.rebble.libpebblecommon.LibPebbleStrings
 import io.rebble.libpebblecommon.NotificationConfig
 import io.rebble.libpebblecommon.database.entity.ChannelItem
 import io.rebble.libpebblecommon.database.entity.NotificationAppItem
+import io.rebble.libpebblecommon.notification.LibPebbleNotificationListener
 import io.rebble.libpebblecommon.notification.processor.NotificationProperties
 import io.rebble.libpebblecommon.packets.blobdb.TimelineActionType
 import io.rebble.libpebblecommon.util.stripBidiIsolates
+import io.rebble.libpebblecommon.withArg
 
 internal data class ActionRemoteInput(
     val remoteInput: RemoteInput,
@@ -26,6 +28,7 @@ internal data class LibPebbleNotificationAction(
     val remoteInput: ActionRemoteInput?,
     val type: ActionType,
     val channelId: String? = null,
+    val resultTitle: String? = null,
 ) {
     enum class ActionType {
         Generic,
@@ -82,18 +85,20 @@ internal data class LibPebbleNotificationAction(
                     ActionType.Reply
                 } else {
                     ActionType.Generic
-                }
+                },
+                resultTitle = action.extras.getString(LibPebbleNotificationListener.EXTRA_WATCH_ACTION_RESULT_TITLE),
             )
         }
 
         fun contentActionFromNotification(
             packageName: String,
-            notification: Notification
+            notification: Notification,
+            strings: LibPebbleStrings,
         ): LibPebbleNotificationAction? {
             val pendingIntent = notification.contentIntent ?: return null
             return LibPebbleNotificationAction(
                 packageName = packageName,
-                title = watchText("Open on phone", "휴대폰에서 열기"),
+                title = strings.actionOpenOnPhone,
                 semanticAction = SemanticAction.None,
                 pendingIntent = pendingIntent,
                 type = ActionType.OpenOnPhone,
@@ -103,11 +108,12 @@ internal data class LibPebbleNotificationAction(
 
         fun dismissActionFromNotification(
             packageName: String,
-            notification: Notification
+            notification: Notification,
+            strings: LibPebbleStrings,
         ): LibPebbleNotificationAction? {
             return LibPebbleNotificationAction(
                 packageName = packageName,
-                title = watchText("Dismiss", "알림 지우기"),
+                title = strings.actionDismiss,
                 semanticAction = SemanticAction.None,
                 pendingIntent = null,
                 type = ActionType.Dismiss,
@@ -115,10 +121,10 @@ internal data class LibPebbleNotificationAction(
             )
         }
 
-        fun muteActionFrom(app: NotificationAppItem): LibPebbleNotificationAction? {
+        fun muteActionFrom(app: NotificationAppItem, strings: LibPebbleStrings): LibPebbleNotificationAction? {
             return LibPebbleNotificationAction(
                 packageName = app.packageName,
-                title = watchText("Mute ${app.name}", "${app.name} 알림 끄기"),
+                title = strings.actionMuteApp.withArg(app.name),
                 semanticAction = SemanticAction.Mute,
                 pendingIntent = null,
                 type = ActionType.MuteApp,
@@ -129,11 +135,12 @@ internal data class LibPebbleNotificationAction(
         fun muteChannelActionFrom(
             app: NotificationAppItem,
             channel: ChannelItem?,
+            strings: LibPebbleStrings,
         ): LibPebbleNotificationAction? {
             if (channel == null) return null
             return LibPebbleNotificationAction(
                 packageName = app.packageName,
-                title = watchText("Mute Channel ${channel.name}", "${channel.name} 채널 알림 끄기"),
+                title = strings.actionMuteChannel.withArg(channel.name),
                 semanticAction = SemanticAction.Mute,
                 pendingIntent = null,
                 type = ActionType.MuteChannel,

@@ -24,7 +24,10 @@ import platform.UIKit.navigationItem
 import platform.WebKit.WKNavigation
 import platform.WebKit.WKNavigationAction
 import platform.WebKit.WKNavigationDelegateProtocol
+import platform.WebKit.WKContentWorld
 import platform.WebKit.WKUIDelegateProtocol
+import platform.WebKit.WKUserScript
+import platform.WebKit.WKUserScriptInjectionTime
 import platform.WebKit.WKWebView
 import platform.WebKit.WKWebViewConfiguration
 import platform.WebKit.WKWebsiteDataStore
@@ -69,8 +72,20 @@ private suspend fun capture(uiContext: PlatformUiContext, request: WebSignInRequ
         // nothing behind when it is torn down.
         val configuration = WKWebViewConfiguration().apply {
             websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore()
+            if (request.defaultChecked.isNotEmpty()) {
+                userContentController.addUserScript(
+                    WKUserScript(
+                        source = buildDefaultCheckedScript(request.defaultChecked),
+                        injectionTime = WKUserScriptInjectionTime.WKUserScriptInjectionTimeAtDocumentStart,
+                        forMainFrameOnly = false,
+                        inContentWorld = WKContentWorld.defaultClientWorld,
+                    ),
+                )
+            }
         }
-        val webView = WKWebView(frame = CGRectZero.readValue(), configuration = configuration)
+        val webView = WKWebView(frame = CGRectZero.readValue(), configuration = configuration).apply {
+            request.userAgent?.let { customUserAgent = it }
+        }
         val pages = mutableListOf(webView)
         var uiDelegate: WKUIDelegateProtocol? = null
         var delegate: WKNavigationDelegateProtocol? = null
@@ -100,7 +115,9 @@ private suspend fun capture(uiContext: PlatformUiContext, request: WebSignInRequ
                 val found = mutableMapOf<String, String>()
                 all?.forEach { entry ->
                     val cookie = entry as? NSHTTPCookie ?: return@forEach
-                    if (cookie.name in request.cookies && domainMatches(request.domain, cookie.domain)) {
+                    if ((cookie.name in request.cookies || (request.allCookies && cookie.path == "/")) &&
+                        domainMatches(request.domain, cookie.domain)
+                    ) {
                         found[cookie.name] = cookie.value
                     }
                 }
@@ -151,7 +168,9 @@ private suspend fun capture(uiContext: PlatformUiContext, request: WebSignInRequ
                 windowFeatures: WKWindowFeatures,
             ): WKWebView? {
                 if (completed) return null
-                val popup = WKWebView(frame = CGRectZero.readValue(), configuration = createWebViewWithConfiguration)
+                val popup = WKWebView(frame = CGRectZero.readValue(), configuration = createWebViewWithConfiguration).apply {
+                    request.userAgent?.let { customUserAgent = it }
+                }
                 popup.UIDelegate = this
                 popup.navigationDelegate = delegate
                 pages.add(popup)

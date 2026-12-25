@@ -1,11 +1,11 @@
 package io.rebble.libpebblecommon.calendar
 
-import io.rebble.libpebblecommon.util.watchText
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.ContentValues
 import android.provider.CalendarContract
 import co.touchlab.kermit.Logger
+import io.rebble.libpebblecommon.LibPebbleStringsFlow
 import io.rebble.libpebblecommon.database.entity.BaseAction
 import io.rebble.libpebblecommon.database.entity.TimelinePin
 import io.rebble.libpebblecommon.packets.blobdb.TimelineIcon
@@ -13,6 +13,7 @@ import io.rebble.libpebblecommon.services.blobdb.TimelineActionResult
 
 internal class AndroidCalendarActionHandler(
     private val contentResolver: ContentResolver,
+    private val strings: LibPebbleStringsFlow,
 ) : PlatformCalendarActionHandler {
     private val logger = Logger.withTag("AndroidCalendarActionHandler")
 
@@ -23,9 +24,9 @@ internal class AndroidCalendarActionHandler(
             ?: return failed("No backing id on pin ${pin.itemId}")
 
         return when (internalType) {
-            CalendarPinInternalType.ACCEPT -> rsvp(backing.eventId, backing.calendarId, CalendarContract.Attendees.ATTENDEE_STATUS_ACCEPTED, watchText("Accepted", "참석으로 답했어요"))
-            CalendarPinInternalType.MAYBE -> rsvp(backing.eventId, backing.calendarId, CalendarContract.Attendees.ATTENDEE_STATUS_TENTATIVE, watchText("Maybe", "미정으로 답했어요"))
-            CalendarPinInternalType.DECLINE -> rsvp(backing.eventId, backing.calendarId, CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED, watchText("Declined", "불참으로 답했어요"))
+            CalendarPinInternalType.ACCEPT -> rsvp(backing.eventId, backing.calendarId, CalendarContract.Attendees.ATTENDEE_STATUS_ACCEPTED, strings.value.resultAccepted)
+            CalendarPinInternalType.MAYBE -> rsvp(backing.eventId, backing.calendarId, CalendarContract.Attendees.ATTENDEE_STATUS_TENTATIVE, strings.value.resultMaybe)
+            CalendarPinInternalType.DECLINE -> rsvp(backing.eventId, backing.calendarId, CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED, strings.value.resultDeclined)
             CalendarPinInternalType.CANCEL -> cancel(backing.eventId, backing.startMillis)
             else -> failed("Unknown calendar internal type: $internalType")
         }
@@ -76,7 +77,7 @@ internal class AndroidCalendarActionHandler(
             return failed("Permission denied")
         }
         return if (rows > 0) {
-            TimelineActionResult(success = true, icon = TimelineIcon.ResultSent, title = watchText("Canceled", "취소했어요"))
+            TimelineActionResult(success = true, icon = TimelineIcon.ResultSent, title = strings.value.resultCanceled)
         } else {
             failed("Failed to cancel event $eventId")
         }
@@ -112,7 +113,7 @@ internal class AndroidCalendarActionHandler(
 
     private fun failed(reason: String): TimelineActionResult {
         logger.w { reason }
-        return TimelineActionResult(success = false, icon = TimelineIcon.ResultFailed, title = watchText("Failed", "실패했어요"))
+        return TimelineActionResult(success = false, icon = TimelineIcon.ResultFailed, title = strings.value.resultFailed)
     }
 
     private data class ParsedBackingId(val calendarId: Long, val eventId: Long, val startMillis: Long)

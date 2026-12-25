@@ -1,6 +1,6 @@
 package io.rebble.libpebblecommon.calendar
 
-import io.rebble.libpebblecommon.util.watchText
+import io.rebble.libpebblecommon.LibPebbleStrings
 import io.rebble.libpebblecommon.SystemAppIDs.CALENDAR_APP_UUID
 import io.rebble.libpebblecommon.database.entity.CalendarEntity
 import io.rebble.libpebblecommon.database.entity.TimelinePin
@@ -11,6 +11,8 @@ import io.rebble.libpebblecommon.packets.blobdb.TimelineActionType
 import io.rebble.libpebblecommon.packets.blobdb.TimelineAttribute
 import io.rebble.libpebblecommon.packets.blobdb.TimelineIcon
 import io.rebble.libpebblecommon.packets.blobdb.TimelineItemLayout
+import io.rebble.libpebblecommon.util.legibleTextColor
+import io.rebble.libpebblecommon.util.toPebbleColor
 import io.rebble.libpebblecommon.util.trimWithEllipsis
 import kotlinx.datetime.DayOfWeek
 import kotlin.time.Instant
@@ -37,6 +39,10 @@ internal data class CalendarEvent(
     val status: Status,
     val baseEventId: String,
 ) {
+    val declinedByCurrentUser: Boolean
+        get() = attendees.find { it.isCurrentUser }?.attendanceStatus ==
+            EventAttendee.AttendanceStatus.Declined
+
     enum class Availability {
         Free,
         Busy,
@@ -71,7 +77,7 @@ internal fun transformDescription(rawDescription: String): String {
     return rawDescription.replace(regex, "").trimWithEllipsis(300)
 }
 
-internal fun CalendarEvent.toTimelineReminder(timestamp: Instant, pinUuid: Uuid, vibePattern: List<UInt>? = null): TimelineReminder =
+internal fun CalendarEvent.toTimelineReminder(timestamp: Instant, pinUuid: Uuid, strings: LibPebbleStrings, vibePattern: List<UInt>? = null): TimelineReminder =
     buildTimelineReminder(
         parentId = pinUuid,
         timestamp = timestamp,
@@ -97,7 +103,7 @@ internal fun CalendarEvent.toTimelineReminder(timestamp: Instant, pinUuid: Uuid,
             // inside that menu. Without at least one action here, a calendar reminder
             // buzzes but can be neither dismissed nor snoozed.
             action(TimelineActionType.Dismiss) {
-                attributes { title { DefaultTitles.DISMISS } }
+                attributes { title { strings.actionDismiss } }
             }
         }
     }
@@ -114,18 +120,12 @@ internal object CalendarPinInternalType {
     const val CANCEL: String = "calendar_cancel"
 }
 
-/** Display titles; action dispatch uses CalendarPinInternalType. */
-private object DefaultTitles {
-    val ACCEPT get() = watchText("Accept", "참석")
-    val DISMISS get() = watchText("Dismiss", "닫기")
-    val MAYBE get() = watchText("Maybe", "미정")
-    val DECLINE get() = watchText("Decline", "불참")
-    val CANCEL get() = watchText("Cancel", "일정 취소")
-}
 
 internal fun CalendarEvent.toTimelinePin(
     calendar: CalendarEntity,
     supportsRsvpActions: Boolean,
+    useCalendarColor: Boolean,
+    strings: LibPebbleStrings,
 ): TimelinePin = buildTimelinePin(
     parentId = CALENDAR_APP_UUID,
     timestamp = startTime,
@@ -158,32 +158,31 @@ internal fun CalendarEvent.toTimelinePin(
                 }
             }.joinToString(", ")
             if (attendeesString.isNotBlank()) {
-                headings.add(watchText("Attendees", "참석자"))
+                headings.add(strings.calendarAttendees)
                 paragraphs.add(attendeesString)
             }
 
             val selfAttendee = attendees.find { it.isCurrentUser }
             if (selfAttendee?.attendanceStatus != null) {
-                headings.add(watchText("Status", "참석 여부"))
-                paragraphs.add(when (selfAttendee.attendanceStatus) {
-                    EventAttendee.AttendanceStatus.None -> watchText("None", "응답 없음")
-                    EventAttendee.AttendanceStatus.Accepted -> watchText("Accepted", "참석")
-                    EventAttendee.AttendanceStatus.Declined -> watchText("Declined", "불참")
-                    EventAttendee.AttendanceStatus.Invited -> watchText("Invited", "응답 대기")
-                    EventAttendee.AttendanceStatus.Tentative -> watchText("Tentative", "미정")
-                })
+                headings.add(strings.calendarStatus)
+                paragraphs.add(selfAttendee.attendanceStatus.displayName(strings))
             }
         }
 
         if (recurs) {
-            headings.add(watchText("Recurrence", "반복"))
-            paragraphs.add(watchText("Recurs", "반복 일정"))
+            headings.add(strings.calendarRecurrence)
+            paragraphs.add(strings.calendarRecurs)
         }
 
-        headings.add(watchText("Calendar", "캘린더"))
+        headings.add(strings.calendarCalendar)
         paragraphs.add(calendar.name)
 
         tinyIcon { TimelineIcon.fromCode(calendar.iconCode) ?: TimelineIcon.TimelineCalendar }
+        if (useCalendarColor && (calendar.color ushr 24) != 0) {
+            val color = calendar.color.toPebbleColor()
+            backgroundColor { color }
+            primaryColor { color.legibleTextColor() }
+        }
         title { title }
         if (!location.isNullOrBlank()) {
             location { location }
@@ -200,32 +199,32 @@ internal fun CalendarEvent.toTimelinePin(
             val isOrganizer = self?.isOrganizer == true
             if (isOrganizer) {
                 action(TimelineActionType.Generic, CalendarPinInternalType.CANCEL) {
-                    attributes { title { DefaultTitles.CANCEL } }
+                    attributes { title { strings.actionCancel } }
                 }
             } else {
                 when (self?.attendanceStatus) {
                     EventAttendee.AttendanceStatus.Invited -> {
                         action(TimelineActionType.Generic, CalendarPinInternalType.ACCEPT) {
-                            attributes { title { DefaultTitles.ACCEPT } }
+                            attributes { title { strings.actionAccept } }
                         }
                         action(TimelineActionType.Generic, CalendarPinInternalType.MAYBE) {
-                            attributes { title { DefaultTitles.MAYBE } }
+                            attributes { title { strings.actionMaybe } }
                         }
                         action(TimelineActionType.Generic, CalendarPinInternalType.DECLINE) {
-                            attributes { title { DefaultTitles.DECLINE } }
+                            attributes { title { strings.actionDecline } }
                         }
                     }
                     EventAttendee.AttendanceStatus.Tentative -> {
                         action(TimelineActionType.Generic, CalendarPinInternalType.ACCEPT) {
-                            attributes { title { DefaultTitles.ACCEPT } }
+                            attributes { title { strings.actionAccept } }
                         }
                         action(TimelineActionType.Generic, CalendarPinInternalType.DECLINE) {
-                            attributes { title { DefaultTitles.DECLINE } }
+                            attributes { title { strings.actionDecline } }
                         }
                     }
                     EventAttendee.AttendanceStatus.Accepted -> {
                         action(TimelineActionType.Generic, CalendarPinInternalType.DECLINE) {
-                            attributes { title { DefaultTitles.DECLINE } }
+                            attributes { title { strings.actionDecline } }
                         }
                     }
                     // No attendee metadata for this event (e.g. single-owner calendar)
@@ -263,6 +262,15 @@ internal data class EventAttendee(
         Declined,
         Invited,
         Tentative,
+        ;
+
+        fun displayName(strings: LibPebbleStrings): String = when (this) {
+            None -> strings.attendanceNone
+            Accepted -> strings.attendanceAccepted
+            Declined -> strings.attendanceDeclined
+            Invited -> strings.attendanceInvited
+            Tentative -> strings.attendanceTentative
+        }
     }
 }
 

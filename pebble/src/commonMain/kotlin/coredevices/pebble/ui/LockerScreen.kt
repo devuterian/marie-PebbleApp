@@ -368,7 +368,7 @@ fun LockerScreen(
             it?.firstOrNull()?.let { file ->
                 val tempAppPath = getTempFilePath(appContext, "sideload-${Uuid.random()}.pbw")
                 SystemFileSystem.sink(tempAppPath).use { sink ->
-                    file.source.use { source ->
+                    file.source().use { source ->
                         source.transferTo(sink)
                     }
                 }
@@ -1247,9 +1247,7 @@ fun NativeWatchfaceMainContent(
                 modifier = imageModifier,
                 size = NATIVE_SCREENSHOT_HEIGHT,
             )
-            if (entry.commonAppType is CommonAppType.Locker) {
-                PermissionRequestBadge(entry.uuid, Modifier.align(Alignment.TopEnd).padding(8.dp))
-            }
+            LockerEntryBadge(entry, Modifier.align(Alignment.TopEnd).padding(8.dp))
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -1321,9 +1319,7 @@ fun NativeWatchfaceListItem(
                 modifier = Modifier.width(62.dp).clip(RoundedCornerShape(8.dp)),
                 size = 74.dp,
             )
-            if (entry.commonAppType is CommonAppType.Locker) {
-                PermissionRequestBadge(entry.uuid, Modifier.align(Alignment.TopEnd))
-            }
+            LockerEntryBadge(entry, Modifier.align(Alignment.TopEnd))
         }
         Column(
             modifier = Modifier.padding(start = 12.dp)
@@ -1435,6 +1431,7 @@ fun AppImage(entry: CommonApp, modifier: Modifier, size: Dp) {
                     SystemApps.Tictoc -> "drawable/tictoc.png"
                     SystemApps.Timeline -> "drawable/timeline.png"
                     SystemApps.Kickstart -> "drawable/kickstart.png"
+                    SystemApps.Chat -> "drawable/chat.png"
                 }
                 Res.getUri(resUri)
             }
@@ -1468,3 +1465,12 @@ fun AppImage(entry: CommonApp, modifier: Modifier, size: Dp) {
 }
 
 private data class PendingSideload(val path: Path, val review: InstallReview)
+
+@Composable
+private fun LockerEntryBadge(entry: CommonApp, modifier: Modifier) {
+    val type = entry.commonAppType
+    when {
+        type is CommonAppType.Locker -> PermissionRequestBadge(entry.uuid, modifier)
+        type is CommonAppType.System && type.app == SystemApps.Chat -> ChatSetupBadge(modifier)
+    }
+}
