@@ -1,44 +1,15 @@
 package io.rebble.libpebblecommon.js
 
+import androidx.room.Room
 import io.rebble.libpebblecommon.connection.AppContext
-import io.rebble.libpebblecommon.connection.LibPebble
-import io.rebble.libpebblecommon.connection.TokenProvider
-import io.rebble.libpebblecommon.database.dao.FakeLockerEntryDao
-import io.rebble.libpebblecommon.database.entity.LockerEntry
-import io.rebble.libpebblecommon.metadata.pbw.appinfo.PbwAppInfo
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.io.files.Path
+import io.rebble.libpebblecommon.database.Database
+import kotlin.test.Test
 
-fun createJsRunner(
-    libPebble: LibPebble,
-    scope: CoroutineScope,
-    appInfo: PbwAppInfo,
-    lockerEntry: LockerEntry,
-    jsPath: Path,
-    device: CompanionAppDevice,
-    urlOpenRequests: Channel<String>,
-    logMessages: MutableSharedFlow<String>
-): JsRunner {
-    return JavascriptCoreJsRunner(
-        appContext = AppContext(),
-        libPebble = libPebble,
-        jsTokenUtil = JsTokenUtil(
-            object : TokenProvider {
-                override suspend fun getDevToken(): String? {
-                    return null
-                }
-            },
-            lockerEntryDao = FakeLockerEntryDao()
-        ),
-        device = device,
-        scope = scope,
-        appInfo = appInfo,
-        lockerEntry = lockerEntry,
-        jsPath = jsPath,
-        urlOpenRequests = urlOpenRequests,
-        logMessages = logMessages,
-        pkjsBundleIdentifier = null
-    )
+internal class PKJSRunnerTestsIos : PKJSRunnerTests(AppContext(), Room.inMemoryDatabaseBuilder<Database>()) {
+    @Test override fun testJSExecution() = super.testJSExecution()
+    @Test override fun testJSReady() = super.testJSReady()
+    @Test override fun testLocalStoragePersistence() = super.testLocalStoragePersistence()
+    @Test override fun testLocalStorageSandbox() = super.testLocalStorageSandbox()
+    @Test override fun testLocalStorageEarlyExecution() = super.testLocalStorageEarlyExecution()
+    @Test override fun testLocalStorageSharedLive() = super.testLocalStorageSharedLive()
 }

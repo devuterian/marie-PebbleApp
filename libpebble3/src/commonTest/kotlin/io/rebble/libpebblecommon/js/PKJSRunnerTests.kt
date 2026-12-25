@@ -1,22 +1,47 @@
 package io.rebble.libpebblecommon.js
 
+import androidx.room.RoomDatabase
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.russhwolf.settings.MapSettings
+import io.rebble.libpebblecommon.LibPebbleConfig
+import io.rebble.libpebblecommon.LibPebbleStrings
+import io.rebble.libpebblecommon.LibPebbleStringsFlow
+import io.rebble.libpebblecommon.NotificationConfigFlow
+import io.rebble.libpebblecommon.RealLibPebbleAnalytics
+import io.rebble.libpebblecommon.WatchConfigFlow
+import io.rebble.libpebblecommon.connection.AppContext
 import io.rebble.libpebblecommon.connection.ConnectedPebbleDevice
 import io.rebble.libpebblecommon.connection.FakeAppMessages
 import io.rebble.libpebblecommon.connection.FakeLibPebble
 import io.rebble.libpebblecommon.connection.LibPebble
+import io.rebble.libpebblecommon.connection.TokenProvider
 import io.rebble.libpebblecommon.connection.fakeWatch
+import io.rebble.libpebblecommon.database.Database
+import io.rebble.libpebblecommon.database.dao.FakeLockerEntryDao
 import io.rebble.libpebblecommon.database.entity.LockerEntry
+import io.rebble.libpebblecommon.di.pkjsPlatformModule
 import io.rebble.libpebblecommon.metadata.pbw.appinfo.PbwAppInfo
 import io.rebble.libpebblecommon.metadata.pbw.appinfo.Resources
+import io.rebble.libpebblecommon.permissions.DataUsageRecorder
+import io.rebble.libpebblecommon.permissions.FakePermissionDao
+import io.rebble.libpebblecommon.permissions.NoWatches
+import io.rebble.libpebblecommon.permissions.RunningApps
+import io.rebble.libpebblecommon.permissions.permissions
+import io.rebble.libpebblecommon.plugin.PluginClient
+import io.rebble.libpebblecommon.plugin.PluginLogs
+import io.rebble.libpebblecommon.plugin.PluginRegistry
+import kotlin.test.AfterTest
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.io.buffered
@@ -28,23 +53,45 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.jsonPrimitive
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.seconds
-import kotlin.uuid.Uuid
+import org.koin.core.parameter.parameterArrayOf
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
 
 internal abstract class PKJSRunnerTests(
-    private val createJsRunner: (
-        libPebble: LibPebble,
-        scope: CoroutineScope,
-        appInfo: PbwAppInfo,
-        lockerEntry: LockerEntry,
-        jsPath: Path,
-        device: CompanionAppDevice,
-        urlOpenRequests: Channel<String>,
-        logMessages: MutableSharedFlow<String>
-    ) -> JsRunner
+    appContext: AppContext,
+    builder: RoomDatabase.Builder<Database>,
 ) {
+    private val db = builder.setDriver(BundledSQLiteDriver()).build()
+    private val httpClient = createHttpClient()
+    private val app = koinApplication {
+        modules(pkjsPlatformModule, module {
+            val config = MutableStateFlow(LibPebbleConfig())
+            val running = RunningApps(NoWatches)
+            single { appContext }
+            single<LibPebble> { FakeLibPebble() }
+            single { WatchConfigFlow(config) }
+            single { NotificationConfigFlow(config) }
+            single { permissions(FakePermissionDao(), running = running) }
+            single { JsTokenUtil(object : TokenProvider {
+                override suspend fun getDevToken(): String? = null
+            }, FakeLockerEntryDao(), get(), get()) }
+            single { RemoteTimelineEmulator(get(), Json, db.timelinePinDao(), db.timelineReminderDao(),
+                db.timelineNotificationDao(), get(), LibPebbleStringsFlow(MutableStateFlow(LibPebbleStrings()))) }
+            single { DataUsageRecorder { _, _, _, _, _ -> } }
+            single { HttpInterceptorManager(emptyList(), get()) }
+            single { PluginRegistry(emptySet(), MapSettings()) }
+            single { PluginClient(get(), get(), running, RealLibPebbleAnalytics(), PluginLogs()) { _, _, _, _, _ -> } }
+            single { httpClient }
+        })
+    }
+
+    @AfterTest
+    fun close() {
+        app.close()
+        httpClient.close()
+        db.close()
+    }
+
     companion object {
         private val APPINFO = PbwAppInfo(
             uuid = Uuid.NIL.toString(),
@@ -75,36 +122,24 @@ internal abstract class PKJSRunnerTests(
         return jsPath
     }
 
-    private val logMessageFlow = MutableSharedFlow<String>().also {
-        GlobalScope.launch {
-            it.collect { msg ->
-                println("JSLOG: $msg")
-            }
-        }
-    }
-
     private fun makeRunner(
         js: String,
         uuid: Uuid,
         scope: CoroutineScope = CoroutineScope(Dispatchers.Default),
         appMessages: FakeAppMessages = FakeAppMessages()
     ): JsRunner {
-        val libPebble = FakeLibPebble()
         val watch = fakeWatch(connected = true) as ConnectedPebbleDevice
-        return createJsRunner(
-            libPebble,
-            scope,
-            APPINFO.copy(uuid = uuid.toString()),
-            LOCKERENTRY.copy(id = uuid),
-            writeJS(js),
-            CompanionAppDevice(
-                watch.identifier,
-                watch.watchInfo,
-                appMessages
-            ),
-            Channel(Channel.UNLIMITED),
-            logMessageFlow,
-        )
+        return app.koin.get {
+            parameterArrayOf(
+                CompanionAppDevice(watch.identifier, watch.watchInfo, appMessages),
+                scope,
+                APPINFO.copy(uuid = uuid.toString()),
+                LOCKERENTRY.copy(id = uuid),
+                writeJS(js),
+                Channel<String>(Channel.UNLIMITED),
+                Channel<String>(Channel.CONFLATED),
+            )
+        }
     }
 
     open fun testJSExecution() {
