@@ -477,8 +477,6 @@ private val korean = mapOf(
     "Background Refresh Interval" to "백그라운드 갱신 간격",
     "How often to check for updates, update apps from store, etc" to "업데이트 확인과 스토어 앱 갱신 등을 실행할 간격입니다",
     "Enable Index Feed" to "Index 피드 사용",
-    "Foreground Service" to "백그라운드 연결 유지",
-    "Show foreground service notification to keep app alive in background" to "앱이 백그라운드에서도 실행되도록 상시 알림을 표시합니다",
     "Watch fully charged" to "시계 충전 완료 알림",
     "Notify on this phone when a watch finishes charging" to "시계 충전이 끝나면 이 휴대폰으로 알립니다",
     "Preset messages for notification replies on the watch (canned messages)" to "시계에서 알림에 답장할 때 쓸 문구입니다",

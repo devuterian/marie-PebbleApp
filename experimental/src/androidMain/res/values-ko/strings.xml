@@ -1,0 +1,22 @@
+<resources>
+    <string name="voice_widget_description">음성 메모</string>
+    <string name="reminders_widget_description">예정된 Index 리마인더</string>
+    <string name="reminders_widget_title">리마인더</string>
+    <string name="reminders_widget_empty">예정된 리마인더 없음</string>
+    <string name="reminders_widget_mark_done">%1$s 완료로 표시</string>
+    <string name="share_target_index_note">Index 메모</string>
+    <string name="share_target_index_reminder">Index 리마인더</string>
+    <string name="share_to_index_note_done">Index에 메모를 추가했습니다</string>
+    <string name="share_to_index_reminder_done">Index에 리마인더를 추가했습니다</string>
+    <string name="reminder_notification_done">완료</string>
+    <string name="reminder_notification_channel">리마인더</string>
+    <string name="reminder_notification_upcoming">예정된 리마인더</string>
+    <string name="reminder_notification_at_place">리마인더: %1$s</string>
+    <string name="reminder_notification_title">리마인더</string>
+    <string name="inference_channel_name">음성 처리</string>
+    <string name="inference_notification_title">음성 처리 중…</string>
+    <string name="index_transfer_channel_name">Index 녹음</string>
+    <string name="index_action_channel_name">Index 작업</string>
+    <string name="index_problem_channel_name">Index 문제 알림</string>
+    <string name="index_problem_channel_description">Index 01 기기나 연결에 문제가 생기면 알립니다.</string>
+</resources>

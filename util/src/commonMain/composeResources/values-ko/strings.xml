@@ -108,4 +108,6 @@
     </plurals>
     <string name="dynamic_theme">동적 테마</string>
     <string name="dynamic_theme_description">배경화면의 동적 색상을 선택한 테마에 적용합니다</string>
+    <string name="permission_name_send_sms">SMS 보내기</string>
+    <string name="permission_description_send_sms">시계에서 채팅 연락처로 메시지를 보내는 데 필요합니다.</string>
 </resources>
