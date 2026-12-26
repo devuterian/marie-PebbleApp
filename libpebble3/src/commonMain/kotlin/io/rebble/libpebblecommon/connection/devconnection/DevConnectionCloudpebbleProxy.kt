@@ -151,7 +151,7 @@ internal class DevConnectionCloudpebbleProxy(
                                         close(CloseReason(CloseReason.Codes.INTERNAL_ERROR, message))
                                     }
                                     ClientMessageType.ConnectionStatus -> {
-                                        val connected = payload.getOrNull(0)?.toInt() != 0
+                                        val connected = decodeClientConnectionStatus(payload)
                                         logger.i { "Client connection status changed: ${if (connected) "Connected" else "Disconnected"}" }
                                         if (connected && reporter?.isActive != true) {
                                             reporter = launch {
