@@ -8,6 +8,9 @@ import io.rebble.libpebblecommon.structmapper.SUByte
 import io.rebble.libpebblecommon.structmapper.SUInt
 import io.rebble.libpebblecommon.structmapper.StructMappable
 
+internal fun decodeClientConnectionStatus(payload: ByteArray): Boolean =
+    payload.isNotEmpty() && payload[0].toInt() != 0
+
 internal class ConnectionStatusUpdateMessage(
     connected: Boolean
 ): StructMappable() {
