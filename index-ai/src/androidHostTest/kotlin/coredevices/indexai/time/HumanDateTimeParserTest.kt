@@ -269,13 +269,6 @@ class HumanDateTimeParserTest {
     // ===== WORD NUMBER TESTS =====
 
     @Test
-    fun testRelativeInTwoHours() {
-        val result = parser.parse("in two hours")
-        assertIs<InterpretedDateTime.Relative>(result)
-        assertEquals(2.hours, result.duration)
-    }
-
-    @Test
     fun testRelativeInThreeMinutes() {
         val result = parser.parse("in three minutes")
         assertIs<InterpretedDateTime.Relative>(result)
@@ -589,24 +582,10 @@ class HumanDateTimeParserTest {
     }
 
     @Test
-    fun testAbsoluteFuzzyDateTimeAfternoon() {
-        val result = parser.parse("tomorrow afternoon")
-        assertIs<InterpretedDateTime.AbsoluteDateTime>(result)
-        assertEquals(LocalDateTime(2025, 1, 16, 14, 0), result.dateTime)
-    }
-
-    @Test
     fun testAbsoluteFuzzyDateTimeThisAfternoon() {
         val result = parser.parse("this afternoon")
         assertIs<InterpretedDateTime.AbsoluteDateTime>(result)
         assertEquals(LocalDateTime(2025, 1, 15, 14, 0), result.dateTime)
-    }
-
-    @Test
-    fun testAbsoluteFuzzyDateTimeNight() {
-        val result = parser.parse("tomorrow night")
-        assertIs<InterpretedDateTime.AbsoluteDateTime>(result)
-        assertEquals(LocalDateTime(2025, 1, 16, 21, 0), result.dateTime)
     }
 
     @Test

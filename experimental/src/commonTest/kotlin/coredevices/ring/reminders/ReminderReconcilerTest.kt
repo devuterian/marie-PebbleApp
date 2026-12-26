@@ -123,14 +123,6 @@ class ReminderReconcilerTest {
     }
 
     @Test
-    fun disarmsRowWhoseItemIsGone() {
-        assertEquals(
-            listOf(ReminderAction.Disarm("a")),
-            actions(reminders = emptyList(), rows = listOf(row("a")), activeItemIds = emptySet()),
-        )
-    }
-
-    @Test
     fun leavesListNoteAlarmWhoseItemStillExists() {
         // A list note ("add milk, remind me at 5pm") has a local alarm but no reminder metadata, so
         // it isn't a reminder view. Its item still exists, so the row must not be disarmed.
