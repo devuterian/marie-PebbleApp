@@ -3,6 +3,15 @@
 Rules for this fork (`devuterian/marie-PebbleApp`). Upstream's guidance stays in
 `CLAUDE.md`.
 
+## Local test loop
+
+- For repeated host tests, reuse the Gradle daemon and configuration cache.
+  To force the test itself to run again, use `--rerun` on its task, e.g.
+  `./gradlew :libpebble3:testAndroidHostTest --tests '*DatabaseMigrationHostTest' --rerun --max-workers=2`.
+  Replace the module and filter for the change. Run the full affected suites before handoff.
+- Reserve `--no-daemon` and `--no-configuration-cache` for isolation or cache
+  diagnosis. Keep the release build instructions in `CLAUDE.md` unchanged.
+
 ## Git rules
 
 - `origin` keeps only the default branch (`master`). Versions live in tags and
