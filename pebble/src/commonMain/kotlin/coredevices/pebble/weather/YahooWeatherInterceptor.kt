@@ -399,14 +399,15 @@ private fun String.asYahooDate(): String {
 // h:mm am/pm (e.g. "4:51 pm")
 private val yahooTimeRegex = Regex("T(\\d+):(\\d+):")
 
-private fun String.asYahooTime(): String {
+@VisibleForTesting
+internal fun String.asYahooTime(): String {
     val match = yahooTimeRegex.find(this)
     val hour = match?.groupValues?.getOrNull(1)?.toInt()
     val minute = match?.groupValues?.getOrNull(2)?.toInt()
     if (hour == null || minute == null) {
         return this
     }
-    val hour12 = hour % 12
+    val hour12 = (hour % 12).let { if (it == 0) 12 else it }
     val amPm = if (hour < 12) "am" else "pm"
     return "${hour12.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')} $amPm"
 }
