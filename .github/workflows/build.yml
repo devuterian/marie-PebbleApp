@@ -20,6 +20,7 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
+          filter: blob:none
       - name: Cache build deps
         uses: actions/cache@v6
         with:
