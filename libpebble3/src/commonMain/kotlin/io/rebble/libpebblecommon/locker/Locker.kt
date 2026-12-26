@@ -571,7 +571,8 @@ internal class Locker internal constructor(
             }
         }
         val cachedByUuid = lockerPBWCache.allCachedVersions()
-        val statesById = lockerEntryDao.getAll().associate {
+        if (cachedByUuid.isEmpty()) return
+        val statesById = lockerEntryDao.getAppVersions().associate {
             it.id to AppVersionState(it.id, it.version, it.sideloaded, cachedByUuid[it.id.toString()].orEmpty())
         }
         val toPrefetch = appsNeedingUpdatePrefetch(statesById.values.toList())
