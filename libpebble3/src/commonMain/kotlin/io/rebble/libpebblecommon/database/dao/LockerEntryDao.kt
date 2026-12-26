@@ -82,6 +82,11 @@ internal interface LockerEntryRealDao : LockerEntryDao {
     """)
     suspend fun getAll(): List<LockerEntry>
 
+    data class AppVersion(val id: Uuid, val version: String, val sideloaded: Boolean)
+
+    @Query("SELECT id, version, sideloaded FROM LockerEntryEntity WHERE deleted = 0")
+    suspend fun getAppVersions(): List<AppVersion>
+
     @Query("""
         SELECT * FROM LockerEntryEntity WHERE deleted = 0 AND id IN (:ids)
     """)
