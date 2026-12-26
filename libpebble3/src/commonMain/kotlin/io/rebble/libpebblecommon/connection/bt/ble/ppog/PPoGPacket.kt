@@ -81,7 +81,7 @@ internal fun ByteArray.asPPoGPacket(): PPoGPacket {
   val sequence = firstByte and SEQUENCE_MASK shr 3
   val packetType = firstByte and PACKET_TYPE_MASK
   return when (packetType) {
-    DATA_MASK -> PPoGPacket.Data(sequence, drop(1).toByteArray())
+    DATA_MASK -> PPoGPacket.Data(sequence, copyOfRange(1, size))
     ACK_MASK -> PPoGPacket.Ack(sequence)
     RESET_REQUEST_MASK -> PPoGPacket.ResetRequest(sequence, get(1).asPPoGVersion())
     RESET_COMPLETE_MASK -> {
