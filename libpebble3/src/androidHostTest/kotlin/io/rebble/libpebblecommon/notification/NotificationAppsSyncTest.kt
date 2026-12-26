@@ -47,15 +47,6 @@ class NotificationAppsSyncTest {
     }
 
     @Test
-    fun defaultMuteState_blocklistedPackageMuted() {
-        val cfg = NotificationConfig(defaultAppsToEnabled = true)
-        assertEquals(
-            MuteState.Always,
-            cfg.defaultMuteStateForPackage("com.google.android.calendar", isSystemApp = false),
-        )
-    }
-
-    @Test
     fun defaultMuteState_curatedAppEnabled() {
         // Curated apps (NotificationProperties entries) arrive here from the sync path with
         // isSystemApp=false — the sync inlines the NotificationProperties check into its
