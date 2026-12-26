@@ -5,6 +5,13 @@ import kotlin.test.assertEquals
 
 class YahooWeatherInterceptorTest {
     @Test
+    fun astronomyTimesUseTwelveHourClock() {
+        assertEquals("12:38 am", "2026-02-06T00:38:00-0800".asYahooTime())
+        assertEquals("12:38 pm", "2026-02-06T12:38:00-0800".asYahooTime())
+        assertEquals("05:38 pm", "2026-02-06T17:38:00-0800".asYahooTime())
+    }
+
+    @Test
     fun parseLocationFromNameYql() {
         // select woeid, name from geo.places(1) where text="mountain view"
         val input = """http://query.yahooapis.com/v1/public/yql?q=select%20woeid,%20name%20from%20geo.places(1)%20where%20text=%22mountain%20view%22&format=json""""
