@@ -627,11 +627,9 @@ internal class Locker internal constructor(
     }
 
     private suspend fun insertSystemApps(force: Boolean) {
-        val lockerApps = getAllLockerBasicInfo()
-            .first()
-            .map { it.id }
+        val lockerApps = if (force) emptyList() else lockerEntryDao.getAppIdsByType(AppType.entries.map { it.code })
         val systemAppsToInsert =
-            SystemApps.entries.filter { force || !lockerApps.contains(it.uuid) }
+            SystemApps.entries.filter { it.uuid !in lockerApps }
                 .filter { it != SystemApps.Chat || chatSupported() }
                 .map { systemApp ->
                     LockerEntry(
@@ -658,7 +656,7 @@ internal class Locker internal constructor(
                 }
 
         val syncLimit = config.value.lockerSyncLimitV2
-        if (force || lockerApps.isEmpty()) {
+        if (lockerApps.isEmpty()) {
             if (systemAppsToInsert.isNotEmpty()) {
                 lockerEntryDao.insertOrReplaceAndOrder(systemAppsToInsert, syncLimit)
             }

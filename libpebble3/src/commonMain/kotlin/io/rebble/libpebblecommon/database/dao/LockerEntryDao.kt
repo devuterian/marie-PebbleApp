@@ -29,6 +29,9 @@ internal interface LockerEntryRealDao : LockerEntryDao {
     """)
     fun getAllUuidsFlow(): Flow<List<Uuid>>
 
+    @Query("SELECT id FROM LockerEntryEntity WHERE deleted = 0 AND type IN (:types)")
+    suspend fun getAppIdsByType(types: List<String>): List<Uuid>
+
     @Query("""
         SELECT * FROM LockerEntryEntity
         WHERE deleted = 0 AND pluginManifest IS NOT NULL
